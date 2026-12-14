@@ -6,6 +6,7 @@ import type { UserDTO } from "@/lib/types";
 type Ctx = {
   user: UserDTO | null;
   unread: number;
+  demoMode: boolean;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
   isAdmin: boolean;
@@ -18,12 +19,14 @@ const UserContext = createContext<Ctx | null>(null);
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserDTO | null>(null);
   const [unread, setUnread] = useState(0);
+  const [demoMode, setDemoMode] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
-      const d = await api<{ user: UserDTO; unreadNotifications: number }>("/api/auth/me");
+      const d = await api<{ user: UserDTO; unreadNotifications: number; demoMode?: boolean }>("/api/auth/me");
       setUser(d.user);
       setUnread(d.unreadNotifications);
+      setDemoMode(!!d.demoMode);
     } catch {
       /* handled by api() redirect */
     }
@@ -51,6 +54,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         unread,
+        demoMode,
         refresh,
         logout,
         isAdmin: user?.role === "admin",

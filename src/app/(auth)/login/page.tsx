@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Field, Spinner } from "@/components/common";
+import { ClipboardList, ShieldCheck, Users } from "lucide-react";
 import { api } from "@/lib/fetcher";
 
 function LoginForm() {
@@ -16,17 +17,31 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [needsSetup, setNeedsSetup] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
+  const [demoMode, setDemoMode] = useState(false);
+  const [demoBusy, setDemoBusy] = useState<string | null>(null);
 
   useEffect(() => {
     // /api/health answers 503 with a list of problems when the deployment is misconfigured
     fetch("/api/health")
       .then((r) => r.json())
-      .then((h: { needsSetup?: boolean; problems?: string[] }) => {
-        setNeedsSetup(!!h.needsSetup);
+      .then((h: { needsSetup?: boolean; problems?: string[]; demoMode?: boolean }) => {
+        setNeedsSetup(!!h.needsSetup && !h.demoMode);
         setProblems(h.problems ?? []);
+        setDemoMode(!!h.demoMode);
       })
       .catch(() => {});
   }, []);
+
+  async function demoLogin(role: "admin" | "manager" | "employee") {
+    setDemoBusy(role);
+    try {
+      const d = await api<{ redirect: string }>("/api/demo/login", { json: { role } });
+      window.location.assign(d.redirect); // full reload: fresh session state
+    } catch (err) {
+      toast.error((err as Error).message);
+      setDemoBusy(null);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,6 +69,25 @@ function LoginForm() {
             <ul className="mt-1 list-disc pl-5 text-xs">
               {problems.map((p) => <li key={p}>{p}</li>)}
             </ul>
+          </div>
+        )}
+        {demoMode && (
+          <div className="mb-5 rounded-xl border border-primary/30 bg-accent/50 p-3">
+            <p className="text-sm font-medium">სწრაფი შესვლა (დემო)</p>
+            <p className="mb-3 text-xs text-muted-foreground">
+              {demoBusy ? "დემო მონაცემები იტვირთება… პირველ ჯერზე რამდენიმე წამი სჭირდება." : "აირჩიეთ როლი — პაროლი არ არის საჭირო."}
+            </p>
+            <div className="grid gap-2">
+              {([
+                ["admin", "ადმინისტრატორი", ShieldCheck],
+                ["manager", "მენეჯერი", Users],
+                ["employee", "თანამშრომელი (ველზე)", ClipboardList],
+              ] as const).map(([role, label, Icon]) => (
+                <Button key={role} type="button" variant={role === "admin" ? "default" : "outline"} disabled={!!demoBusy} onClick={() => demoLogin(role)} className="justify-start">
+                  {demoBusy === role ? <Spinner /> : <Icon />} {label}
+                </Button>
+              ))}
+            </div>
           </div>
         )}
         {needsSetup && (

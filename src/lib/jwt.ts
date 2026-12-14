@@ -1,4 +1,5 @@
 // JWT helpers (jose) — no DB access, safe to use from proxy.ts
+import { createHash } from "crypto";
 import { SignJWT, jwtVerify } from "jose";
 import type { Role } from "./constants";
 
@@ -9,10 +10,42 @@ export type AccessPayload = { sub: string; role: Role; name: string; email: stri
 export type RefreshPayload = { sub: string; jti: string; typ: "refresh" };
 
 let warnedDevSecret = false;
+let warnedDerived = false;
+
+export type JwtKeySource = "env" | "derived-from-redis" | "insecure-local" | "missing";
+
+/** Where the JWT signing keys come from (for /api/health) */
+export function jwtKeySource(): JwtKeySource {
+  const explicit = ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"].every((k) => (process.env[k]?.length ?? 0) >= 32);
+  if (explicit) return "env";
+  if (derivedKeyAllowed()) return "derived-from-redis";
+  const ds = process.env.DATA_STORE?.toLowerCase();
+  const hasRedis = !!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL);
+  if ((ds === "local" || (!ds && !process.env.MONGODB_URI && !hasRedis)) && !process.env.VERCEL) return "insecure-local";
+  return "missing";
+}
+
+function redisToken() {
+  return process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+}
+/** Temporary Upstash setup only: never when MongoDB is (or is forced to be) the store */
+function derivedKeyAllowed() {
+  const ds = process.env.DATA_STORE?.toLowerCase();
+  return !!redisToken() && !process.env.MONGODB_URI && ds !== "mongodb" && ds !== "local";
+}
 
 function secret(name: "JWT_ACCESS_SECRET" | "JWT_REFRESH_SECRET") {
   const s = process.env[name];
   if (s && s.length >= 32) return new TextEncoder().encode(s);
+  // Temporary Upstash testing: derive a separate key per token type from the (secret) Redis token,
+  // so only "Upstash for Redis" needs to be connected. Set explicit secrets to override.
+  if (!s && derivedKeyAllowed()) {
+    if (!warnedDerived) {
+      warnedDerived = true;
+      console.warn("[auth] JWT secrets not set — deriving signing keys from the Upstash Redis token (temporary setup).");
+    }
+    return new Uint8Array(createHash("sha256").update(`gamtsvaneba:jwt:${name}:${redisToken()}`).digest());
+  }
   // Zero-config local testing: only with the local FILE store — never on Vercel, Redis or MongoDB
   const ds = process.env.DATA_STORE?.toLowerCase();
   const hasRedis = !!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL);

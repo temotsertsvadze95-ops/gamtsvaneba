@@ -30,7 +30,7 @@ function isActive(pathname: string, href: string) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, unread, logout } = useUser();
+  const { user, unread, logout, demoMode } = useUser();
   const items = NAV.filter((n) => !n.roles || (user && n.roles.includes(user.role)));
   // bottom bar: max 5 items, employees get My tasks instead of Tasks
   const mobileItems = items.filter((n) => n.mobile).slice(0, 5);
@@ -76,6 +76,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {demoMode && (
+          <div className="no-print bg-amber-100 px-4 py-1.5 text-center text-xs text-amber-900">
+            დემო რეჟიმი — ნებისმიერს შეუძლია შესვლა ერთი დაჭერით. რეალური გამოყენებისთვის გამორთეთ DEMO_MODE.{" "}
+            <button onClick={logout} className="font-medium underline">როლის შეცვლა</button>
+          </div>
+        )}
         {/* Top bar */}
         <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur md:h-16 md:px-6">
           <Link href="/" className="md:hidden">

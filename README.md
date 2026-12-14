@@ -54,33 +54,35 @@ Create `.env.local` with `MONGODB_URI` and the two JWT secrets (see `.env.exampl
 
 With the app running, `npm run test:e2e` (or `BASE_URL=http://localhost:3000 npm run test:e2e`) runs 93 API checks covering all three roles. It covers invites, sign-up, permissions, task assignment, photo upload, completion with photo proof, recurrence, health reports, issues, notifications, token rotation and reuse detection, and that every page renders. It creates test data, so run it on demo data only.
 
-## Deploying to Vercel (temporary database: Upstash Redis)
+## Deploying to Vercel (temporary database: Upstash Redis + demo mode)
 
-Until MongoDB Atlas is connected, the app can run on Vercel with **Upstash Redis** as its database. It's a free, one-click Vercel Marketplace integration that holds all the data and the photos. The same embedded engine is used as for the local store, with Redis as the persistent backend (`src/lib/redis-backend.ts`). Writes use atomic compare-and-set, so parallel serverless functions never overwrite each other's changes.
+Until MongoDB Atlas is connected, the app runs on Vercel with **Upstash Redis** as its database. Upstash is a free, one-click Vercel Marketplace integration that holds all the data and the photos. Writes use atomic compare-and-set, so parallel serverless functions never overwrite each other's changes.
 
-1. **Import the repo in Vercel:** *Add New → Project →* select the GitHub repo. The framework preset is detected automatically. You can deploy now; the first deploy shows a configuration warning until steps 2 and 3 are done.
-2. **Add the database:** *Project → Storage → Create Database → Upstash for Redis* (Marketplace). Choose the free plan and the **same region as your functions** (the default is Washington D.C., `iad1`), then connect it to the project for all environments. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
-3. **Add the two JWT secrets:** *Project → Settings → Environment Variables* → `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, each a different random value of at least 32 characters (`openssl rand -base64 48`).
-4. **Redeploy:** *Deployments → … → Redeploy*. Environment variables only apply to new deployments.
-5. **Check the deployment:** open `https://<your-app>.vercel.app/api/health`. It should return `"status":"ok","store":"redis"`. If anything is missing, the response and the login page both list the problem.
-6. **Create accounts,** in one of two ways:
-   - **Manually:** open `/signup`. The first account becomes the admin, who then invites managers and employees from *მომხმარებლები* (Users).
-   - **With demo data:** load the 7 demo accounts, areas, plants, tasks and photos from your computer into the same Redis:
-     ```bash
-     # copy KV_REST_API_URL + KV_REST_API_TOKEN from Vercel → Storage → your database → ".env.local" tab
-     # into .env.local (or run: npx vercel env pull .env.development.local)
-     npm run seed                    # add -- --reset to wipe and reseed
-     ```
-     Then log in on Vercel as `admin@demo.ge` / `Demo12345`.
+**Minimal setup (2 settings, no secrets to generate):**
 
-**Limits (free plan):** 256 MB of data and 500K commands a month. A full seed plus the whole e2e test uses about 600 commands. Photos are compressed in the browser to about 0.2–1 MB and stored in Redis, so roughly 200 or more photos fit comfortably. This is meant for **testing**; move to Atlas before real use.
+1. **Add the database:** *Project → Storage → Create Database → Upstash for Redis*. Choose the free plan and the same region as your functions (the default is Washington D.C., `iad1`), then connect it to the project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. **Turn on demo mode:** *Settings → Environment Variables →* add `DEMO_MODE` = `true`.
+3. **Redeploy:** *Deployments → … → Redeploy*. Environment variables only apply to new deployments.
+4. **Open the site.** The login page shows **სწრაფი შესვლა (დემო)** with one-click buttons for **Admin, Manager and Employee**. The first click loads the demo data (7 users, 5 areas, 66 plants, tasks, schedules and photos) into the empty database. After that, everything you do is saved permanently. Use **როლის შეცვლა** (switch role) in the yellow banner to try another role.
+
+`https://<your-app>.vercel.app/api/health` shows the state: `"status":"ok","store":"redis","demoMode":true`. If anything is missing, it lists the problem, and so does the login page.
+
+**About security:**
+- In demo mode, **anyone who opens the site can enter as admin**. Remove `DEMO_MODE` (and redeploy) once you're done testing; normal email and password login keeps working, with demo accounts using the password `Demo12345`.
+- Without `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, login tokens are signed with keys derived from the secret Upstash token. That's fine for temporary testing. Set real secrets (`openssl rand -base64 48`) for anything longer-lived. They're **required** with MongoDB.
+
+**Other options:**
+- **Without demo mode,** open `/signup`. The first account becomes the admin, who invites others from *მომხმარებლები* (Users).
+- **To load or reset demo data from your computer,** copy `KV_REST_API_URL` and `KV_REST_API_TOKEN` (*Storage → your database → .env.local tab*) into `.env.local` and run `npm run seed` (or `npm run seed -- --reset`).
+
+**Limits (free plan):** 256 MB of data and 500K commands a month. A first demo login uses about 100 commands, and a full e2e run about 600. This setup is for **testing**; move to Atlas before real use.
 
 **QR codes** encode the URL of the domain they were generated on, so print labels from your production domain.
 
 ### Moving to MongoDB Atlas later
 
 1. In Atlas, create a cluster and a database user, and under *Network Access* allow `0.0.0.0/0`, because Vercel has no fixed IPs.
-2. In Vercel, add `MONGODB_URI` (and optionally `MONGODB_DB`) and redeploy. `MONGODB_URI` takes priority over Redis automatically. Then you can remove the Upstash integration.
+2. In Vercel, add `MONGODB_URI` (and optionally `MONGODB_DB`), **plus `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`** (required with MongoDB), remove `DEMO_MODE`, and redeploy. `MONGODB_URI` takes priority over Redis automatically. Then you can remove the Upstash integration.
 3. Test data in Redis is **not** migrated automatically. Run `npm run seed` against Atlas for demo data, or start fresh with `/signup`.
 
 ## Project structure
@@ -98,6 +100,7 @@ src/
     db.ts                  # getDb(): MongoDB or local store, indexes, sequential codes
     local-store.ts         # embedded MongoDB-compatible engine (mingo) + file backend (.data/)
     redis-backend.ts       # Upstash Redis backend for the embedded engine (Vercel testing)
+    demo.ts, demo-seed.ts  # DEMO_MODE one-click login + demo dataset (also used by npm run seed)
     photo-store.ts         # photos: GridFS | Redis | .data/photos
     jwt.ts / auth.ts       # token signing/verification, sessions, cookies, requireUser()
     access.ts              # role scoping (manager ↔ areas, assignment rules)

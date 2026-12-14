@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 import { getDb, storeKind } from "@/lib/db";
 import { ok } from "@/lib/api";
+import { jwtKeySource } from "@/lib/jwt";
+import { demoModeEnabled } from "@/lib/demo";
 
 /**
  * Public deployment check — reveals no secrets, only whether things are configured.
@@ -9,7 +11,8 @@ import { ok } from "@/lib/api";
 export async function GET() {
   await connection();
   const store = storeKind();
-  const jwtConfigured = ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"].every((k) => (process.env[k]?.length ?? 0) >= 32);
+  const jwtKeys = jwtKeySource();
+  const jwtConfigured = jwtKeys !== "missing";
   let database: "ok" | "error" = "error";
   let databaseError: string | undefined;
   let users = 0;
@@ -22,7 +25,7 @@ export async function GET() {
   }
   const problems = [
     ...(database === "error" ? [`database: ${databaseError}`] : []),
-    ...(!jwtConfigured && store !== "local" ? ["JWT_ACCESS_SECRET / JWT_REFRESH_SECRET missing or shorter than 32 characters"] : []),
+    ...(!jwtConfigured ? ["JWT_ACCESS_SECRET / JWT_REFRESH_SECRET missing or shorter than 32 characters"] : []),
     ...(process.env.VERCEL && store === "local" ? ["no database configured for Vercel"] : []),
   ];
   return ok(
@@ -31,6 +34,8 @@ export async function GET() {
       store,
       database,
       jwtConfigured,
+      jwtKeys,
+      demoMode: demoModeEnabled(),
       needsSetup: database === "ok" ? users === 0 : undefined,
       problems,
     },
