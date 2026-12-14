@@ -117,6 +117,25 @@ export class RedisBackend implements StoreBackend {
   async putPhoto(id: string, bytes: Buffer) {
     await getRedis().set(`${prefix()}photo:${id}`, bytes.toString("base64"));
   }
+  /** Many photos in few requests (Upstash caps a request at 10 MB, so batches stay ≤ ~3 MB) */
+  async putPhotos(items: { id: string; bytes: Buffer }[]) {
+    let batch = getRedis().pipeline();
+    let size = 0;
+    let n = 0;
+    for (const it of items) {
+      const b64 = it.bytes.toString("base64");
+      if (size + b64.length > 3_000_000 && n) {
+        await batch.exec();
+        batch = getRedis().pipeline();
+        size = 0;
+        n = 0;
+      }
+      batch.set(`${prefix()}photo:${it.id}`, b64);
+      size += b64.length;
+      n++;
+    }
+    if (n) await batch.exec();
+  }
   async getPhoto(id: string): Promise<Buffer | null> {
     const v = await getRedis().get<string>(`${prefix()}photo:${id}`);
     return v ? Buffer.from(v, "base64") : null;

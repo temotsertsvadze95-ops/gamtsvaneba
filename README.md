@@ -42,13 +42,26 @@ Create `.env.local` with `MONGODB_URI` and the two JWT secrets (see `.env.exampl
 
 ### Demo data
 
-`npm run seed` creates 7 users, 9 species, 5 Tbilisi areas, 66 plants, about 28 tasks (some overdue, some done with photo proof), 5 recurring schedules, open issues, and 12 sample photos.
+`npm run seed` (or the first one-click login in demo mode) loads a dataset built to show **every screen in every state**. It uses a fixed random seed, so it's identical on every run.
+
+| | |
+|---|---|
+| Users | 9: admin, 2 managers, 6 employees (one **deactivated**), plus 2 **pending invites** |
+| Areas | 8 in Tbilisi: parks, streets, a square, a courtyard, and one new planting zone **without a map pin or manager** |
+| Plants | 120 across 12 species, in all four health states, some without GPS pins, with **multi-step health histories** and photos |
+| Schedules | 13 recurring (watering, inspection, spraying, fertilizing), one **paused** |
+| Tasks | ~78 in every status, priority and type: **overdue, today, upcoming**, unassigned, area-wide and single-plant, and ~45 **completed with photo proof** |
+| Issues | 6 open and resolved, with and without photos or a linked task |
+| Notifications | read and unread, for every role |
+| Photos | ~100 generated field photos: healthy, damaged, dried, sapling, flowerbed, lawn watering, pruned, broken pipe |
 
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@demo.ge | Demo12345 |
 | Manager | manager1@demo.ge, manager2@demo.ge | Demo12345 |
-| Employee | employee1@demo.ge … employee4@demo.ge | Demo12345 |
+| Employee | employee1@demo.ge … employee5@demo.ge (employee6 is deactivated) | Demo12345 |
+
+In demo mode an admin can also click **დემო მონაცემების თავიდან ჩატვირთვა** (reload demo data) in the yellow banner. It wipes **all** data and reloads the dataset, which is useful after testing, with no terminal needed.
 
 ### End-to-end test
 

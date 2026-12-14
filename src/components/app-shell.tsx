@@ -5,6 +5,9 @@ import {
   Bell, ClipboardList, Home, LogOut, Map, QrCode, Repeat, Settings2, ShieldAlert, Trees, User, Users, Leaf,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { toast } from "sonner";
+import { api } from "@/lib/fetcher";
 import { useUser } from "./user-provider";
 import { Logo } from "./logo";
 import { ROLE_LABELS, type Role } from "@/lib/constants";
@@ -31,6 +34,20 @@ function isActive(pathname: string, href: string) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, unread, logout, demoMode } = useUser();
+  const [resetting, setResetting] = useState(false);
+
+  async function resetDemo() {
+    if (!confirm("ყველა მონაცემი წაიშლება და დემო მონაცემები თავიდან ჩაიტვირთება. გავაგრძელოთ?")) return;
+    setResetting(true);
+    try {
+      await api("/api/demo/reset", { method: "POST" });
+      toast.success("დემო მონაცემები განახლდა");
+      window.location.assign("/");
+    } catch (e) {
+      toast.error((e as Error).message);
+      setResetting(false);
+    }
+  }
   const items = NAV.filter((n) => !n.roles || (user && n.roles.includes(user.role)));
   // bottom bar: max 5 items, employees get My tasks instead of Tasks
   const mobileItems = items.filter((n) => n.mobile).slice(0, 5);
@@ -78,8 +95,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {demoMode && (
           <div className="no-print bg-amber-100 px-4 py-1.5 text-center text-xs text-amber-900">
-            დემო რეჟიმი — ნებისმიერს შეუძლია შესვლა ერთი დაჭერით. რეალური გამოყენებისთვის გამორთეთ DEMO_MODE.{" "}
+            <b>დემო რეჟიმი</b>
+            <span className="hidden md:inline"> — ნებისმიერს შეუძლია შესვლა ერთი დაჭერით. რეალური გამოყენებისთვის გამორთეთ DEMO_MODE.</span>
+            {" · "}
             <button onClick={logout} className="font-medium underline">როლის შეცვლა</button>
+            {user?.role === "admin" && (
+              <>
+                {" · "}
+                <button onClick={resetDemo} disabled={resetting} className="font-medium underline disabled:opacity-50">
+                  {resetting ? "იტვირთება…" : <>დემო მონაცემების <span className="hidden sm:inline">თავიდან </span>ჩატვირთვა</>}
+                </button>
+              </>
+            )}
           </div>
         )}
         {/* Top bar */}

@@ -69,7 +69,38 @@ export default function UsersPage() {
       )}
       {users.error && <ErrorBox message={users.error} />}
       {!users.data ? <LoadingList /> : !users.data.users.length ? <Empty icon={Users} title="მომხმარებლები არ არის" /> : (
-        <div className="rounded-xl border bg-card">
+        <>
+          {/* phones: one card per user */}
+          <div className="space-y-2 md:hidden">
+            {users.data.users.map((u) => {
+              const self = u._id === me?._id;
+              return (
+                <div key={u._id} className={`space-y-2 rounded-xl border bg-card p-3 ${u.active ? "" : "opacity-60"}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-medium">{u.name}{self && " (თქვენ)"}</p>
+                      <p className="truncate text-xs text-muted-foreground">{u.email}{u.phone ? ` · ${u.phone}` : ""}</p>
+                    </div>
+                    <Button size="sm" variant={u.active ? "outline" : "secondary"} disabled={self} onClick={() => update(u, { active: !u.active })}>
+                      {u.active ? "აქტიური" : "დეაქტივირებული"}
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <NativeSelect value={u.role} disabled={self} onChange={(e) => update(u, { role: e.target.value as Role })}>
+                      {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                    </NativeSelect>
+                    {u.role === "employee" ? (
+                      <NativeSelect value={u.managerId ?? ""} onChange={(e) => update(u, { managerId: e.target.value || null })}>
+                        <option value="">— მენეჯერი —</option>
+                        {managers.map((m) => <option key={m._id} value={m._id}>{m.name}</option>)}
+                      </NativeSelect>
+                    ) : <span />}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden rounded-xl border bg-card md:block">
           <Table>
             <TableHeader>
               <TableRow><TableHead>სახელი</TableHead><TableHead>როლი</TableHead><TableHead>მენეჯერი</TableHead><TableHead>სტატუსი</TableHead></TableRow>
@@ -106,7 +137,8 @@ export default function UsersPage() {
               })}
             </TableBody>
           </Table>
-        </div>
+          </div>
+        </>
       )}
       <p className="mt-3 text-xs text-muted-foreground">თანამშრომელი ხედავს მხოლოდ საკუთარ დავალებებს; მენეჯერი — მისთვის მინიჭებულ ტერიტორიებს და თავის გუნდს.</p>
     </>

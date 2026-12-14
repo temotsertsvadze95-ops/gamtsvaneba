@@ -62,6 +62,42 @@ export async function savePhoto(buffer: Buffer, opts: { filename: string; conten
   return meta._id;
 }
 
+/** Save many photos efficiently (used by the demo seeder). Returns ids in input order. */
+export async function savePhotosBulk(
+  items: { id?: ObjectId; buffer: Buffer; filename: string; contentType: string; metadata?: Record<string, unknown> }[]
+): Promise<ObjectId[]> {
+  const db = await getDb();
+  if (storeKind() === "mongodb") {
+    const bucket = new GridFSBucket(db, { bucketName: "photos" });
+    const ids: ObjectId[] = [];
+    for (const it of items) {
+      const id = it.id ?? new ObjectId();
+      const upload = bucket.openUploadStreamWithId(id, it.filename, { metadata: { ...it.metadata, contentType: it.contentType } });
+      await new Promise<void>((resolve, reject) => {
+        Readable.from(it.buffer).pipe(upload).on("finish", () => resolve()).on("error", reject);
+      });
+      ids.push(id);
+    }
+    return ids;
+  }
+  const metas: PhotoMeta[] = items.map((it) => ({
+    _id: it.id ?? new ObjectId(),
+    filename: it.filename,
+    length: it.buffer.length,
+    uploadDate: (it.metadata?.uploadDate as Date) ?? new Date(),
+    metadata: { ...it.metadata, contentType: it.contentType },
+  }));
+  const rb = redisBackend();
+  const fb = fileBackend();
+  if (rb) await rb.putPhotos(metas.map((m, i) => ({ id: m._id.toHexString(), bytes: items[i].buffer })));
+  else if (fb) {
+    fs.mkdirSync(/*turbopackIgnore: true*/ photosDir(fb), { recursive: true });
+    metas.forEach((m, i) => fs.writeFileSync(/*turbopackIgnore: true*/ localPath(photosDir(fb), m), items[i].buffer));
+  }
+  if (metas.length) await db.collection<PhotoMeta>("photos.files").insertMany(metas);
+  return metas.map((m) => m._id);
+}
+
 export async function getPhotoMeta(id: ObjectId): Promise<PhotoMeta | null> {
   const db = await getDb();
   return db.collection<PhotoMeta>("photos.files").findOne({ _id: id });

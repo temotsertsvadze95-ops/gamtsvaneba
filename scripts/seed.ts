@@ -28,7 +28,7 @@ async function main() {
   }
 
   const s = await seedDemoData(db);
-  console.log(`✓ seeded: ${s.users.length} users, ${s.species} species, ${s.areas} areas, ${s.plants} plants, ${s.tasks} tasks, ${s.schedules} schedules`);
+  console.log(`✓ seeded: ${s.users.length} users, ${s.species} species, ${s.areas} areas, ${s.plants} plants, ${s.tasks} tasks, ${s.schedules} schedules, ${s.issues} issues`);
   console.log(`\nDemo logins (password: ${DEMO_PASSWORD}):`);
   for (const u of s.users) console.log(`  ${u.role.padEnd(9)} ${u.email}`);
   console.log(`  + ${s.photos} sample photos`);

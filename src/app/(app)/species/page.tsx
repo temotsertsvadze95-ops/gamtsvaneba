@@ -46,7 +46,32 @@ export default function SpeciesPage() {
       />
       {error && <ErrorBox message={error} />}
       {!data ? <LoadingList /> : !data.species.length ? <Empty icon={Leaf} title="კატალოგი ცარიელია" /> : (
-        <div className="rounded-xl border bg-card">
+        <>
+        {/* phones: one card per species */}
+        <div className="space-y-2 md:hidden">
+          {data.species.map((s) => (
+            <div key={s._id} className="rounded-xl border bg-card p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium">{s.name} <span className="text-xs font-normal text-muted-foreground">· {PLANT_KIND_LABELS[s.kind]}</span></p>
+                  {s.latinName && <i className="text-xs text-muted-foreground">{s.latinName}</i>}
+                </div>
+                {isAdmin && (
+                  <div className="flex shrink-0">
+                    <Button size="icon" variant="ghost" onClick={() => setEditing(s)}><Pencil /></Button>
+                    <Button size="icon" variant="ghost" onClick={() => remove(s)}><Trash2 /></Button>
+                  </div>
+                )}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {INTERVALS.filter(([k]) => s[k]).map(([k, l]) => (
+                  <span key={k} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs">{l}: {s[k]} დღე</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="hidden rounded-xl border bg-card md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -72,6 +97,7 @@ export default function SpeciesPage() {
             </TableBody>
           </Table>
         </div>
+        </>
       )}
       {editing && <SpeciesDialog species={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />}
     </>

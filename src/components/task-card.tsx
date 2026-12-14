@@ -8,6 +8,15 @@ import { cn } from "@/lib/utils";
 import { PriorityBadge, StatusBadge } from "./common";
 import { TaskTypeIcon } from "./task-icon";
 
+/** Keep plant tags (T-00070) on one line when the title wraps */
+function NoBreakTags({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(T-\d{5})/).map((part, i) => (/^T-\d{5}$/.test(part) ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}
+    </>
+  );
+}
+
 export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAssignee?: boolean }) {
   const overdue = task.status !== "completed" && isOverdue(task.dueDate);
   return (
@@ -21,8 +30,8 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
       <TaskTypeIcon type={task.type} />
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex items-start justify-between gap-2">
-          <p className="font-medium leading-snug">{task.title}</p>
-          <StatusBadge status={task.status} />
+          <p className="min-w-0 font-medium leading-snug"><NoBreakTags text={task.title} /></p>
+          <span className="shrink-0"><StatusBadge status={task.status} /></span>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className={cn("inline-flex items-center gap-1", overdue && "font-medium text-red-600")}>

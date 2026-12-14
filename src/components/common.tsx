@@ -95,7 +95,7 @@ export function StatCard({ label, value, icon: Icon, tone = "default", href }: {
       )}
       <div className="min-w-0">
         <div className="text-2xl font-semibold leading-tight">{value}</div>
-        <div className="truncate text-xs text-muted-foreground">{label}</div>
+        <div className="line-clamp-2 text-xs leading-tight text-muted-foreground">{label}</div>
       </div>
     </div>
   );
