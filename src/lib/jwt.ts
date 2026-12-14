@@ -13,9 +13,10 @@ let warnedDevSecret = false;
 function secret(name: "JWT_ACCESS_SECRET" | "JWT_REFRESH_SECRET") {
   const s = process.env[name];
   if (s && s.length >= 32) return new TextEncoder().encode(s);
-  // Zero-config local testing: only with the local file store, never on Vercel / with MongoDB
+  // Zero-config local testing: only with the local FILE store — never on Vercel, Redis or MongoDB
   const ds = process.env.DATA_STORE?.toLowerCase();
-  const localStore = ds === "local" || (!ds && !process.env.MONGODB_URI);
+  const hasRedis = !!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL);
+  const localStore = ds === "local" || (!ds && !process.env.MONGODB_URI && !hasRedis);
   if (!s && localStore && !process.env.VERCEL) {
     if (!warnedDevSecret) {
       warnedDevSecret = true;

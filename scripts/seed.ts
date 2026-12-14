@@ -1,7 +1,8 @@
 /**
- * Demo data seeder (Georgian). Works with both stores (see src/lib/db.ts):
- *   - no MONGODB_URI  → local file store in .data/ (testing)
- *   - MONGODB_URI set → MongoDB / Atlas
+ * Demo data seeder (Georgian). Works with every store (see src/lib/db.ts):
+ *   - MONGODB_URI set              → MongoDB / Atlas
+ *   - KV_REST_API_URL/TOKEN set    → Upstash Redis (e.g. the one your Vercel project uses)
+ *   - neither                      → local file store in .data/
  *
  *   npm run seed            → refuses if the database already has users
  *   npm run seed -- --reset → DROPS all app collections + photos first
@@ -23,7 +24,7 @@ const rnd = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
 const jitter = (v: number, d = 0.0015) => +(v + (Math.random() - 0.5) * d).toFixed(6);
 
 async function main() {
-  console.log(`Seeding ${storeKind() === "local" ? "LOCAL file store (.data/)" : "MongoDB"}…`);
+  console.log(`Seeding ${{ local: "LOCAL file store (.data/)", redis: "Upstash Redis", mongodb: "MongoDB" }[storeKind()]}…`);
   const db = await getDb();
 
   if (RESET) {

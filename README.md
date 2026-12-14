@@ -1,6 +1,6 @@
 # გამწვანება — Greenery Management System
 
-A mobile-first web app for managing green areas, individual trees and plants, field maintenance tasks with photo proof, and plant health history. Built with **Next.js 16 (App Router)** as a full-stack app, **MongoDB** (native driver), and **Tailwind + shadcn/ui**. The UI is in Georgian, and the app is ready to deploy on **Vercel**.
+A mobile-first web app for managing green areas, individual trees and plants, field maintenance tasks with photo proof, and plant health history. Built with **Next.js 16 (App Router)** as a full-stack app, **MongoDB** (native driver; Upstash Redis or local files as temporary stand-ins), and **Tailwind + shadcn/ui**. The UI is in Georgian, and the app is ready to deploy on **Vercel**.
 
 ## Features (MVP)
 
@@ -16,7 +16,7 @@ A mobile-first web app for managing green areas, individual trees and plants, fi
 | **Health log** | Every status change is recorded with who made it, a note, and an optional photo. Employees can update health in the field, and managers are notified when a plant becomes damaged or dried out. |
 | **Issue reports** | Employees report problems with photos. Managers can turn an issue into a task, and completing that task resolves the issue. |
 | **Notifications** | In-app bell with an unread badge (polled every 60 seconds and on window focus). |
-| **Photos** | Compressed in the browser (max 1600 px JPEG) and stored in **MongoDB GridFS**, or in `.data/photos` with the local store, then served via an authenticated route. |
+| **Photos** | Compressed in the browser (max 1600 px JPEG) and stored in **MongoDB GridFS**, in Redis on the temporary Vercel setup, or in `.data/photos` locally, then served via an authenticated route. |
 
 ## Getting started locally — no database needed
 
@@ -54,15 +54,34 @@ Create `.env.local` with `MONGODB_URI` and the two JWT secrets (see `.env.exampl
 
 With the app running, `npm run test:e2e` (or `BASE_URL=http://localhost:3000 npm run test:e2e`) runs 93 API checks covering all three roles. It covers invites, sign-up, permissions, task assignment, photo upload, completion with photo proof, recurrence, health reports, issues, notifications, token rotation and reuse detection, and that every page renders. It creates test data, so run it on demo data only.
 
-## Deploying to Vercel
+## Deploying to Vercel (temporary database: Upstash Redis)
 
-1. **MongoDB Atlas**: create a cluster and a database user. Under *Network Access*, allow `0.0.0.0/0`, because Vercel functions don't have fixed IPs.
-2. Push this repo to GitHub and import it in Vercel. The framework preset is auto-detected.
-3. Add the environment variables from `.env.example` in *Project → Settings → Environment Variables*.
-4. Deploy. Indexes are created automatically on the first request.
-5. Open `https://your-app.vercel.app/signup` and create the admin account, or run the seed against the production URI.
+Until MongoDB Atlas is connected, the app can run on Vercel with **Upstash Redis** as its database. It's a free, one-click Vercel Marketplace integration that holds all the data and the photos. The same embedded engine is used as for the local store, with Redis as the persistent backend (`src/lib/redis-backend.ts`). Writes use atomic compare-and-set, so parallel serverless functions never overwrite each other's changes.
 
-The QR codes encode the URL of the domain they were generated on, so **print labels from your production domain**.
+1. **Import the repo in Vercel:** *Add New → Project →* select the GitHub repo. The framework preset is detected automatically. You can deploy now; the first deploy shows a configuration warning until steps 2 and 3 are done.
+2. **Add the database:** *Project → Storage → Create Database → Upstash for Redis* (Marketplace). Choose the free plan and the **same region as your functions** (the default is Washington D.C., `iad1`), then connect it to the project for all environments. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
+3. **Add the two JWT secrets:** *Project → Settings → Environment Variables* → `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, each a different random value of at least 32 characters (`openssl rand -base64 48`).
+4. **Redeploy:** *Deployments → … → Redeploy*. Environment variables only apply to new deployments.
+5. **Check the deployment:** open `https://<your-app>.vercel.app/api/health`. It should return `"status":"ok","store":"redis"`. If anything is missing, the response and the login page both list the problem.
+6. **Create accounts,** in one of two ways:
+   - **Manually:** open `/signup`. The first account becomes the admin, who then invites managers and employees from *მომხმარებლები* (Users).
+   - **With demo data:** load the 7 demo accounts, areas, plants, tasks and photos from your computer into the same Redis:
+     ```bash
+     # copy KV_REST_API_URL + KV_REST_API_TOKEN from Vercel → Storage → your database → ".env.local" tab
+     # into .env.local (or run: npx vercel env pull .env.development.local)
+     npm run seed                    # add -- --reset to wipe and reseed
+     ```
+     Then log in on Vercel as `admin@demo.ge` / `Demo12345`.
+
+**Limits (free plan):** 256 MB of data and 500K commands a month. A full seed plus the whole e2e test uses about 600 commands. Photos are compressed in the browser to about 0.2–1 MB and stored in Redis, so roughly 200 or more photos fit comfortably. This is meant for **testing**; move to Atlas before real use.
+
+**QR codes** encode the URL of the domain they were generated on, so print labels from your production domain.
+
+### Moving to MongoDB Atlas later
+
+1. In Atlas, create a cluster and a database user, and under *Network Access* allow `0.0.0.0/0`, because Vercel has no fixed IPs.
+2. In Vercel, add `MONGODB_URI` (and optionally `MONGODB_DB`) and redeploy. `MONGODB_URI` takes priority over Redis automatically. Then you can remove the Upstash integration.
+3. Test data in Redis is **not** migrated automatically. Run `npm run seed` against Atlas for demo data, or start fresh with `/signup`.
 
 ## Project structure
 
@@ -77,8 +96,9 @@ src/
       areas, plants, species, tasks, schedules, issues, notifications, photos, users, invites, dashboard
   lib/
     db.ts                  # getDb(): MongoDB or local store, indexes, sequential codes
-    local-store.ts         # file-backed MongoDB stand-in for testing (.data/)
-    photo-store.ts         # photos: GridFS or .data/photos
+    local-store.ts         # embedded MongoDB-compatible engine (mingo) + file backend (.data/)
+    redis-backend.ts       # Upstash Redis backend for the embedded engine (Vercel testing)
+    photo-store.ts         # photos: GridFS | Redis | .data/photos
     jwt.ts / auth.ts       # token signing/verification, sessions, cookies, requireUser()
     access.ts              # role scoping (manager ↔ areas, assignment rules)
     maintenance.ts         # task creation, recurrence, next/last maintenance dates

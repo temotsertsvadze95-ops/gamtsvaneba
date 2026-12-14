@@ -15,9 +15,17 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [problems, setProblems] = useState<string[]>([]);
 
   useEffect(() => {
-    api<{ needsSetup: boolean }>("/api/auth/setup-status").then((d) => setNeedsSetup(d.needsSetup)).catch(() => {});
+    // /api/health answers 503 with a list of problems when the deployment is misconfigured
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((h: { needsSetup?: boolean; problems?: string[] }) => {
+        setNeedsSetup(!!h.needsSetup);
+        setProblems(h.problems ?? []);
+      })
+      .catch(() => {});
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -40,6 +48,14 @@ function LoginForm() {
         <CardDescription>შეიყვანეთ თქვენი ელ-ფოსტა და პაროლი</CardDescription>
       </CardHeader>
       <CardContent>
+        {problems.length > 0 && (
+          <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-900">
+            <p className="font-medium">სერვერი არასრულადაა კონფიგურირებული:</p>
+            <ul className="mt-1 list-disc pl-5 text-xs">
+              {problems.map((p) => <li key={p}>{p}</li>)}
+            </ul>
+          </div>
+        )}
         {needsSetup && (
           <div className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
             სისტემაში ჯერ არცერთი მომხმარებელი არ არის.{" "}

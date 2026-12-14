@@ -1,20 +1,24 @@
 import "server-only";
 import { MongoClient, Db, ObjectId } from "mongodb";
-import { LocalStore, localDataDir } from "./local-store";
+import { EmbeddedStore, FileBackend, localDataDir } from "./local-store";
+import { RedisBackend, redisConfig } from "./redis-backend";
 
 /**
- * Data store selection
- *  - DATA_STORE=mongodb  → MongoDB (Atlas) via MONGODB_URI
- *  - DATA_STORE=local    → file-backed local store in .data/ (dev/testing only)
- *  - unset               → mongodb if MONGODB_URI is set, otherwise local
+ * Data store selection (first match wins)
+ *  - DATA_STORE=mongodb|redis|local  → forced
+ *  - MONGODB_URI set                 → MongoDB / Atlas (production target)
+ *  - KV_REST_API_URL + _TOKEN set    → Upstash Redis (temporary testing on Vercel)
+ *  - otherwise                       → local files in .data/ (development only)
  * Everything else in the app talks to `getDb()` and never knows which one is active.
  */
-export type StoreKind = "mongodb" | "local";
+export type StoreKind = "mongodb" | "redis" | "local";
 
 export function storeKind(): StoreKind {
   const s = process.env.DATA_STORE?.toLowerCase();
-  if (s === "local" || s === "mongodb") return s;
-  return process.env.MONGODB_URI ? "mongodb" : "local";
+  if (s === "local" || s === "mongodb" || s === "redis") return s;
+  if (process.env.MONGODB_URI) return "mongodb";
+  if (redisConfig()) return "redis";
+  return "local";
 }
 
 const dbName = () => process.env.MONGODB_DB || "gamtsvaneba";
@@ -23,13 +27,12 @@ type Cached = {
   client: MongoClient | null;
   promise: Promise<MongoClient> | null;
   indexes: Promise<void> | null;
-  local: LocalStore | null;
-  warned?: boolean;
+  embedded: EmbeddedStore | null;
 };
 
 // Reuse across hot reloads and serverless invocations (Vercel)
 const g = globalThis as unknown as { _mongo?: Cached };
-const cached: Cached = g._mongo ?? { client: null, promise: null, indexes: null, local: null };
+const cached: Cached = g._mongo ?? { client: null, promise: null, indexes: null, embedded: null };
 g._mongo = cached;
 
 async function getClient(): Promise<MongoClient> {
@@ -46,25 +49,30 @@ async function getClient(): Promise<MongoClient> {
   return cached.client;
 }
 
-export function getLocalStore(): LocalStore {
-  if (process.env.VERCEL) {
-    // Vercel's filesystem is read-only/ephemeral — never silently lose data there
-    throw new Error("ლოკალური საცავი Vercel-ზე არ მუშაობს — მიუთითეთ MONGODB_URI");
-  }
-  if (!cached.local) {
-    cached.local = new LocalStore(localDataDir());
-    if (!cached.warned) {
-      cached.warned = true;
-      console.warn(`[db] Using LOCAL file store at ${cached.local.rootDir} (testing only). Set MONGODB_URI to use MongoDB Atlas.`);
+/** The embedded (non-Mongo) store: Upstash Redis on Vercel, or files in .data/ locally */
+export function getEmbeddedStore(): EmbeddedStore {
+  if (!cached.embedded) {
+    const kind = storeKind();
+    if (kind === "redis") {
+      cached.embedded = new EmbeddedStore(new RedisBackend());
+      console.warn("[db] Using Upstash Redis store (temporary testing). Set MONGODB_URI to use MongoDB Atlas.");
+    } else {
+      if (process.env.VERCEL) {
+        // Vercel's filesystem is ephemeral — never silently lose data there
+        throw new Error("Vercel-ზე საჭიროა მონაცემთა ბაზა: დააკავშირეთ Upstash Redis ან მიუთითეთ MONGODB_URI");
+      }
+      const backend = new FileBackend(localDataDir());
+      cached.embedded = new EmbeddedStore(backend);
+      console.warn(`[db] Using LOCAL file store at ${backend.rootDir} (testing only). Set MONGODB_URI to use MongoDB Atlas.`);
     }
   }
-  return cached.local;
+  return cached.embedded;
 }
 
 export async function getDb(): Promise<Db> {
   const db: Db =
-    storeKind() === "local"
-      ? (getLocalStore().asDb() as unknown as Db)
+    storeKind() !== "mongodb"
+      ? (getEmbeddedStore().asDb() as unknown as Db)
       : (await getClient()).db(dbName());
   if (!cached.indexes) {
     cached.indexes = ensureIndexes(db).catch((e) => {
