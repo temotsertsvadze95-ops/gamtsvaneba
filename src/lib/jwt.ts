@@ -1,0 +1,62 @@
+// JWT helpers (jose) — no DB access, safe to use from proxy.ts
+import { SignJWT, jwtVerify } from "jose";
+import type { Role } from "./constants";
+
+export const ACCESS_TTL_SEC = 15 * 60; // 15 minutes
+export const REFRESH_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
+
+export type AccessPayload = { sub: string; role: Role; name: string; email: string; typ: "access" };
+export type RefreshPayload = { sub: string; jti: string; typ: "refresh" };
+
+function secret(name: "JWT_ACCESS_SECRET" | "JWT_REFRESH_SECRET") {
+  const s = process.env[name];
+  if (!s || s.length < 32) throw new Error(`${name} უნდა იყოს მინიმუმ 32 სიმბოლო`);
+  return new TextEncoder().encode(s);
+}
+
+export async function signAccessToken(p: Omit<AccessPayload, "typ">) {
+  return new SignJWT({ role: p.role, name: p.name, email: p.email, typ: "access" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(p.sub)
+    .setIssuedAt()
+    .setExpirationTime(`${ACCESS_TTL_SEC}s`)
+    .sign(secret("JWT_ACCESS_SECRET"));
+}
+
+export async function signRefreshToken(sub: string, jti: string) {
+  return new SignJWT({ typ: "refresh" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(sub)
+    .setJti(jti)
+    .setIssuedAt()
+    .setExpirationTime(`${REFRESH_TTL_SEC}s`)
+    .sign(secret("JWT_REFRESH_SECRET"));
+}
+
+export async function verifyAccessToken(token: string | undefined): Promise<AccessPayload | null> {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secret("JWT_ACCESS_SECRET"), { algorithms: ["HS256"] });
+    if (payload.typ !== "access" || !payload.sub) return null;
+    return {
+      sub: payload.sub,
+      role: payload.role as Role,
+      name: String(payload.name ?? ""),
+      email: String(payload.email ?? ""),
+      typ: "access",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function verifyRefreshToken(token: string | undefined): Promise<RefreshPayload | null> {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secret("JWT_REFRESH_SECRET"), { algorithms: ["HS256"] });
+    if (payload.typ !== "refresh" || !payload.sub || !payload.jti) return null;
+    return { sub: payload.sub, jti: payload.jti, typ: "refresh" };
+  } catch {
+    return null;
+  }
+}
