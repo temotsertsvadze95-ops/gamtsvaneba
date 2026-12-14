@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Field, Spinner } from "@/components/common";
 import { ClipboardList, ShieldCheck, Users } from "lucide-react";
-import { api } from "@/lib/fetcher";
+import { api, HttpError } from "@/lib/fetcher";
 
 function LoginForm() {
   const sp = useSearchParams();
@@ -32,14 +32,22 @@ function LoginForm() {
       .catch(() => {});
   }, []);
 
-  async function demoLogin(role: "admin" | "manager" | "employee") {
+  async function demoLogin(role: "admin" | "manager" | "employee", replaceExisting = false) {
     setDemoBusy(role);
     try {
-      const d = await api<{ redirect: string }>("/api/demo/login", { json: { role } });
+      const d = await api<{ redirect: string }>("/api/demo/login", { json: { role, replaceExisting } });
       window.location.assign(d.redirect); // full reload: fresh session state
     } catch (err) {
-      toast.error((err as Error).message);
       setDemoBusy(null);
+      // 409 = the database holds other (non-demo) data: offer to replace it
+      if (err instanceof HttpError && err.status === 409 && !replaceExisting) {
+        const ok = confirm(
+          "ბაზაში უკვე არის სხვა მონაცემები (მაგ. ადრე შექმნილი ანგარიში).\n\nჩავტვირთოთ დემო მონაცემები? არსებული მომხმარებლები, ტერიტორიები, მცენარეები და დავალებები წაიშლება."
+        );
+        if (ok) return demoLogin(role, true);
+        return;
+      }
+      toast.error((err as Error).message);
     }
   }
 
