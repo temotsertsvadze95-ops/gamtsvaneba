@@ -12,39 +12,48 @@ export type RefreshPayload = { sub: string; jti: string; typ: "refresh" };
 let warnedDevSecret = false;
 let warnedDerived = false;
 
-export type JwtKeySource = "env" | "derived-from-redis" | "insecure-local" | "missing";
+export type JwtKeySource = "env" | "derived-from-mongodb" | "derived-from-redis" | "insecure-local" | "missing";
+
+/**
+ * When JWT_ACCESS_SECRET / JWT_REFRESH_SECRET aren't set, signing keys are derived from the
+ * active database's credential (MongoDB connection string or Upstash token). Those are server-only
+ * secrets too, so connecting a database is the only setup needed. Rotating the database password
+ * then signs everyone out. Explicit secrets always win.
+ * (Same store order as src/lib/db.ts — duplicated here because proxy.ts must not import db code.)
+ */
+function databaseSecret(): { source: "derived-from-mongodb" | "derived-from-redis"; value: string } | null {
+  const ds = process.env.DATA_STORE?.toLowerCase();
+  const mongo = process.env.MONGODB_URI;
+  const redis = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (ds === "local") return null;
+  if (mongo && ds !== "redis") return { source: "derived-from-mongodb", value: mongo };
+  if (redis && ds !== "mongodb") return { source: "derived-from-redis", value: redis };
+  return null;
+}
 
 /** Where the JWT signing keys come from (for /api/health) */
 export function jwtKeySource(): JwtKeySource {
   const explicit = ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"].every((k) => (process.env[k]?.length ?? 0) >= 32);
   if (explicit) return "env";
-  if (derivedKeyAllowed()) return "derived-from-redis";
+  const derived = databaseSecret();
+  if (derived) return derived.source;
   const ds = process.env.DATA_STORE?.toLowerCase();
   const hasRedis = !!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL);
   if ((ds === "local" || (!ds && !process.env.MONGODB_URI && !hasRedis)) && !process.env.VERCEL) return "insecure-local";
   return "missing";
 }
 
-function redisToken() {
-  return process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-}
-/** Temporary Upstash setup only: never when MongoDB is (or is forced to be) the store */
-function derivedKeyAllowed() {
-  const ds = process.env.DATA_STORE?.toLowerCase();
-  return !!redisToken() && !process.env.MONGODB_URI && ds !== "mongodb" && ds !== "local";
-}
-
 function secret(name: "JWT_ACCESS_SECRET" | "JWT_REFRESH_SECRET") {
   const s = process.env[name];
   if (s && s.length >= 32) return new TextEncoder().encode(s);
-  // Temporary Upstash testing: derive a separate key per token type from the (secret) Redis token,
-  // so only "Upstash for Redis" needs to be connected. Set explicit secrets to override.
-  if (!s && derivedKeyAllowed()) {
+  const derived = !s ? databaseSecret() : null;
+  if (derived) {
     if (!warnedDerived) {
       warnedDerived = true;
-      console.warn("[auth] JWT secrets not set — deriving signing keys from the Upstash Redis token (temporary setup).");
+      console.warn(`[auth] JWT secrets not set — deriving signing keys from the database credential (${derived.source}).`);
     }
-    return new Uint8Array(createHash("sha256").update(`gamtsvaneba:jwt:${name}:${redisToken()}`).digest());
+    // a separate key per token type
+    return new Uint8Array(createHash("sha256").update(`gamtsvaneba:jwt:${name}:${derived.value}`).digest());
   }
   // Zero-config local testing: only with the local FILE store — never on Vercel, Redis or MongoDB
   const ds = process.env.DATA_STORE?.toLowerCase();

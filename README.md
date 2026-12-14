@@ -82,7 +82,7 @@ Until MongoDB Atlas is connected, the app runs on Vercel with **Upstash Redis** 
 
 **About security:**
 - In demo mode, **anyone who opens the site can enter as admin**. Remove `DEMO_MODE` (and redeploy) once you're done testing; normal email and password login keeps working, with demo accounts using the password `Demo12345`.
-- Without `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, login tokens are signed with keys derived from the secret Upstash token. That's fine for temporary testing. Set real secrets (`openssl rand -base64 48`) for anything longer-lived. They're **required** with MongoDB.
+- Without `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, login tokens are signed with keys derived from the database credential (`MONGODB_URI` or the Upstash token), so connecting a database is all the setup needed. For long-term production use, set your own (`openssl rand -base64 48`). Changing the database password then no longer signs everyone out.
 
 **Other options:**
 - **Without demo mode,** open `/signup`. The first account becomes the admin, who invites others from *მომხმარებლები* (Users).
@@ -95,7 +95,7 @@ Until MongoDB Atlas is connected, the app runs on Vercel with **Upstash Redis** 
 ### Moving to MongoDB Atlas later
 
 1. In Atlas, create a cluster and a database user, and under *Network Access* allow `0.0.0.0/0`, because Vercel has no fixed IPs.
-2. In Vercel, add `MONGODB_URI` (and optionally `MONGODB_DB`), **plus `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`** (required with MongoDB), remove `DEMO_MODE`, and redeploy. `MONGODB_URI` takes priority over Redis automatically. Then you can remove the Upstash integration.
+2. In Vercel, add `MONGODB_URI` (the *Storage → MongoDB Atlas* integration sets it automatically; optionally also `MONGODB_DB`). Ideally also add your own `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, remove `DEMO_MODE` once you're done testing, and redeploy. `MONGODB_URI` takes priority over Redis automatically. Then you can remove the Upstash integration.
 3. Test data in Redis is **not** migrated automatically. Run `npm run seed` against Atlas for demo data, or start fresh with `/signup`.
 
 ## Project structure
