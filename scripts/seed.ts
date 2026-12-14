@@ -1,33 +1,34 @@
 /**
- * Demo data seeder (Georgian).
- *   npm run seed          → refuses if the database already has users
- *   npm run seed -- --reset → DROPS all app collections first
+ * Demo data seeder (Georgian). Works with both stores (see src/lib/db.ts):
+ *   - no MONGODB_URI  → local file store in .data/ (testing)
+ *   - MONGODB_URI set → MongoDB / Atlas
+ *
+ *   npm run seed            → refuses if the database already has users
+ *   npm run seed -- --reset → DROPS all app collections + photos first
  */
-import { config } from "dotenv";
-import { MongoClient, ObjectId, type Db } from "mongodb";
+import "./load-env";
+import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 import { addDays, subDays } from "date-fns";
+import { closeDb, getDb, storeKind } from "@/lib/db";
+import { clearPhotos, savePhoto } from "@/lib/photo-store";
+import { samplePhoto } from "./sample-photo";
 
-config({ path: ".env.local" });
-config();
-
-const uri = process.env.MONGODB_URI;
-const dbName = process.env.MONGODB_DB || "gamtsvaneba";
 const RESET = process.argv.includes("--reset");
 const PASSWORD = "Demo12345";
 
-const COLLECTIONS = ["users", "sessions", "invites", "areas", "plants", "species", "tasks", "schedules", "healthLogs", "issues", "notifications", "counters", "photos.files", "photos.chunks"];
+const COLLECTIONS = ["users", "sessions", "invites", "areas", "plants", "species", "tasks", "schedules", "healthLogs", "issues", "notifications", "counters"];
 
 const rnd = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
 const jitter = (v: number, d = 0.0015) => +(v + (Math.random() - 0.5) * d).toFixed(6);
 
 async function main() {
-  if (!uri) throw new Error("MONGODB_URI is not set (.env.local)");
-  const client = await new MongoClient(uri).connect();
-  const db: Db = client.db(dbName);
+  console.log(`Seeding ${storeKind() === "local" ? "LOCAL file store (.data/)" : "MongoDB"}…`);
+  const db = await getDb();
 
   if (RESET) {
     for (const c of COLLECTIONS) await db.collection(c).drop().catch(() => {});
+    await clearPhotos();
     console.log("✓ collections dropped");
   } else if (await db.collection("users").countDocuments()) {
     console.error("Database already has users. Run with --reset to wipe and reseed.");
@@ -36,6 +37,9 @@ async function main() {
 
   const now = new Date();
   const hash = await bcrypt.hash(PASSWORD, 10);
+  let photoN = 0;
+  const photo = async (uploadedBy: ObjectId) =>
+    savePhoto(samplePhoto(photoN++), { filename: `demo-${photoN}.png`, contentType: "image/png", metadata: { uploadedBy, demo: true } });
 
   // ── Users ─────────────────────────────────────────────
   const admin = { _id: new ObjectId(), name: "ნინო ბერიძე", email: "admin@demo.ge", role: "admin" };
@@ -156,7 +160,7 @@ async function main() {
       tasks.push({
         _id: new ObjectId(), title: `დათვალიერება — ${p.tagId}`, type: "inspection", targetType: "plant", areaId: a._id, plantId: p._id,
         assigneeId: team[0]._id, createdBy: mgr, priority: "low", dueDate: done, status: "completed", startedAt: done, completedAt: done,
-        completionNote: "ვიზუალური შემოწმება ჩატარდა, პრობლემა არ გამოვლინდა.", completedBy: team[0]._id, photoIds: [], createdAt: subDays(done, 2),
+        completionNote: "ვიზუალური შემოწმება ჩატარდა, პრობლემა არ გამოვლინდა.", completedBy: team[0]._id, photoIds: [await photo(team[0]._id)], createdAt: subDays(done, 2),
       });
     }
   }
@@ -173,7 +177,7 @@ async function main() {
   // ── Issues + notifications ───────────────────────────
   const damaged = plants.filter((p) => p.health === "damaged").slice(0, 2);
   await db.collection("issues").insertMany([
-    ...damaged.map((p) => ({ _id: new ObjectId(), areaId: p.areaId, plantId: p._id, reportedBy: emps[0]._id, description: "ტოტი გადმოკიდებულია ტროტუარზე, საფრთხეს უქმნის ფეხით მოსიარულეებს.", photoIds: [], status: "open", taskId: null, createdAt: subDays(now, 1) })),
+    ...(await Promise.all(damaged.map(async (p) => ({ _id: new ObjectId(), areaId: p.areaId, plantId: p._id, reportedBy: emps[0]._id, description: "ტოტი გადმოკიდებულია ტროტუარზე, საფრთხეს უქმნის ფეხით მოსიარულეებს.", photoIds: [await photo(emps[0]._id)], status: "open", taskId: null, createdAt: subDays(now, 1) })))),
     { _id: new ObjectId(), areaId: areas[1]._id, plantId: null, reportedBy: emps[1]._id, description: "სარწყავი სისტემის მილი დაზიანებულია ჩრდილოეთ შესასვლელთან.", photoIds: [], status: "open", taskId: null, createdAt: subDays(now, 2) },
   ]);
   await db.collection("notifications").insertMany(
@@ -183,7 +187,8 @@ async function main() {
   console.log(`✓ seeded: ${allUsers.length} users, ${species.length} species, ${areas.length} areas, ${plants.length} plants, ${tasks.length} tasks, ${schedules.length} schedules`);
   console.log(`\nDemo logins (password: ${PASSWORD}):`);
   for (const u of allUsers) console.log(`  ${u.role.padEnd(9)} ${u.email}`);
-  await client.close();
+  console.log(`  + ${photoN} sample photos`);
+  await closeDb();
 }
 
 main().catch((e) => {

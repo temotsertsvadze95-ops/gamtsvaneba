@@ -1,21 +1,18 @@
-import { getPhotoBucket, getDb, oid } from "@/lib/db";
+import { oid } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { notFound, route, type IdCtx } from "@/lib/api";
-import { Readable } from "stream";
+import { getPhotoMeta, openPhoto } from "@/lib/photo-store";
 
 export const GET = route<IdCtx>(async (_req, { params }) => {
   await requireUser();
   const id = oid((await params).id);
   if (!id) throw notFound();
-  const db = await getDb();
-  const file = await db.collection("photos.files").findOne({ _id: id });
-  if (!file) throw notFound("ფოტო ვერ მოიძებნა");
-  const bucket = await getPhotoBucket();
-  const stream = Readable.toWeb(bucket.openDownloadStream(id)) as ReadableStream;
-  return new Response(stream, {
+  const meta = await getPhotoMeta(id);
+  if (!meta) throw notFound("ფოტო ვერ მოიძებნა");
+  return new Response(await openPhoto(meta), {
     headers: {
-      "Content-Type": (file.metadata?.contentType as string) || "image/jpeg",
-      "Content-Length": String(file.length),
+      "Content-Type": meta.metadata?.contentType || "image/jpeg",
+      "Content-Length": String(meta.length),
       // photos are immutable; private because they require auth
       "Cache-Control": "private, max-age=31536000, immutable",
     },

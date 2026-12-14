@@ -1,17 +1,39 @@
 import "server-only";
-import { MongoClient, Db, GridFSBucket, ObjectId } from "mongodb";
+import { MongoClient, Db, ObjectId } from "mongodb";
+import { LocalStore, localDataDir } from "./local-store";
 
-const uri = process.env.MONGODB_URI;
-const dbName = process.env.MONGODB_DB || "gamtsvaneba";
+/**
+ * Data store selection
+ *  - DATA_STORE=mongodb  → MongoDB (Atlas) via MONGODB_URI
+ *  - DATA_STORE=local    → file-backed local store in .data/ (dev/testing only)
+ *  - unset               → mongodb if MONGODB_URI is set, otherwise local
+ * Everything else in the app talks to `getDb()` and never knows which one is active.
+ */
+export type StoreKind = "mongodb" | "local";
 
-type Cached = { client: MongoClient | null; promise: Promise<MongoClient> | null; indexes: Promise<void> | null };
+export function storeKind(): StoreKind {
+  const s = process.env.DATA_STORE?.toLowerCase();
+  if (s === "local" || s === "mongodb") return s;
+  return process.env.MONGODB_URI ? "mongodb" : "local";
+}
 
-// Reuse the client across hot reloads and serverless invocations (Vercel)
+const dbName = () => process.env.MONGODB_DB || "gamtsvaneba";
+
+type Cached = {
+  client: MongoClient | null;
+  promise: Promise<MongoClient> | null;
+  indexes: Promise<void> | null;
+  local: LocalStore | null;
+  warned?: boolean;
+};
+
+// Reuse across hot reloads and serverless invocations (Vercel)
 const g = globalThis as unknown as { _mongo?: Cached };
-const cached: Cached = g._mongo ?? { client: null, promise: null, indexes: null };
+const cached: Cached = g._mongo ?? { client: null, promise: null, indexes: null, local: null };
 g._mongo = cached;
 
 async function getClient(): Promise<MongoClient> {
+  const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI გარემოს ცვლადი არ არის მითითებული");
   if (cached.client) return cached.client;
   if (!cached.promise) {
@@ -24,9 +46,26 @@ async function getClient(): Promise<MongoClient> {
   return cached.client;
 }
 
+export function getLocalStore(): LocalStore {
+  if (process.env.VERCEL) {
+    // Vercel's filesystem is read-only/ephemeral — never silently lose data there
+    throw new Error("ლოკალური საცავი Vercel-ზე არ მუშაობს — მიუთითეთ MONGODB_URI");
+  }
+  if (!cached.local) {
+    cached.local = new LocalStore(localDataDir());
+    if (!cached.warned) {
+      cached.warned = true;
+      console.warn(`[db] Using LOCAL file store at ${cached.local.rootDir} (testing only). Set MONGODB_URI to use MongoDB Atlas.`);
+    }
+  }
+  return cached.local;
+}
+
 export async function getDb(): Promise<Db> {
-  const client = await getClient();
-  const db = client.db(dbName);
+  const db: Db =
+    storeKind() === "local"
+      ? (getLocalStore().asDb() as unknown as Db)
+      : (await getClient()).db(dbName());
   if (!cached.indexes) {
     cached.indexes = ensureIndexes(db).catch((e) => {
       cached.indexes = null;
@@ -37,9 +76,12 @@ export async function getDb(): Promise<Db> {
   return db;
 }
 
-export async function getPhotoBucket(): Promise<GridFSBucket> {
-  const db = await getDb();
-  return new GridFSBucket(db, { bucketName: "photos" });
+/** For scripts: close the MongoDB connection (no-op for the local store) */
+export async function closeDb() {
+  if (cached.client) await cached.client.close();
+  cached.client = null;
+  cached.promise = null;
+  cached.indexes = null;
 }
 
 async function ensureIndexes(db: Db) {

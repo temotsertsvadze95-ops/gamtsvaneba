@@ -16,29 +16,43 @@ A mobile-first web app for managing green areas, individual trees and plants, fi
 | **Health log** | Every status change is recorded with who made it, a note, and an optional photo. Employees can update health in the field, and managers are notified when a plant becomes damaged or dried out. |
 | **Issue reports** | Employees report problems with photos. Managers can turn an issue into a task, and completing that task resolves the issue. |
 | **Notifications** | In-app bell with an unread badge (polled every 60 seconds and on window focus). |
-| **Photos** | Compressed in the browser (max 1600 px JPEG) and stored in **MongoDB GridFS**, then served via an authenticated route. |
+| **Photos** | Compressed in the browser (max 1600 px JPEG) and stored in **MongoDB GridFS**, or in `.data/photos` with the local store, then served via an authenticated route. |
 
-## Getting started locally
+## Getting started locally — no database needed
+
+The app can run against a **local file store** that needs no MongoDB and no credentials:
 
 ```bash
 npm install
-cp .env.example .env.local     # fill in MONGODB_URI + two JWT secrets
-npm run seed                   # optional demo data (Georgian), see below
-npm run dev                    # http://localhost:3000
+npm run seed      # demo data → .data/  (add `-- --reset` to wipe and reseed)
+npm run dev       # http://localhost:3000
 ```
 
-Without seed data, open `/signup` to create the first (admin) account.
+When `MONGODB_URI` is not set, the app uses the local store automatically. The server log says so:
+`[db] Using LOCAL file store at …/.data (testing only)`.
+
+- Data is saved as readable JSON in `.data/db/<collection>.json`, and photos as image files in `.data/photos/`. Everything persists across page refreshes and server restarts. `.data/` is git-ignored.
+- MongoDB query, update and aggregation semantics are provided by [mingo](https://github.com/kofrasa/mingo), behind the same `db.collection(...)` API the routes already use (`src/lib/local-store.ts`). Unique indexes (emails, tag IDs, area codes) are enforced.
+- JWT secrets can be left empty locally. A built-in **insecure** test secret is used, and only while the local store is active.
+- If the dev server is running while you re-seed, it picks up the new files automatically.
+
+### Switching to MongoDB Atlas later
+
+Create `.env.local` with `MONGODB_URI` and the two JWT secrets (see `.env.example`), then run `npm run seed` again if you want demo data in Atlas. That's all: `getDb()` (`src/lib/db.ts`) and the photo store (`src/lib/photo-store.ts`, using GridFS on Mongo) switch automatically. The local store refuses to run on Vercel, so production can't silently write to an ephemeral disk.
 
 ### Demo data
 
-`npm run seed` creates 7 users, 9 species, 5 Tbilisi areas, about 66 plants, schedules, tasks, and issues.
-`npm run seed -- --reset` **drops all app collections first**.
+`npm run seed` creates 7 users, 9 species, 5 Tbilisi areas, 66 plants, about 28 tasks (some overdue, some done with photo proof), 5 recurring schedules, open issues, and 12 sample photos.
 
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@demo.ge | Demo12345 |
 | Manager | manager1@demo.ge, manager2@demo.ge | Demo12345 |
-| Employee | employee1..4@demo.ge | Demo12345 |
+| Employee | employee1@demo.ge … employee4@demo.ge | Demo12345 |
+
+### End-to-end test
+
+With the app running, `npm run test:e2e` (or `BASE_URL=http://localhost:3000 npm run test:e2e`) runs 93 API checks covering all three roles. It covers invites, sign-up, permissions, task assignment, photo upload, completion with photo proof, recurrence, health reports, issues, notifications, token rotation and reuse detection, and that every page renders. It creates test data, so run it on demo data only.
 
 ## Deploying to Vercel
 
@@ -62,14 +76,17 @@ src/
       auth/                # login, signup, refresh, logout, me, invite, change-password
       areas, plants, species, tasks, schedules, issues, notifications, photos, users, invites, dashboard
   lib/
-    db.ts                  # cached MongoClient, indexes, GridFS bucket, sequential codes
+    db.ts                  # getDb(): MongoDB or local store, indexes, sequential codes
+    local-store.ts         # file-backed MongoDB stand-in for testing (.data/)
+    photo-store.ts         # photos: GridFS or .data/photos
     jwt.ts / auth.ts       # token signing/verification, sessions, cookies, requireUser()
     access.ts              # role scoping (manager ↔ areas, assignment rules)
     maintenance.ts         # task creation, recurrence, next/last maintenance dates
     schemas.ts             # zod validation
     constants.ts           # enums + Georgian labels
   components/              # UI (shadcn/ui-style primitives in components/ui)
-scripts/seed.ts
+scripts/seed.ts          # demo data (either store)
+scripts/e2e-test.mjs     # end-to-end API test
 ```
 
 ## Auth design (and adding Google sign-in later)

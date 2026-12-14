@@ -8,10 +8,22 @@ export const REFRESH_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
 export type AccessPayload = { sub: string; role: Role; name: string; email: string; typ: "access" };
 export type RefreshPayload = { sub: string; jti: string; typ: "refresh" };
 
+let warnedDevSecret = false;
+
 function secret(name: "JWT_ACCESS_SECRET" | "JWT_REFRESH_SECRET") {
   const s = process.env[name];
-  if (!s || s.length < 32) throw new Error(`${name} უნდა იყოს მინიმუმ 32 სიმბოლო`);
-  return new TextEncoder().encode(s);
+  if (s && s.length >= 32) return new TextEncoder().encode(s);
+  // Zero-config local testing: only with the local file store, never on Vercel / with MongoDB
+  const ds = process.env.DATA_STORE?.toLowerCase();
+  const localStore = ds === "local" || (!ds && !process.env.MONGODB_URI);
+  if (!s && localStore && !process.env.VERCEL) {
+    if (!warnedDevSecret) {
+      warnedDevSecret = true;
+      console.warn(`[auth] ${name} not set — using an insecure built-in secret for local testing.`);
+    }
+    return new TextEncoder().encode(`insecure-local-testing-only-${name}-do-not-use-in-production`);
+  }
+  throw new Error(`${name} უნდა იყოს მინიმუმ 32 სიმბოლო`);
 }
 
 export async function signAccessToken(p: Omit<AccessPayload, "typ">) {
