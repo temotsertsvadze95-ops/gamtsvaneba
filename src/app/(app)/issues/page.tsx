@@ -40,9 +40,9 @@ export default function IssuesPage() {
         description={canManage ? "თანამშრომლების მიერ შეტყობინებული პრობლემები" : "თქვენ მიერ შეტყობინებული პრობლემები"}
         actions={<Button asChild><Link href="/issues/new"><Plus /> შეტყობინება</Link></Button>}
       />
-      <div className="mb-4 inline-flex rounded-lg bg-muted p-1">
+      <div className="mb-4 inline-flex rounded-full bg-card p-1 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06)]">
         {[["open", "ღია"], ["resolved", "მოგვარებული"], ["", "ყველა"]].map(([k, l]) => (
-          <button key={k} onClick={() => setStatus(k)} className={cn("rounded-md px-4 py-1.5 text-sm", status === k ? "bg-card font-medium shadow-xs" : "text-muted-foreground")}>{l}</button>
+          <button key={k} onClick={() => setStatus(k)} className={cn("min-h-10 rounded-full px-4 text-sm", status === k ? "bg-forest font-semibold text-forest-foreground" : "text-muted-foreground")}>{l}</button>
         ))}
       </div>
       {error && <ErrorBox message={error} />}

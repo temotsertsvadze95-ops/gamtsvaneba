@@ -20,9 +20,9 @@ const NAV: NavItem[] = [
   { href: "/scan", label: "QR სკანერი", short: "სკანერი", icon: QrCode, mobile: true },
   { href: "/areas", label: "ტერიტორიები", short: "ზონები", icon: Map, mobile: true },
   { href: "/plants", label: "მცენარეები", icon: Trees },
-  { href: "/tasks", label: "დავალებები", icon: ClipboardList, roles: ["admin", "manager"], mobile: true },
+  { href: "/tasks", label: "დავალებები", short: "დავალება", icon: ClipboardList, roles: ["admin", "manager"], mobile: true },
   { href: "/schedules", label: "გრაფიკები", icon: Repeat, roles: ["admin", "manager"] },
-  { href: "/issues", label: "პრობლემები", icon: ShieldAlert, mobile: true },
+  { href: "/issues", label: "პრობლემები", short: "პრობლემა", icon: ShieldAlert, mobile: true },
   { href: "/species", label: "სახეობები", icon: Leaf, roles: ["admin"] },
   { href: "/users", label: "მომხმარებლები", icon: Users, roles: ["admin"] },
 ];
@@ -57,21 +57,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh md:flex">
       {/* Desktop sidebar */}
-      <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-card md:flex">
-        <div className="flex h-16 items-center px-5">
+      <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-forest text-forest-foreground md:flex">
+        <div className="flex h-20 items-center px-5">
           <Link href="/">
-            <Logo />
+            <Logo className="text-lg" />
           </Link>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
-          {!user && Array.from({ length: 7 }).map((_, i) => <div key={i} className="mx-3 my-3 h-4 animate-pulse rounded bg-muted" />)}
+          {!user && Array.from({ length: 7 }).map((_, i) => <div key={i} className="mx-3 my-4 h-4 animate-pulse rounded-full bg-white/10" />)}
           {user && items.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-                isActive(path, n.href) && "bg-accent font-medium text-accent-foreground"
+                "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm text-forest-foreground/75 transition-colors hover:bg-white/10 hover:text-forest-foreground",
+                isActive(path, n.href) && "bg-lime font-semibold text-lime-foreground hover:bg-lime hover:text-lime-foreground"
               )}
             >
               <n.icon className="size-4" />
@@ -79,17 +79,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="border-t p-3">
-          <Link href="/profile" className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-accent">
-            <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+        <div className="border-t border-white/10 p-3">
+          <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-3 py-2 hover:bg-white/10">
+            <span className="flex size-9 items-center justify-center rounded-full bg-white/10">
               <User className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{user?.name ?? "…"}</span>
-              <span className="block truncate text-xs text-muted-foreground">{user ? ROLE_LABELS[user.role] : ""}</span>
+              <span className="block truncate text-xs text-forest-foreground/65">{user ? ROLE_LABELS[user.role] : ""}</span>
             </span>
           </Link>
-          <button onClick={logout} className="mt-1 flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent">
+          <button onClick={logout} className="mt-1 flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm text-forest-foreground/75 hover:bg-white/10">
             <LogOut className="size-4" /> გასვლა
           </button>
         </div>
@@ -113,12 +113,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
         {/* Top bar */}
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur md:h-16 md:px-6">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 bg-background/85 px-4 backdrop-blur md:px-6">
           <Link href="/" className="md:hidden">
             <Logo />
           </Link>
           <div className="flex-1" />
-          <Link href="/notifications" className="relative flex size-11 items-center justify-center rounded-md hover:bg-accent" aria-label="შეტყობინებები">
+          <Link href="/notifications" className="relative flex size-11 items-center justify-center rounded-full bg-card shadow-xs hover:bg-accent" aria-label="შეტყობინებები">
             <Bell className="size-5" />
             {unread > 0 && (
               <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
@@ -126,16 +126,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             )}
           </Link>
-          <Link href="/profile" className="flex size-11 items-center justify-center rounded-md hover:bg-accent md:hidden" aria-label="პროფილი">
+          <Link href="/profile" className="flex size-11 items-center justify-center rounded-full bg-card shadow-xs hover:bg-accent md:hidden" aria-label="პროფილი">
             <Settings2 className="size-5" />
           </Link>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-24 md:px-6 md:pt-6 md:pb-10">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-32 md:px-8 md:pt-4 md:pb-12">{children}</main>
 
         {/* Mobile bottom navigation */}
-        <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
-          <div className="grid h-16 grid-cols-5">
+        <nav className="no-print fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-full bg-forest p-1 text-forest-foreground shadow-[0_12px_32px_-8px_oklch(0.2_0.05_145/0.55)] md:hidden">
+          <div className="grid h-16 grid-cols-5 gap-0.5">
             {!user && Array.from({ length: 5 }).map((_, i) => <span key={i} />)}
             {user && mobileItems.map((n) => (
               <Link
@@ -143,8 +143,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={n.href}
                 aria-current={isActive(path, n.href) ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 text-[11.5px] tracking-tight text-muted-foreground",
-                  isActive(path, n.href) && "font-semibold text-primary"
+                  "flex flex-col items-center justify-center gap-1 rounded-full text-[11px] tracking-tight text-forest-foreground/70 transition-colors",
+                  isActive(path, n.href) && "bg-lime font-semibold text-lime-foreground"
                 )}
               >
                 <n.icon className="size-5" />

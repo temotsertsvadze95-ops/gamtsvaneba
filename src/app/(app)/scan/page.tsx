@@ -53,10 +53,15 @@ export default function ScanPage() {
         {camera ? (
           <QrScanner onResult={lookup} />
         ) : (
-          <button onClick={() => setCamera(true)} className="flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed bg-card text-muted-foreground hover:bg-accent/40">
-            <Camera className="size-12" />
-            <span className="font-medium text-foreground">კამერის ჩართვა</span>
-            <span className="text-xs">საჭიროა კამერაზე წვდომის ნებართვა</span>
+          <button onClick={() => setCamera(true)} className="group relative flex aspect-square w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-[2rem] bg-forest text-forest-foreground">
+            {/* viewfinder corners */}
+            <span aria-hidden className="absolute inset-10 rounded-3xl border-4 border-lime [mask:linear-gradient(#000_0_0)_top_left/28%_28%_no-repeat,linear-gradient(#000_0_0)_top_right/28%_28%_no-repeat,linear-gradient(#000_0_0)_bottom_left/28%_28%_no-repeat,linear-gradient(#000_0_0)_bottom_right/28%_28%_no-repeat]" />
+            <span aria-hidden className="absolute inset-x-12 top-1/2 h-0.5 bg-lime/80 motion-safe:animate-[scanline_2.4s_ease-in-out_infinite_alternate]" />
+            <span className="relative flex size-20 items-center justify-center rounded-full bg-lime text-lime-foreground ring-8 ring-lime/20 transition-transform group-active:scale-95">
+              <Camera className="size-9" />
+            </span>
+            <span className="relative text-lg font-bold">კამერის ჩართვა</span>
+            <span className="relative rounded-full bg-black/30 px-3 py-1 text-xs">საჭიროა კამერაზე წვდომის ნებართვა</span>
           </button>
         )}
         <Card>

@@ -37,12 +37,12 @@ export default function MyTasksPage() {
         description="დანიშნული სამუშაოები და მოვლის გრაფიკი"
         actions={<Button asChild variant="outline"><Link href="/scan"><QrCode /> სკანირება</Link></Button>}
       />
-      <div className="mb-4 inline-flex rounded-lg bg-muted p-1">
+      <div className="mb-4 inline-flex rounded-full bg-card p-1 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06)]">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={cn("rounded-md px-4 py-1.5 text-sm", tab === t.key ? "bg-card font-medium shadow-xs" : "text-muted-foreground")}
+            className={cn("min-h-10 rounded-full px-5 text-sm", tab === t.key ? "bg-forest font-semibold text-forest-foreground" : "text-muted-foreground")}
           >
             {t.label}
           </button>
@@ -58,11 +58,11 @@ export default function MyTasksPage() {
           {groups.map((g) => (
             <section key={g.title}>
               {g.title && (
-                <h2 className={cn("mb-2 text-sm font-semibold", g.title === "ვადაგადაცილებული" && "text-red-700")}>
+                <h2 className={cn("mb-3 text-lg font-extrabold", g.title === "ვადაგადაცილებული" && "text-red-700")}>
                   {g.title} <span className="text-muted-foreground">({g.items.length})</span>
                 </h2>
               )}
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {g.items.map((t) => <TaskCard key={t._id} task={t} showAssignee={false} />)}
               </div>
             </section>

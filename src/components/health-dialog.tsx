@@ -38,7 +38,7 @@ export function HealthDialog({ plantId, current, onDone }: { plantId: string; cu
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline"><HeartPulse /> მდგომარეობის განახლება</Button>
+        <Button><HeartPulse /> მდგომარეობის განახლება</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

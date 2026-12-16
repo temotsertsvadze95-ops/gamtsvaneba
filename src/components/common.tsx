@@ -22,7 +22,7 @@ export function PageHeader({
             <ArrowLeft className="size-4" /> უკან
           </Link>
         )}
-        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
+        <h1 className="text-2xl leading-tight md:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -42,7 +42,7 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 
 export function Empty({ icon: Icon, title, children }: { icon?: React.ComponentType<{ className?: string }>; title: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-input px-6 py-12 text-center">
       {Icon && <Icon className="mb-3 size-10 text-muted-foreground/60" />}
       <p className="font-medium">{title}</p>
       {children && <div className="mt-2 text-sm text-muted-foreground">{children}</div>}
@@ -54,14 +54,14 @@ export function LoadingList({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-3">
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} className="h-16 w-full" />
+        <Skeleton key={i} className="h-20 w-full rounded-3xl" />
       ))}
     </div>
   );
 }
 
 export function ErrorBox({ message }: { message: string }) {
-  return <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{message}</div>;
+  return <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{message}</div>;
 }
 
 export function Field({ label, children, className, hint }: { label: string; children: React.ReactNode; className?: string; hint?: string }) {
@@ -83,26 +83,28 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function StatCard({ label, value, icon: Icon, tone = "default", href }: {
-  label: string; value: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; tone?: "default" | "warn" | "danger" | "good"; href?: string;
+  label: string; value: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; tone?: "default" | "warn" | "danger" | "good" | "highlight"; href?: string;
 }) {
+  // the one tile that matters most gets the lime field; alerts get a red ring, never a red fill
   const tones = {
-    default: "bg-secondary text-secondary-foreground",
-    warn: "bg-amber-100 text-amber-800",
-    danger: "bg-red-100 text-red-700",
-    good: "bg-emerald-100 text-emerald-800",
-  };
+    default: { box: "bg-card", icon: "bg-secondary text-secondary-foreground", label: "text-muted-foreground" },
+    good: { box: "bg-card", icon: "bg-emerald-100 text-emerald-800", label: "text-muted-foreground" },
+    warn: { box: "bg-card", icon: "bg-amber-100 text-amber-900", label: "text-muted-foreground" },
+    danger: { box: "bg-card ring-2 ring-red-300", icon: "bg-red-100 text-red-800", label: "font-medium text-red-800" },
+    highlight: { box: "bg-lime text-lime-foreground", icon: "bg-lime-foreground/10 text-lime-foreground", label: "text-lime-foreground/80" },
+  }[tone];
   const inner = (
-    <div className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:bg-accent/40">
+    <div className={cn("flex h-full flex-col gap-2 rounded-3xl p-3.5 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06)] transition-transform active:scale-[0.98]", tones.box)}>
       {Icon && (
-        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", tones[tone])}>
-          <Icon className="size-5" />
+        <span className={cn("flex size-8 items-center justify-center rounded-full", tones.icon)}>
+          <Icon className="size-[18px]" />
         </span>
       )}
       <div className="min-w-0">
-        <div className="text-2xl font-semibold leading-tight">{value}</div>
-        <div className="line-clamp-2 text-xs leading-tight text-muted-foreground">{label}</div>
+        <div className="text-3xl leading-none font-extrabold tracking-tight tabular-nums">{value}</div>
+        <div className={cn("mt-1.5 text-[13px] leading-tight break-words", tones.label)}>{label}</div>
       </div>
     </div>
   );
-  return href ? <Link href={href}>{inner}</Link> : inner;
+  return href ? <Link href={href} className="block rounded-3xl">{inner}</Link> : inner;
 }

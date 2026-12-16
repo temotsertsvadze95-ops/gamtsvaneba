@@ -14,7 +14,7 @@ const MAP: Record<TaskType, { icon: React.ComponentType<{ className?: string }>;
 export function TaskTypeIcon({ type, className }: { type: TaskType; className?: string }) {
   const { icon: Icon, cls } = MAP[type];
   return (
-    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", cls, className)}>
+    <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl", cls, className)}>
       <Icon className="size-5" />
     </span>
   );

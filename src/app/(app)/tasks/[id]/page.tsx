@@ -2,10 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowRight, CalendarClock, CheckCircle2, MapPin, Navigation, Pencil, Play, Repeat, RotateCcw, Trash2, TreeDeciduous, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, CalendarClock, CheckCircle2, MapPin, Navigation, Pencil, Play, Repeat, RotateCcw, Trash2, TreeDeciduous, User } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
-import { ErrorBox, Field, LoadingList, PageHeader, PriorityBadge, Spinner, StatusBadge } from "@/components/common";
+import { ErrorBox, Field, LoadingList, PriorityBadge, Spinner, StatusBadge } from "@/components/common";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,18 +86,36 @@ export default function TaskDetailPage() {
 
   return (
     <>
-      <PageHeader
-        back={canManage ? "/tasks" : "/my-tasks"}
-        title={<span className="flex items-center gap-3"><TaskTypeIcon type={t.type} /> {t.title}</span>}
-        actions={
-          canManage && (
-            <>
+      <section className="-mx-4 mb-4 rounded-b-[2rem] bg-forest px-5 pt-2 pb-5 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
+        <div className="flex items-center gap-2">
+          <Link href={canManage ? "/tasks" : "/my-tasks"} aria-label="უკან" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
+          <div className="flex flex-1 flex-wrap justify-center gap-1.5">
+            <StatusBadge status={t.status} />
+            {t.priority !== "low" && <PriorityBadge priority={t.priority} />}
+            {t.scheduleId && <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-xs"><Repeat className="size-3" /> განმეორებადი</span>}
+          </div>
+          {canManage ? (
+            <div className="flex gap-1.5">
               <EditTaskDialog task={t} onSaved={reload} />
-              <Button variant="outline" onClick={remove} aria-label="წაშლა"><Trash2 /></Button>
-            </>
-          )
-        }
-      />
+              <button onClick={remove} aria-label="წაშლა" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><Trash2 className="size-5" /></button>
+            </div>
+          ) : <span className="size-11" />}
+        </div>
+        <div className="mt-5 flex items-start gap-3">
+          <TaskTypeIcon type={t.type} className="size-14 rounded-2xl [&_svg]:size-7" />
+          <h1 className="text-[1.75rem] leading-[1.1] md:text-4xl">{t.title}</h1>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <div className={cn("rounded-2xl bg-white/10 p-3", overdue && "bg-red-500/25")}>
+            <div className="text-xl font-extrabold tabular-nums">{fmtDate(t.dueDate)}</div>
+            <div className={cn("flex items-center gap-1 text-[13px] text-forest-foreground/75", overdue && "font-semibold text-red-100")}><CalendarClock className="size-3.5" /> {overdue ? "ვადაგადაცილებული" : "ვადა"}</div>
+          </div>
+          <div className="rounded-2xl bg-white/10 p-3">
+            <div className="text-xl font-extrabold tabular-nums">{t.status === "completed" ? t.photoIds.length : photos.length}<span className="text-forest-foreground/60">/5</span></div>
+            <div className="flex items-center gap-1 text-[13px] text-forest-foreground/75"><Camera className="size-3.5" /> ფოტო</div>
+          </div>
+        </div>
+      </section>
 
       {justDone > 0 && t.status === "completed" && (
         <div role="status" className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
@@ -110,16 +128,10 @@ export default function TaskDetailPage() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+        <div className="flex flex-col gap-4 lg:col-span-2">
           <Card>
             <CardContent className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                <StatusBadge status={t.status} />
-                <PriorityBadge priority={t.priority} />
-                {t.scheduleId && <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs"><Repeat className="size-3" /> განმეორებადი</span>}
-              </div>
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                <div className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">ვადა</dt><dd className={cn(overdue && "font-medium text-red-700")}>{fmtDate(t.dueDate)}{overdue && " — ვადაგადაცილებული"}</dd></div></div>
                 <div className="flex items-start gap-2"><User className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">შემსრულებელი</dt><dd>{t.assignee?.name ?? "დაუნიშნავი"}</dd></div></div>
                 <div className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">ტერიტორია</dt><dd><Link className="underline" href={`/areas/${t.area._id}`}>{t.area.name}</Link>{t.area.address && <span className="block text-xs text-muted-foreground">{t.area.address}</span>}</dd></div></div>
                 {t.plant && <div className="flex items-start gap-2"><TreeDeciduous className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">მცენარე</dt><dd><Link className="font-mono underline" href={`/plants/${t.plant._id}`}>{t.plant.tagId}</Link> {t.plant.speciesName}</dd></div></div>}
@@ -129,7 +141,7 @@ export default function TaskDetailPage() {
             </CardContent>
           </Card>
         {t.status === "completed" ? (
-          <Card className="border-emerald-200">
+          <Card className="max-lg:order-first">
             <CardHeader><CardTitle className="flex items-center gap-2 text-emerald-700"><CheckCircle2 className="size-5" /> დასრულებულია {fmtDateTime(t.completedAt)}</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               {t.completionNote && <p className="text-sm whitespace-pre-line">{t.completionNote}</p>}
@@ -138,7 +150,7 @@ export default function TaskDetailPage() {
             </CardContent>
           </Card>
         ) : canWork ? (
-          <Card className="border-primary/40">
+          <Card className="ring-2 ring-lime max-lg:order-first">
             <CardHeader><CardTitle>შესრულება</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               {t.status === "pending" && (
@@ -198,7 +210,7 @@ function EditTaskDialog({ task, onSaved }: { task: TaskDTO; onSaved: () => void 
   }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button variant="outline"><Pencil /> რედაქტირება</Button></DialogTrigger>
+      <DialogTrigger asChild><button aria-label="რედაქტირება" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><Pencil className="size-5" /></button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>დავალების რედაქტირება</DialogTitle></DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">

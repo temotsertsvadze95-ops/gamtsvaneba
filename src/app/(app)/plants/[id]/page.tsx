@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { AlertTriangle, CalendarClock, CheckCircle2, MapPin, Pencil, Plus, ShieldAlert, Trash2, Repeat } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, MapPin, Pencil, Plus, ShieldAlert, Trash2, Repeat, TreeDeciduous, Sprout, Leaf, History, CalendarCheck, CalendarPlus } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
-import { Empty, ErrorBox, HealthBadge, LoadingList, PageHeader } from "@/components/common";
+import { Empty, ErrorBox, HealthBadge, LoadingList } from "@/components/common";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QrDownload, QrImage } from "@/components/qr";
@@ -15,7 +16,7 @@ import { ScheduleDialog } from "@/components/schedule-dialog";
 import { photoUrl } from "@/components/photos";
 import { useUser } from "@/components/user-provider";
 import { api } from "@/lib/fetcher";
-import { HEALTH_LABELS, PLANT_KIND_LABELS, TASK_TYPE_LABELS } from "@/lib/constants";
+import { HEALTH_BADGE, HEALTH_LABELS, PLANT_KIND_LABELS, TASK_TYPE_LABELS } from "@/lib/constants";
 import { fmtDate, fmtDateTime, isOverdue } from "@/lib/format";
 import type { HealthLogDTO, PlantDTO, ScheduleDTO, SpeciesDTO, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,8 @@ export default function PlantDetailPage() {
   if (!data) return <LoadingList />;
   const { plant: p, area, species, healthLogs, openTasks, recentTasks, schedules, canManage } = data;
   const myTasks = openTasks.filter((t) => t.assigneeId === user?._id);
+  // newest field photo of this plant leads the page
+  const heroPhoto = healthLogs.find((l) => l.photoId)?.photoId ?? recentTasks.find((t) => t.photoIds?.length)?.photoIds[0];
 
   async function remove() {
     if (!confirm(`წავშალოთ ${p.tagId}? ისტორიაც წაიშლება.`)) return;
@@ -55,44 +58,51 @@ export default function PlantDetailPage() {
 
   return (
     <>
-      <PageHeader
-        back={`/areas/${area._id}`}
-        title={<span className="flex flex-wrap items-center gap-2"><span className="font-mono">{p.tagId}</span> · {species?.name} <HealthBadge status={p.health} /></span>}
-        description={<span className="inline-flex items-center gap-1"><MapPin className="size-3.5" /> <Link className="underline" href={`/areas/${area._id}`}>{area.name}</Link>{area.address ? ` · ${area.address}` : ""}</span>}
-        actions={
-          canManage && (
-            <>
-              <Button asChild variant="outline"><Link href={`/plants/${p._id}/edit`}><Pencil /> რედაქტირება</Link></Button>
-              <Button variant="outline" onClick={remove} aria-label="წაშლა"><Trash2 /></Button>
-            </>
-          )
-        }
-      />
+      <section className="-mx-4 mb-4 rounded-b-[2rem] bg-forest px-5 pt-2 pb-6 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
+        <div className="flex items-center gap-2">
+          <Link href={`/areas/${area._id}`} aria-label="უკან" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
+          <span className="flex-1 text-center font-mono text-sm font-bold tracking-wider text-forest-foreground/80">{p.tagId}</span>
+          {canManage ? (
+            <div className="flex gap-1.5">
+              <Link href={`/plants/${p._id}/edit`} aria-label="რედაქტირება" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><Pencil className="size-5" /></Link>
+              <button onClick={remove} aria-label="წაშლა" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><Trash2 className="size-5" /></button>
+            </div>
+          ) : <span className="size-11" />}
+        </div>
+        <div className="relative mt-4">
+          {heroPhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photoUrl(heroPhoto)} alt={species?.name ?? p.tagId} className="aspect-[4/3] w-full rounded-3xl object-cover md:aspect-[21/9]" />
+          ) : (
+            <div className="flex aspect-[21/9] w-full items-center justify-center rounded-3xl bg-white/5"><TreeDeciduous className="size-16 text-lime" strokeWidth={1.5} /></div>
+          )}
+          <Badge variant={HEALTH_BADGE[p.health]} className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-sm font-bold shadow-md">{HEALTH_LABELS[p.health]}</Badge>
+        </div>
+        <h1 className="mt-7 text-[2rem] leading-[1.08] md:text-5xl">{species?.name ?? p.tagId}</h1>
+        {species?.latinName && <p className="mt-1 text-forest-foreground/70 italic">{species.latinName}</p>}
+        <p className="mt-2 inline-flex items-center gap-1 text-sm text-forest-foreground/85"><MapPin className="size-4 text-lime" /> <Link className="underline underline-offset-2" href={`/areas/${area._id}`}>{area.name}</Link>{area.address ? ` · ${area.address}` : ""}</p>
+      </section>
 
       {/* Required actions — what the employee in front of the tree needs to do */}
-      <Card className={cn("mb-4", openTasks.some((t) => isOverdue(t.dueDate)) ? "border-red-200" : "border-emerald-200")}>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            {openTasks.length ? <AlertTriangle className="size-5 text-amber-600" /> : <CheckCircle2 className="size-5 text-emerald-600" />}
-            საჭირო მოქმედებები
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {openTasks.length ? (
-            <div className="grid gap-2 lg:grid-cols-2">
-              {(myTasks.length ? [...myTasks, ...openTasks.filter((t) => !myTasks.includes(t))] : openTasks).map((t) => <TaskCard key={t._id} task={t} />)}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">ამ მცენარეზე ღია დავალება არ არის.</p>
-          )}
-          <div className="flex flex-wrap gap-2 pt-1">
-            <HealthDialog plantId={p._id} current={p.health} onDone={reload} />
-            <Button asChild variant="outline"><Link href={`/issues/new?plantId=${p._id}`}><ShieldAlert /> პრობლემის შეტყობინება</Link></Button>
-            {canManage && <Button asChild><Link href={`/tasks/new?plantId=${p._id}`}><Plus /> დავალება</Link></Button>}
-            {canManage && <ScheduleDialog plantId={p._id} species={species} onCreated={reload} />}
+      <section className="mb-6">
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">
+          {openTasks.length ? <AlertTriangle className="size-5 text-amber-600" /> : <CheckCircle2 className="size-5 text-emerald-700" />}
+          საჭირო მოქმედებები
+        </h2>
+        {openTasks.length ? (
+          <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
+            {(myTasks.length ? [...myTasks, ...openTasks.filter((t) => !myTasks.includes(t))] : openTasks).map((t) => <TaskCard key={t._id} task={t} />)}
           </div>
-        </CardContent>
-      </Card>
+        ) : (
+          <p className="rounded-3xl bg-card p-4 text-sm text-muted-foreground">ამ მცენარეზე ღია დავალება არ არის.</p>
+        )}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <HealthDialog plantId={p._id} current={p.health} onDone={reload} />
+          <Button asChild variant="outline"><Link href={`/issues/new?plantId=${p._id}`}><ShieldAlert /> პრობლემის შეტყობინება</Link></Button>
+          {canManage && <Button asChild variant="dark"><Link href={`/tasks/new?plantId=${p._id}`}><Plus /> დავალება</Link></Button>}
+          {canManage && <ScheduleDialog plantId={p._id} species={species} onCreated={reload} />}
+        </div>
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
@@ -103,16 +113,24 @@ export default function PlantDetailPage() {
           </CardContent>
         </Card>
         <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>ინფორმაცია</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-lg font-extrabold">ინფორმაცია</CardTitle></CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
-              <div><dt className="text-xs text-muted-foreground">სახეობა</dt><dd>{species?.name}{species?.latinName && <i className="block text-xs text-muted-foreground">{species.latinName}</i>}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">ტიპი</dt><dd>{species ? PLANT_KIND_LABELS[species.kind] : "—"}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">დარგვის თარიღი</dt><dd>{fmtDate(p.plantedAt)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">ბოლო მოვლა</dt><dd>{fmtDate(p.lastMaintenanceAt)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">შემდეგი მოვლა</dt><dd className={cn(isOverdue(p.nextMaintenanceAt) && "font-medium text-red-700")}>{fmtDate(p.nextMaintenanceAt)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">რეგისტრირებულია</dt><dd>{fmtDate(p.createdAt)}</dd></div>
-            </dl>
+            <ul className="divide-y overflow-hidden rounded-2xl border text-sm">
+              {([
+                [Leaf, "ტიპი", species ? PLANT_KIND_LABELS[species.kind] : "—", false],
+                [Sprout, "დარგვის თარიღი", fmtDate(p.plantedAt), false],
+                [History, "ბოლო მოვლა", fmtDate(p.lastMaintenanceAt), false],
+                [CalendarCheck, "შემდეგი მოვლა", fmtDate(p.nextMaintenanceAt), isOverdue(p.nextMaintenanceAt)],
+                [CalendarPlus, "რეგისტრირებულია", fmtDate(p.createdAt), false],
+              ] as const).map(([Icon, label, value, late]) => (
+                <li key={label} className="flex items-center gap-3 px-4 py-3">
+                  <Icon className="size-[18px] text-muted-foreground" />
+                  <span className="flex-1">{label}</span>
+                  <span className={cn("tabular-nums text-muted-foreground", late && "font-semibold text-red-700")}>{value}</span>
+                  <span className={cn("size-2 rounded-full", late ? "bg-red-500" : "bg-lime")} />
+                </li>
+              ))}
+            </ul>
             {p.notes && <p className="mt-4 text-sm whitespace-pre-line text-muted-foreground">{p.notes}</p>}
             {schedules.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -131,12 +149,12 @@ export default function PlantDetailPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section>
-          <h2 className="mb-3 font-semibold">ჯანმრთელობის ისტორია</h2>
+          <h2 className="mb-3 text-lg font-extrabold">ჯანმრთელობის ისტორია</h2>
           {healthLogs.length ? (
             <ol className="relative space-y-4 border-l pl-5">
               {healthLogs.map((l) => (
                 <li key={l._id} className="relative">
-                  <span className="absolute top-1.5 -left-[26px] size-2.5 rounded-full bg-primary" />
+                  <span className="absolute top-1.5 -left-[27px] size-3 rounded-full bg-lime ring-4 ring-background" />
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <HealthBadge status={l.status} />
                     {l.previousStatus && l.previousStatus !== l.status && <span className="text-xs text-muted-foreground">(იყო: {HEALTH_LABELS[l.previousStatus]})</span>}
@@ -144,7 +162,7 @@ export default function PlantDetailPage() {
                   <p className="mt-0.5 text-xs text-muted-foreground">{fmtDateTime(l.createdAt)} · {l.userName ?? "—"}</p>
                   {l.note && <p className="mt-1 text-sm">{l.note}</p>}
                   {l.photoId && (
-                    <a href={photoUrl(l.photoId)} target="_blank" rel="noreferrer" className="mt-2 block size-20 overflow-hidden rounded-lg border">
+                    <a href={photoUrl(l.photoId)} target="_blank" rel="noreferrer" className="mt-2 block size-24 overflow-hidden rounded-2xl">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={photoUrl(l.photoId)} alt="" className="size-full object-cover" loading="lazy" />
                     </a>
@@ -155,8 +173,8 @@ export default function PlantDetailPage() {
           ) : <Empty title="ისტორია ცარიელია" />}
         </section>
         <section>
-          <h2 className="mb-3 font-semibold">შესრულებული სამუშაოები</h2>
-          {recentTasks.length ? <div className="space-y-2">{recentTasks.map((t) => <TaskCard key={t._id} task={t} />)}</div> : <Empty icon={CalendarClock} title="ჯერ არაფერი შესრულებულა" />}
+          <h2 className="mb-3 text-lg font-extrabold">შესრულებული სამუშაოები</h2>
+          {recentTasks.length ? <div className="space-y-3">{recentTasks.map((t) => <TaskCard key={t._id} task={t} />)}</div> : <Empty icon={CalendarClock} title="ჯერ არაფერი შესრულებულა" />}
         </section>
       </div>
     </>

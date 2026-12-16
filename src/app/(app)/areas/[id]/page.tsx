@@ -99,9 +99,9 @@ export default function AreaDetailPage() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-lg bg-muted p-1">
+        <div className="inline-flex rounded-full bg-card p-1 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06)]">
           {([["plants", "მცენარეები", Trees], ...(roleCanManage ? [["tasks", "ღია დავალებები", ClipboardList], ["schedules", "გრაფიკები", Repeat]] : [])] as [typeof tab, string, typeof Trees][]).map(([k, label, Icon]) => (
-            <button key={k} onClick={() => setTab(k)} className={cn("inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm", tab === k ? "bg-card font-medium shadow-xs" : "text-muted-foreground")}>
+            <button key={k} onClick={() => setTab(k)} className={cn("inline-flex items-center gap-1.5 min-h-10 rounded-full px-3 text-sm", tab === k ? "bg-forest font-semibold text-forest-foreground" : "text-muted-foreground")}>
               <Icon className="size-4" /> {label}
             </button>
           ))}

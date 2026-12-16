@@ -80,8 +80,8 @@ function LoginForm() {
           </div>
         )}
         {demoMode && (
-          <div className="mb-5 rounded-xl border border-primary/30 bg-accent/50 p-3">
-            <p className="text-sm font-medium">სწრაფი შესვლა (დემო)</p>
+          <div className="mb-5 border-b pb-5">
+            <p className="text-sm font-bold">სწრაფი შესვლა (დემო)</p>
             <p className="mb-3 text-xs text-muted-foreground">
               {demoBusy ? "დემო მონაცემები იტვირთება… პირველ ჯერზე რამდენიმე წამი სჭირდება." : "აირჩიეთ როლი — პაროლი არ არის საჭირო."}
             </p>
@@ -91,7 +91,7 @@ function LoginForm() {
                 ["manager", "მენეჯერი", Users],
                 ["employee", "თანამშრომელი (ველზე)", ClipboardList],
               ] as const).map(([role, label, Icon]) => (
-                <Button key={role} type="button" variant={role === "admin" ? "default" : "outline"} disabled={!!demoBusy} onClick={() => demoLogin(role)} className="justify-start">
+                <Button key={role} type="button" variant="outline" disabled={!!demoBusy} onClick={() => demoLogin(role)} className="justify-start bg-secondary/60">
                   {demoBusy === role ? <Spinner /> : <Icon />} {label}
                 </Button>
               ))}

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { AlertTriangle, CalendarClock, Camera, MapPin, Repeat, TreeDeciduous, User } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarClock, Camera, MapPin, Repeat, TreeDeciduous, User } from "lucide-react";
 import type { TaskDTO } from "@/lib/types";
 import { fmtDate, fmtDateTime, isOverdue } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -19,18 +19,24 @@ function NoBreakTags({ text }: { text: string }) {
 
 export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAssignee?: boolean }) {
   const overdue = task.status !== "completed" && isOverdue(task.dueDate);
+  const proof = task.status === "completed" ? task.photoIds ?? [] : [];
   return (
     <Link
       href={`/tasks/${task._id}`}
       className={cn(
-        "flex gap-3 rounded-xl border bg-card p-3.5 shadow-xs transition-colors hover:bg-accent/40",
-        overdue && "border-red-300"
+        "group flex gap-3 rounded-3xl bg-card p-3 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06),0_8px_24px_-14px_oklch(0.3_0.05_145/0.2)] transition-transform active:scale-[0.99]",
+        overdue && "ring-2 ring-red-300"
       )}
     >
-      <TaskTypeIcon type={task.type} />
-      <div className="min-w-0 flex-1 space-y-1.5">
+      {proof.length ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photoUrl(proof[0])} alt="ფოტო-დადასტურება" loading="lazy" className="size-16 shrink-0 rounded-2xl object-cover" />
+      ) : (
+        <TaskTypeIcon type={task.type} className="size-16 rounded-2xl [&_svg]:size-7" />
+      )}
+      <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
         <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 font-medium leading-snug"><NoBreakTags text={task.title} /></p>
+          <p className="min-w-0 leading-snug font-bold"><NoBreakTags text={task.title} /></p>
           <span className="shrink-0"><StatusBadge status={task.status} /></span>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
@@ -57,24 +63,25 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
           )}
           {task.scheduleId && <Repeat className="size-3.5" aria-label="განმეორებადი" />}
         </div>
-        {task.priority !== "low" && (
-          <div className="flex gap-1.5">
-            <PriorityBadge priority={task.priority} />
-          </div>
-        )}
-        {task.status === "completed" && task.photoIds?.length > 0 && (
-          <div className="flex items-center gap-2 pt-1">
-            {task.photoIds.slice(0, 3).map((id) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={id} src={photoUrl(id)} alt="ფოტო-დადასტურება" loading="lazy" className="size-14 rounded-md border object-cover" />
-            ))}
-            <span className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
-              <Camera className="size-3.5" /> {task.photoIds.length}
-              {task.completedAt && ` · ${fmtDateTime(task.completedAt)}`}
+        <div className="flex items-center gap-2">
+          {task.priority !== "low" && <PriorityBadge priority={task.priority} />}
+          {proof.length > 0 && (
+            <span className="flex items-center gap-1.5">
+              {proof.slice(1, 3).map((id) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={id} src={photoUrl(id)} alt="ფოტო-დადასტურება" loading="lazy" className="size-8 rounded-lg object-cover" />
+              ))}
+              <span className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
+                <Camera className="size-3.5" /> {proof.length}
+                {task.completedAt && ` · ${fmtDateTime(task.completedAt)}`}
+              </span>
             </span>
-          </div>
-        )}
+          )}
+        </div>
       </div>
+      <span className="flex size-9 shrink-0 items-center justify-center self-center rounded-full bg-forest text-forest-foreground transition-transform group-hover:translate-x-0.5">
+        <ArrowRight className="size-4" />
+      </span>
     </Link>
   );
 }
