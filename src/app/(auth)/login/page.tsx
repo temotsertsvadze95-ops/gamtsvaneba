@@ -113,7 +113,7 @@ function LoginForm() {
           <Field label="პაროლი">
             <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
-          <Button type="submit" className="w-full bg-yellow-400 text-yellow-950 hover:bg-yellow-500" size="lg" disabled={busy}>
+          <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700" size="lg" disabled={busy}>
             {busy && <Spinner />} შესვლა
           </Button>
         </form>
