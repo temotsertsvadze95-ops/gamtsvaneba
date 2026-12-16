@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { cloneElement, isValidElement, useId } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,10 +65,14 @@ export function ErrorBox({ message }: { message: string }) {
 }
 
 export function Field({ label, children, className, hint }: { label: string; children: React.ReactNode; className?: string; hint?: string }) {
+  const autoId = useId();
+  // link the label to a single child control so screen readers announce it
+  const child = isValidElement<{ id?: string }>(children) ? children : null;
+  const id = child?.props.id ?? autoId;
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label>{label}</Label>
-      {children}
+      <Label htmlFor={child ? id : undefined}>{label}</Label>
+      {child ? cloneElement(child, { id }) : children}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );

@@ -58,8 +58,8 @@ export default function SpeciesPage() {
                 </div>
                 {isAdmin && (
                   <div className="flex shrink-0">
-                    <Button size="icon" variant="ghost" onClick={() => setEditing(s)}><Pencil /></Button>
-                    <Button size="icon" variant="ghost" onClick={() => remove(s)}><Trash2 /></Button>
+                    <Button size="icon" variant="ghost" onClick={() => setEditing(s)} aria-label="რედაქტირება"><Pencil /></Button>
+                    <Button size="icon" variant="ghost" onClick={() => remove(s)} aria-label="წაშლა"><Trash2 /></Button>
                   </div>
                 )}
               </div>
@@ -88,8 +88,8 @@ export default function SpeciesPage() {
                   {INTERVALS.map(([k]) => <TableCell key={k}>{s[k] ?? "—"}</TableCell>)}
                   {isAdmin && (
                     <TableCell className="text-right whitespace-nowrap">
-                      <Button size="icon" variant="ghost" onClick={() => setEditing(s)}><Pencil /></Button>
-                      <Button size="icon" variant="ghost" onClick={() => remove(s)}><Trash2 /></Button>
+                      <Button size="icon" variant="ghost" onClick={() => setEditing(s)} aria-label="რედაქტირება"><Pencil /></Button>
+                      <Button size="icon" variant="ghost" onClick={() => remove(s)} aria-label="წაშლა"><Trash2 /></Button>
                     </TableCell>
                   )}
                 </TableRow>

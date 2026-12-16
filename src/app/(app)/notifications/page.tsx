@@ -43,7 +43,7 @@ export default function NotificationsPage() {
             return n.link ? (
               <Link key={n._id} href={n.link} onClick={() => !n.read && markRead([n._id])} className="block hover:bg-accent/30">{body}</Link>
             ) : (
-              <div key={n._id} onClick={() => !n.read && markRead([n._id])}>{body}</div>
+              <button key={n._id} type="button" onClick={() => !n.read && markRead([n._id])} className="block w-full text-left hover:bg-accent/30">{body}</button>
             );
           })}
         </div>

@@ -51,6 +51,7 @@ export function HealthDialog({ plantId, current, onDone }: { plantId: string; cu
               key={h}
               type="button"
               onClick={() => setStatus(h)}
+              aria-pressed={status === h}
               className={cn(badgeVariants({ variant: HEALTH_BADGE[h] }), "h-11 rounded-lg text-sm", status === h && "ring-2 ring-ring ring-offset-2")}
             >
               {HEALTH_LABELS[h]}

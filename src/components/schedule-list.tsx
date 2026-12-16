@@ -53,10 +53,10 @@ export function ScheduleList({ schedules, onChange, canManage, showTarget = true
           </div>
           {canManage && (
             <div className="flex gap-1">
-              <Button size="icon" variant="ghost" onClick={() => toggle(s)} title={s.active ? "შეჩერება" : "გაგრძელება"}>
+              <Button size="icon" variant="ghost" onClick={() => toggle(s)} title={s.active ? "შეჩერება" : "გაგრძელება"} aria-label={s.active ? "შეჩერება" : "გაგრძელება"}>
                 {s.active ? <Pause /> : <Play />}
               </Button>
-              <Button size="icon" variant="ghost" onClick={() => remove(s)} title="წაშლა">
+              <Button size="icon" variant="ghost" onClick={() => remove(s)} title="წაშლა" aria-label="წაშლა">
                 <Trash2 />
               </Button>
             </div>

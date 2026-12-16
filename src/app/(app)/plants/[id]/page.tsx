@@ -63,7 +63,7 @@ export default function PlantDetailPage() {
           canManage && (
             <>
               <Button asChild variant="outline"><Link href={`/plants/${p._id}/edit`}><Pencil /> რედაქტირება</Link></Button>
-              <Button variant="outline" onClick={remove}><Trash2 /></Button>
+              <Button variant="outline" onClick={remove} aria-label="წაშლა"><Trash2 /></Button>
             </>
           )
         }
@@ -110,7 +110,7 @@ export default function PlantDetailPage() {
               <div><dt className="text-xs text-muted-foreground">ტიპი</dt><dd>{species ? PLANT_KIND_LABELS[species.kind] : "—"}</dd></div>
               <div><dt className="text-xs text-muted-foreground">დარგვის თარიღი</dt><dd>{fmtDate(p.plantedAt)}</dd></div>
               <div><dt className="text-xs text-muted-foreground">ბოლო მოვლა</dt><dd>{fmtDate(p.lastMaintenanceAt)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">შემდეგი მოვლა</dt><dd className={cn(isOverdue(p.nextMaintenanceAt) && "font-medium text-red-600")}>{fmtDate(p.nextMaintenanceAt)}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">შემდეგი მოვლა</dt><dd className={cn(isOverdue(p.nextMaintenanceAt) && "font-medium text-red-700")}>{fmtDate(p.nextMaintenanceAt)}</dd></div>
               <div><dt className="text-xs text-muted-foreground">რეგისტრირებულია</dt><dd>{fmtDate(p.createdAt)}</dd></div>
             </dl>
             {p.notes && <p className="mt-4 text-sm whitespace-pre-line text-muted-foreground">{p.notes}</p>}

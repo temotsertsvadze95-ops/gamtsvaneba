@@ -16,10 +16,11 @@ type Ctx = {
 
 const UserContext = createContext<Ctx | null>(null);
 
-export function UserProvider({ children }: { children: React.ReactNode }) {
+export function UserProvider({ children, initialDemoMode = false }: { children: React.ReactNode; initialDemoMode?: boolean }) {
   const [user, setUser] = useState<UserDTO | null>(null);
   const [unread, setUnread] = useState(0);
-  const [demoMode, setDemoMode] = useState(false);
+  // known on the server, so the demo banner renders on first paint instead of pushing the page down later
+  const [demoMode, setDemoMode] = useState(initialDemoMode);
 
   const refresh = useCallback(async () => {
     try {

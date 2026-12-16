@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { UserProvider } from "@/components/user-provider";
 import { AppShell } from "@/components/app-shell";
 import { Skeleton } from "@/components/ui/skeleton";
+import { demoModeEnabled } from "@/lib/demo";
 
 function ShellFallback() {
   return (
@@ -16,7 +17,7 @@ function ShellFallback() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<ShellFallback />}>
-      <UserProvider>
+      <UserProvider initialDemoMode={demoModeEnabled()}>
         <AppShell>{children}</AppShell>
       </UserProvider>
     </Suspense>

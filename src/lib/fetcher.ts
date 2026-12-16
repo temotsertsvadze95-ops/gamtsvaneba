@@ -24,6 +24,18 @@ function redirectToLogin() {
   window.location.href = `/login?next=${encodeURIComponent(next)}`;
 }
 
+export const NETWORK_ERROR = "კავშირი ვერ დამყარდა — შეამოწმეთ ინტერნეტი და სცადეთ თავიდან";
+
+/** fetch that turns the browser's English "Failed to fetch" into a Georgian message */
+export async function safeFetch(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    throw new HttpError(0, NETWORK_ERROR);
+  }
+}
+
 /** fetch JSON from our API; transparently refreshes the access token once on 401 */
 export async function api<T = unknown>(url: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, ...rest } = init;
@@ -33,9 +45,9 @@ export async function api<T = unknown>(url: string, init: RequestInit & { json?:
     opts.headers = { "Content-Type": "application/json", ...(rest.headers ?? {}) };
     opts.method = rest.method ?? "POST";
   }
-  let res = await fetch(url, opts);
+  let res = await safeFetch(url, opts);
   if (res.status === 401 && !url.startsWith("/api/auth/")) {
-    if (await refresh()) res = await fetch(url, opts);
+    if (await refresh()) res = await safeFetch(url, opts);
     if (res.status === 401) {
       redirectToLogin();
       throw new HttpError(401, "სესია ამოიწურა");

@@ -16,6 +16,7 @@ const badgeVariants = cva(
         red: "border-transparent bg-red-100 text-red-800",
         stone: "border-transparent bg-stone-200 text-stone-700",
         blue: "border-transparent bg-sky-100 text-sky-800",
+        strong: "border-stone-500 bg-background font-semibold text-stone-900",
       },
     },
     defaultVariants: { variant: "default" },

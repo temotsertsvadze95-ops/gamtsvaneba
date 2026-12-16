@@ -65,7 +65,7 @@ export default function AreaDetailPage() {
             <>
               <Button asChild variant="outline"><Link href={`/areas/${id}/labels`}><Printer /> QR ეტიკეტები</Link></Button>
               <Button asChild variant="outline"><Link href={`/areas/${id}/edit`}><Pencil /> რედაქტირება</Link></Button>
-              {isAdmin && <Button variant="outline" onClick={remove}><Trash2 /></Button>}
+              {isAdmin && <Button variant="outline" onClick={remove} aria-label="წაშლა"><Trash2 /></Button>}
             </>
           )
         }
@@ -121,7 +121,7 @@ export default function AreaDetailPage() {
                   <div className="min-w-0">
                     <p className="font-mono text-sm font-semibold">{p.tagId}</p>
                     <p className="truncate text-sm">{p.species?.name}</p>
-                    <p className={cn("text-xs text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "text-red-600")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
+                    <p className={cn("text-xs text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "text-red-700")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
                   </div>
                   <HealthBadge status={p.health} />
                 </Link>

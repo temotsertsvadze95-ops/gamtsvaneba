@@ -64,7 +64,7 @@ export default function PlantsPage() {
                 <div className="min-w-0">
                   <p className="font-mono text-sm font-semibold">{p.tagId} <span className="font-sans font-normal">· {p.species?.name}</span></p>
                   <p className="truncate text-xs text-muted-foreground">{p.area?.name}</p>
-                  <p className={cn("text-xs text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "text-red-600")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
+                  <p className={cn("text-xs text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "text-red-700")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
                 </div>
                 <HealthBadge status={p.health} />
               </Link>
@@ -88,7 +88,7 @@ export default function PlantsPage() {
                     <TableCell>{fmtDate(p.plantedAt)}</TableCell>
                     <TableCell><HealthBadge status={p.health} /></TableCell>
                     <TableCell>{fmtDate(p.lastMaintenanceAt)}</TableCell>
-                    <TableCell className={cn(isOverdue(p.nextMaintenanceAt) && "font-medium text-red-600")}>{fmtDate(p.nextMaintenanceAt)}</TableCell>
+                    <TableCell className={cn(isOverdue(p.nextMaintenanceAt) && "font-medium text-red-700")}>{fmtDate(p.nextMaintenanceAt)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

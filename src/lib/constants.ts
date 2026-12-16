@@ -74,10 +74,11 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   medium: "საშუალო",
   high: "მაღალი",
 };
-export const PRIORITY_BADGE: Record<Priority, "stone" | "amber" | "red"> = {
+// priority stays neutral: red is reserved for overdue work and dried-out plants
+export const PRIORITY_BADGE: Record<Priority, "stone" | "strong"> = {
   low: "stone",
-  medium: "amber",
-  high: "red",
+  medium: "stone",
+  high: "strong",
 };
 
 export const ISSUE_STATUSES = ["open", "resolved"] as const;

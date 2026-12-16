@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { CalendarClock, CheckCircle2, MapPin, Navigation, Pencil, Play, Repeat, RotateCcw, Trash2, TreeDeciduous, User } from "lucide-react";
+import { ArrowRight, CalendarClock, CheckCircle2, MapPin, Navigation, Pencil, Play, Repeat, RotateCcw, Trash2, TreeDeciduous, User } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
 import { ErrorBox, Field, LoadingList, PageHeader, PriorityBadge, Spinner, StatusBadge } from "@/components/common";
@@ -39,6 +39,7 @@ export default function TaskDetailPage() {
   const [note, setNote] = useState("");
   const [health, setHealth] = useState<HealthStatus | "">("");
   const [busy, setBusy] = useState(false);
+  const [justDone, setJustDone] = useState(0); // photo count of the completion made on this visit
 
   if (error) return <ErrorBox message={error} />;
   if (!data) return <LoadingList />;
@@ -53,7 +54,13 @@ export default function TaskDetailPage() {
       await api(`/api/tasks/${id}/status`, {
         json: { status, note: note || undefined, photoIds: status === "completed" ? photos : undefined, plantHealth: health || undefined },
       });
-      toast.success(status === "completed" ? "დავალება დასრულდა" : "სტატუსი განახლდა");
+      if (status === "completed") {
+        setJustDone(photos.length);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        setJustDone(0);
+        toast.success("სტატუსი განახლდა");
+      }
       setPhotos([]);
       setNote("");
       reload();
@@ -86,75 +93,86 @@ export default function TaskDetailPage() {
           canManage && (
             <>
               <EditTaskDialog task={t} onSaved={reload} />
-              <Button variant="outline" onClick={remove}><Trash2 /></Button>
+              <Button variant="outline" onClick={remove} aria-label="წაშლა"><Trash2 /></Button>
             </>
           )
         }
       />
 
+      {justDone > 0 && t.status === "completed" && (
+        <div role="status" className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+          <p className="flex items-center gap-2 text-lg font-semibold text-emerald-800"><CheckCircle2 className="size-6" /> დავალება დასრულდა</p>
+          <p className="mt-1 text-sm text-emerald-900">ფოტო-დადასტურება შენახულია: {justDone} ფოტო.</p>
+          <Button asChild size="lg" className="mt-3 w-full sm:w-auto">
+            <Link href={canManage ? "/tasks" : "/my-tasks"}>{canManage ? "დავალებები" : "ჩემი დავალებები"} <ArrowRight /></Link>
+          </Button>
+        </div>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <StatusBadge status={t.status} />
-              <PriorityBadge priority={t.priority} />
-              {t.scheduleId && <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs"><Repeat className="size-3" /> განმეორებადი</span>}
-            </div>
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              <div className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">ვადა</dt><dd className={cn(overdue && "font-medium text-red-600")}>{fmtDate(t.dueDate)}{overdue && " — ვადაგადაცილებული"}</dd></div></div>
-              <div className="flex items-start gap-2"><User className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">შემსრულებელი</dt><dd>{t.assignee?.name ?? "დაუნიშნავი"}</dd></div></div>
-              <div className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">ტერიტორია</dt><dd><Link className="underline" href={`/areas/${t.area._id}`}>{t.area.name}</Link>{t.area.address && <span className="block text-xs text-muted-foreground">{t.area.address}</span>}</dd></div></div>
-              {t.plant && <div className="flex items-start gap-2"><TreeDeciduous className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">მცენარე</dt><dd><Link className="font-mono underline" href={`/plants/${t.plant._id}`}>{t.plant.tagId}</Link> {t.plant.speciesName}</dd></div></div>}
-            </dl>
-            {t.notes && <div className="rounded-lg bg-muted p-3 text-sm whitespace-pre-line">{t.notes}</div>}
-            <p className="text-xs text-muted-foreground">შექმნა: {creator?.name ?? "—"} · {fmtDateTime(t.createdAt)}{t.startedAt && ` · დაიწყო: ${fmtDateTime(t.startedAt)}`}</p>
-          </CardContent>
-        </Card>
+        <div className="space-y-4 lg:col-span-2">
+          <Card>
+            <CardContent className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                <StatusBadge status={t.status} />
+                <PriorityBadge priority={t.priority} />
+                {t.scheduleId && <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs"><Repeat className="size-3" /> განმეორებადი</span>}
+              </div>
+              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                <div className="flex items-start gap-2"><CalendarClock className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">ვადა</dt><dd className={cn(overdue && "font-medium text-red-700")}>{fmtDate(t.dueDate)}{overdue && " — ვადაგადაცილებული"}</dd></div></div>
+                <div className="flex items-start gap-2"><User className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">შემსრულებელი</dt><dd>{t.assignee?.name ?? "დაუნიშნავი"}</dd></div></div>
+                <div className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">ტერიტორია</dt><dd><Link className="underline" href={`/areas/${t.area._id}`}>{t.area.name}</Link>{t.area.address && <span className="block text-xs text-muted-foreground">{t.area.address}</span>}</dd></div></div>
+                {t.plant && <div className="flex items-start gap-2"><TreeDeciduous className="mt-0.5 size-4 text-muted-foreground" /><div><dt className="text-xs text-muted-foreground">მცენარე</dt><dd><Link className="font-mono underline" href={`/plants/${t.plant._id}`}>{t.plant.tagId}</Link> {t.plant.speciesName}</dd></div></div>}
+              </dl>
+              {t.notes && <div className="rounded-lg bg-muted p-3 text-sm whitespace-pre-line">{t.notes}</div>}
+              <p className="text-xs text-muted-foreground">შექმნა: {creator?.name ?? "—"} · {fmtDateTime(t.createdAt)}{t.startedAt && ` · დაიწყო: ${fmtDateTime(t.startedAt)}`}</p>
+            </CardContent>
+          </Card>
+        {t.status === "completed" ? (
+          <Card className="border-emerald-200">
+            <CardHeader><CardTitle className="flex items-center gap-2 text-emerald-700"><CheckCircle2 className="size-5" /> დასრულებულია {fmtDateTime(t.completedAt)}</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              {t.completionNote && <p className="text-sm whitespace-pre-line">{t.completionNote}</p>}
+              <PhotoGallery ids={t.photoIds} />
+              {canManage && <Button variant="outline" onClick={() => setStatus("pending")} disabled={busy}><RotateCcw /> ხელახლა გახსნა</Button>}
+            </CardContent>
+          </Card>
+        ) : canWork ? (
+          <Card className="border-primary/40">
+            <CardHeader><CardTitle>შესრულება</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              {t.status === "pending" && (
+                <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={() => setStatus("in_progress")} disabled={busy}>
+                  <Play /> სამუშაოს დაწყება
+                </Button>
+              )}
+              <Field label="ფოტო-დადასტურება (სავალდებულო)">
+                <PhotoPicker value={photos} onChange={setPhotos} max={5} label="ფოტოს გადაღება" />
+              </Field>
+              {t.plant && t.type !== "replacement" && (
+                <Field label="მცენარის მდგომარეობა (არასავალდებულო)">
+                  <NativeSelect value={health} onChange={(e) => setHealth(e.target.value as HealthStatus | "")}>
+                    <option value="">— არ შეცვლილა —</option>
+                    {HEALTH_STATUSES.map((h) => <option key={h} value={h}>{HEALTH_LABELS[h]}</option>)}
+                  </NativeSelect>
+                </Field>
+              )}
+              <Field label="კომენტარი">
+                <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="რა გაკეთდა?" />
+              </Field>
+              <Button size="lg" className="w-full sm:w-auto" onClick={() => setStatus("completed")} disabled={busy || !photos.length}>
+                {busy ? <Spinner /> : <CheckCircle2 />} დასრულებულად მონიშვნა
+              </Button>
+              {!photos.length && <p className="text-sm text-muted-foreground">დასასრულებლად საჭიროა მინიმუმ ერთი ფოტო.</p>}
+            </CardContent>
+          </Card>
+        ) : null}
+        </div>
         <div className="space-y-2">
           {t.area.location && <MapView markers={[{ id: t._id, ...t.area.location, label: t.area.name }]} height={200} />}
           {mapsUrl && <Button asChild variant="outline" className="w-full"><a href={mapsUrl} target="_blank" rel="noreferrer"><Navigation /> მარშრუტი</a></Button>}
         </div>
       </div>
-
-      {t.status === "completed" ? (
-        <Card className="mt-4 border-emerald-200">
-          <CardHeader><CardTitle className="flex items-center gap-2 text-emerald-700"><CheckCircle2 className="size-5" /> დასრულებულია {fmtDateTime(t.completedAt)}</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {t.completionNote && <p className="text-sm whitespace-pre-line">{t.completionNote}</p>}
-            <PhotoGallery ids={t.photoIds} />
-            {canManage && <Button variant="outline" onClick={() => setStatus("pending")} disabled={busy}><RotateCcw /> ხელახლა გახსნა</Button>}
-          </CardContent>
-        </Card>
-      ) : canWork ? (
-        <Card className="mt-4">
-          <CardHeader><CardTitle>შესრულება</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            {t.status === "pending" && (
-              <Button size="lg" variant="secondary" className="w-full sm:w-auto" onClick={() => setStatus("in_progress")} disabled={busy}>
-                <Play /> სამუშაოს დაწყება
-              </Button>
-            )}
-            <Field label="ფოტო-დადასტურება (სავალდებულო)">
-              <PhotoPicker value={photos} onChange={setPhotos} max={5} label="ფოტოს გადაღება" />
-            </Field>
-            {t.plant && t.type !== "replacement" && (
-              <Field label="მცენარის მდგომარეობა (არასავალდებულო)">
-                <NativeSelect value={health} onChange={(e) => setHealth(e.target.value as HealthStatus | "")}>
-                  <option value="">— არ შეცვლილა —</option>
-                  {HEALTH_STATUSES.map((h) => <option key={h} value={h}>{HEALTH_LABELS[h]}</option>)}
-                </NativeSelect>
-              </Field>
-            )}
-            <Field label="კომენტარი">
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="რა გაკეთდა?" />
-            </Field>
-            <Button size="lg" className="w-full sm:w-auto" onClick={() => setStatus("completed")} disabled={busy || !photos.length}>
-              {busy ? <Spinner /> : <CheckCircle2 />} დასრულებულად მონიშვნა
-            </Button>
-            {!photos.length && <p className="text-xs text-muted-foreground">დასასრულებლად საჭიროა მინიმუმ ერთი ფოტო.</p>}
-          </CardContent>
-        </Card>
-      ) : null}
     </>
   );
 }

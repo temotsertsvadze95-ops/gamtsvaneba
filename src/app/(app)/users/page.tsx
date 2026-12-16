@@ -60,7 +60,7 @@ export default function UsersPage() {
                 <span className="text-xs text-muted-foreground">ვადა: {fmtDate(i.expiresAt)}</span>
                 <div className="ml-auto flex gap-1">
                   <Button size="sm" variant="outline" onClick={() => copy(inviteLink(i.token))}><Copy /> ბმული</Button>
-                  <Button size="icon" variant="ghost" onClick={() => revoke(i)}><Trash2 /></Button>
+                  <Button size="icon" variant="ghost" onClick={() => revoke(i)} aria-label="მოწვევის გაუქმება"><Trash2 /></Button>
                 </div>
               </div>
             ))}
