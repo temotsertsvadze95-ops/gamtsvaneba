@@ -116,7 +116,7 @@
   backdrop-filter: blur(18px) saturate(1.2);
 }
 
-/* the plant analysis beam sweeps down the photo, then rests; hidden under reduced motion */
+/* the plant analysis beam sweeps down the photo, then rests: only where PhotoScan carries .ps-beam (the QR scanner); hidden under reduced motion */
 @keyframes plant-scan {
   0% { transform: translateY(calc(var(--scan-h, 500px) * 0.06)); opacity: 0; }
   10% { opacity: 1; }
@@ -125,7 +125,7 @@
 }
 .plant-scan-beam { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .plant-scan-beam { animation: plant-scan 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .ps-beam .plant-scan-beam { animation: plant-scan 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 }
 
 /* plant scan network (photo-scan.tsx): grows from the plant's base, then keeps

@@ -57,7 +57,7 @@ export default function ScanPage() {
           <button onClick={() => setCamera(true)} className="group relative flex aspect-[4/5] w-full flex-col items-center justify-end gap-2 overflow-hidden rounded-[2rem] bg-forest pb-6 text-forest-foreground">
             {/* faint focus grid and a young plant in frame, like the camera will see it */}
             <span aria-hidden className="absolute inset-10 rounded-3xl bg-[linear-gradient(oklch(1_0_0/0.07)_1px,transparent_1px),linear-gradient(90deg,oklch(1_0_0/0.07)_1px,transparent_1px)] bg-[size:33.4%_33.4%]" />
-            <PhotoScan photo="sprout" align="xMidYMax" className="absolute inset-0" />
+            <PhotoScan photo="sprout" align="xMidYMax" className="ps-beam absolute inset-0" />
             <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-forest via-forest/85 to-transparent" />
             {/* viewfinder corners */}
             <span aria-hidden className="absolute inset-10 rounded-3xl border-4 border-lime [mask:linear-gradient(#000_0_0)_top_left/28%_28%_no-repeat,linear-gradient(#000_0_0)_top_right/28%_28%_no-repeat,linear-gradient(#000_0_0)_bottom_left/28%_28%_no-repeat,linear-gradient(#000_0_0)_bottom_right/28%_28%_no-repeat]" />

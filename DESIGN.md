@@ -89,4 +89,4 @@ Rules:
     - One dot in four, and every detected point, pulses slowly.
   - Glows are radial gradients, never blur filters, so the loops stay cheap. Loops pause while the photo is off screen (`data-scan-off`, IntersectionObserver).
   - **Reduced motion:** the finished network is shown still. Only the pulsing dots keep a slow opacity-only breathe.
-- A soft lime analysis beam sweeps down each scan photo every 5.5s (`plant-scan-beam`), hidden under reduced motion.
+- On the QR scanner only (`.ps-beam`), a soft lime analysis beam sweeps down the photo every 5.5s (`plant-scan-beam`), hidden under reduced motion.
