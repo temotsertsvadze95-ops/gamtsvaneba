@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, LogOut } from "lucide-react";
+import { moreNav } from "@/components/app-shell";
 import { toast } from "sonner";
 import { useUser } from "@/components/user-provider";
 import { Field, PageHeader, Spinner } from "@/components/common";
@@ -34,6 +36,21 @@ export default function ProfilePage() {
     <>
       <PageHeader title="პროფილი" />
       <div className="grid gap-4 md:grid-cols-2">
+        {/* phones: sections that don't fit the bottom bar */}
+        {user && moreNav(user.role).length > 0 && (
+          <Card className="md:hidden">
+            <CardHeader><CardTitle>განყოფილებები</CardTitle></CardHeader>
+            <CardContent className="-mx-2 -mt-2">
+              {moreNav(user.role).map((n) => (
+                <Link key={n.href} href={n.href} className="flex min-h-12 items-center gap-3 rounded-2xl px-2 font-medium hover:bg-white/[0.06]">
+                  <span className="flex size-9 items-center justify-center rounded-full bg-white/10"><n.icon className="size-[18px]" /></span>
+                  <span className="flex-1">{n.label}</span>
+                  <ChevronRight className="size-4 text-muted-foreground" />
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+        )}
         <Card>
           <CardHeader><CardTitle>ანგარიში</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm">

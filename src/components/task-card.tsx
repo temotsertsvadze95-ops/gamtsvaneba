@@ -29,16 +29,18 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
       )}
     >
       {proof.length ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={photoUrl(proof[0])} alt="ფოტო-დადასტურება" loading="lazy" className="size-16 shrink-0 rounded-2xl object-cover" />
+        // frosted frame: hairline ring, soft top sheen, a forest fade at the foot
+        <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/15 after:absolute after:inset-0 after:rounded-2xl after:bg-[linear-gradient(180deg,rgb(255_255_255/0.14),transparent_40%,rgb(6_20_12/0.35))] after:shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photoUrl(proof[0])} alt="ფოტო-დადასტურება" loading="lazy" className="size-full object-cover" />
+        </span>
       ) : (
         <TaskTypeIcon type={task.type} className="size-16 rounded-2xl [&_svg]:size-7" />
       )}
       <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
-        <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 leading-snug font-bold"><NoBreakTags text={task.title} /></p>
-          <span className="shrink-0"><StatusBadge status={task.status} /></span>
-        </div>
+        {/* status sits above the title so long Georgian words get the full width */}
+        <StatusBadge status={task.status} />
+        <p className="leading-snug font-bold break-words"><NoBreakTags text={task.title} /></p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
           <span className={cn("inline-flex flex-wrap items-center gap-1", overdue && "font-semibold text-red-300")}>
             {overdue ? <AlertTriangle className="size-3.5" /> : <CalendarClock className="size-3.5" />}

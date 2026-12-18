@@ -44,7 +44,10 @@ Rules:
 - **Photo hero:** a `PhotoScan` filling a rounded band, darkened top and bottom by a gradient so white text reads. Data goes on a glass card inside it (home: the plant health bar).
 - **Plant hero:** a reference photo by plant kind (tree, grass, otherwise seedling) under scan, with the crew's newest field photo framed in the top-right corner as proof. The health badge is pinned to its bottom edge.
 - **PageHeader `photo`:** list screens for the monitoring sections open on a scanned photo behind the title (plants = ivy, areas = park, issues/disease = leaf veins, species = leaves). Other screens keep the plain header.
-- **TaskCard:** glass `surface` row. Left: a 64px proof photo or the task-type icon tile. Right: a round glass arrow button. Overdue = red ring.
+- **Top bar:** transparent over the hero; once the page scrolls it frosts (forest at 72%, `backdrop-blur-xl`, hairline bottom border) so icons never sit on content.
+- **Plant hero:** the crew's newest field photo of this plant leads, labelled "ბოლო საველე ფოტო". The scan-network reference photo is only the fallback when no field photo exists, because the network must not pretend to measure a different plant.
+- **Phone navigation:** sections that don't fit the 5-slot bottom bar (Plants, Schedules, My tasks, admin pages) are listed at the top of /profile on phones (`moreNav` in `app-shell.tsx`).
+- **TaskCard:** glass `surface` row. The status badge sits above the title, so long Georgian titles get the full width. Left: a 64px proof photo in a frosted frame (hairline ring, top sheen, forest fade) or the task-type icon tile. Demo proof photos are real plant photos graded moody and misty (`public/photos/field`, three per scene). Right: a round glass arrow button. Overdue = red ring.
 - **StatCard:** glass tile with a round icon and an 800-weight number. The `highlight` tone (lime fill) goes on the single most important tile.
 - **Segmented tabs:** glass pill track; the active segment is a white pill with forest text.
 - **Scan viewfinder:** a scanned seedling photo with lime corner brackets and a central lime camera button.
@@ -58,7 +61,7 @@ Rules:
   - `cells`: highlighted honeycomb cells holding a white reading glyph (molecule, droplet, spores, bug)
   - `hits`: detected areas, as a glowing lime or amber point with a dashed ring and focus brackets
   - `focus`: the centre of the honeycomb, which fades out from there
-- The overlay also draws a measurement ruler on the left edge and a lime beam that sweeps down every 5.5s (hidden under reduced motion).
+- The overlay also draws a measurement ruler on the left edge.
 - Line weight scales with the photo (`u = min(w,h)/400`), so marks look the same on every photo.
 - **Adding a photo:** add it to `public/photos/`, credit it in `public/photos/CREDITS.md`, and give it real node coordinates. Read them off the image; never use a generic grid.
 - White lines need a dark photo or a darkening gradient under them.
@@ -66,7 +69,7 @@ Rules:
 ## Plant illustrations
 
 `src/components/plant-art.tsx` draws flat SVG plants (tree, shrub, flower, grass, sprig) from a seed. They are decorative and always `aria-hidden`.
-- `PlantThumb`: a round plant portrait whose ring shows health (lime healthy, emerald new, amber damaged, red dried out). Always pair it with the health label in text. Used in plant rows.
+- `PlantThumb`: a round crop of a real photo of that kind of plant (tree, grass, other), whose ring shows health (lime healthy, emerald new, amber damaged, red dried out). Always pair it with the health label in text. Used in plant rows.
 - Area cards show a plant peeking from a corner; empty states and the task success card show a sprig.
 
 ## Surfaces
@@ -76,4 +79,14 @@ Rules:
 ## Motion
 
 - Press feedback only (`active:scale-[0.98]`, arrow nudge on hover).
-- One ambient loop: the scan beam (`.plant-scan-beam`), which honours `prefers-reduced-motion`.
+- **One authored moment: the scan network is alive** (CSS keyframes `ps-*` in `globals.css`, timings computed per photo in `photo-scan.tsx`).
+  - **Growth (≈3.4s, once):** links draw outward from the plant's base along the shortest routes, at a speed set by their length. Each dot pops and flares as its first link arrives. The honeycomb fades in, and reading cells draw when their nearest dot is reached.
+  - **Monitoring (loops after ≈4.8s):**
+    - A soft scanning point walks the growth tree and back. The walk is a closed loop, so it never jumps back to the start; one lap is ≈40s.
+    - Each dot flashes lime as the point first reaches it.
+    - One link in three fades out and redraws every 16s, each on its own offset.
+    - Up to three triangles of linked dots light faintly, then fade.
+    - One dot in four, and every detected point, pulses slowly.
+  - Glows are radial gradients, never blur filters, so the loops stay cheap. Loops pause while the photo is off screen (`data-scan-off`, IntersectionObserver).
+  - **Reduced motion:** the finished network is shown still. Only the pulsing dots keep a slow opacity-only breathe.
+- No full-width sweep beams or other sci-fi chrome; the motion belongs to the plant.

@@ -71,21 +71,22 @@ export default function PlantDetailPage() {
           ) : <span className="size-11" />}
         </div>
         <div className="relative mt-4">
-          {/* reference photo of this kind of plant under analysis; the crew's own newest photo sits framed in the corner as proof */}
-          <PhotoScan
-            photo={species?.kind === "tree" ? "tree" : species?.kind === "grass" ? "leaves" : "sprout"}
-            align={species?.kind === "tree" ? "xMidYMid" : "xMidYMax"}
-            className="aspect-[4/3] w-full rounded-3xl border border-white/10 md:aspect-[21/9]"
-            artClassName={cn(p.health === "dried_out" && "grayscale-[0.6] sepia-[0.5]")}
-          >
-            {heroPhoto && (
-              <a href={photoUrl(heroPhoto)} target="_blank" rel="noreferrer" className="absolute top-3 right-3 block w-24 overflow-hidden rounded-2xl border border-white/30 bg-black/30 p-1 backdrop-blur-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoUrl(heroPhoto)} alt={`${species?.name ?? p.tagId} — ბოლო ფოტო`} className="aspect-square w-full rounded-xl object-cover" />
-                <span className="block py-0.5 text-center text-xs font-semibold">ბოლო ფოტო</span>
-              </a>
-            )}
-          </PhotoScan>
+          {heroPhoto ? (
+            // the crew's newest photo of this very plant leads: it shows its real condition
+            <a href={photoUrl(heroPhoto)} target="_blank" rel="noreferrer" className="relative block overflow-hidden rounded-3xl border border-white/10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoUrl(heroPhoto)} alt={`${species?.name ?? p.tagId} — ბოლო საველე ფოტო`} className="aspect-[4/3] w-full object-cover md:aspect-[21/9]" />
+              <span className="absolute top-3 left-3 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-xs font-semibold backdrop-blur-xl">ბოლო საველე ფოტო</span>
+            </a>
+          ) : (
+            // no field photo yet: a reference photo of this kind of plant under analysis
+            <PhotoScan
+              photo={species?.kind === "tree" ? "tree" : species?.kind === "grass" ? "leaves" : "sprout"}
+              align={species?.kind === "tree" ? "xMidYMid" : "xMidYMax"}
+              className="aspect-[4/3] w-full rounded-3xl border border-white/10 md:aspect-[21/9]"
+              artClassName={cn(p.health === "dried_out" && "grayscale-[0.6] sepia-[0.5]")}
+            />
+          )}
           <Badge variant={HEALTH_BADGE[p.health]} className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-sm font-bold shadow-md">{HEALTH_LABELS[p.health]}</Badge>
         </div>
         <h1 className="mt-7 text-[2rem] leading-[1.08] md:text-5xl">{species?.name ?? p.tagId}</h1>

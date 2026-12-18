@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const MAP: Record<TaskType, { icon: React.ComponentType<{ className?: string }>; cls: string }> = {
   watering: { icon: Droplets, cls: "bg-sky-400/20 text-sky-200" },
-  spraying: { icon: Bug, cls: "bg-violet-100 text-violet-700" },
+  spraying: { icon: Bug, cls: "bg-violet-400/20 text-violet-200" },
   fertilizing: { icon: Sprout, cls: "bg-lime/20 text-lime" },
   pruning: { icon: Scissors, cls: "bg-amber-400/20 text-amber-300" },
   replacement: { icon: Recycle, cls: "bg-emerald-400/20 text-emerald-300" },

@@ -28,6 +28,7 @@ export default function IssuesPage() {
     try {
       await api(`/api/issues/${i._id}`, { method: "PATCH", json: { status: s } });
       reload();
+      if (s === "resolved") toast.success("პრობლემა მოგვარებულად მოინიშნა", { action: { label: "დაბრუნება", onClick: () => setIssueStatus(i, "open") } });
     } catch (e) {
       toast.error((e as Error).message);
     }

@@ -14,7 +14,7 @@ import { MapView } from "@/components/map";
 import { AREA_TYPES, AREA_TYPE_LABELS } from "@/lib/constants";
 import { qs } from "@/lib/fetcher";
 import type { AreaDTO } from "@/lib/types";
-import { PlantArt, seedOf } from "@/components/plant-art";
+import { seedOf } from "@/components/plant-art";
 
 export default function AreasPage() {
   const { isAdmin, user } = useUser();
@@ -67,7 +67,9 @@ export default function AreasPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
           {areas.map((a) => (
             <Link key={a._id} href={`/areas/${a._id}`} className="group relative overflow-hidden surface p-4 pr-24 transition-transform active:scale-[0.99]">
-              <PlantArt kind={(["tree", "shrub", "grass"] as const)[seedOf(a._id) % 3]} seed={seedOf(a._id)} className="absolute -right-3 -bottom-4 h-28 w-24" />
+              {/* a strip of real greenery fading into the card */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={["/photos/park.jpg", "/photos/leaves-dark.jpg", "/photos/leaves-ivy.jpg", "/photos/sprout.jpg"][seedOf(a._id) % 4]} alt="" loading="lazy" className="absolute inset-y-0 right-0 h-full w-24 object-cover opacity-80 [mask-image:linear-gradient(to_right,transparent,black_70%)]" />
               <Badge variant="secondary">{AREA_TYPE_LABELS[a.type]}</Badge>
               <p className="mt-2 truncate text-lg leading-tight font-extrabold">{a.name}</p>
               <p className="truncate text-[13px] text-muted-foreground">{a.address || "მისამართი არ არის"}</p>

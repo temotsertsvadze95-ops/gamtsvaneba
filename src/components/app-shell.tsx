@@ -5,7 +5,7 @@ import {
   Bell, ClipboardCheck, ClipboardList, Home, LogOut, Map, QrCode, Repeat, UserRound, ShieldAlert, Trees, User, Users, Leaf,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/fetcher";
 import { useUser } from "./user-provider";
@@ -27,6 +27,13 @@ const NAV: NavItem[] = [
   { href: "/users", label: "მომხმარებლები", icon: Users, roles: ["admin"] },
 ];
 
+const onBar = (n: NavItem, role: Role) => n.mobile === true || (Array.isArray(n.mobile) && n.mobile.includes(role));
+const allowed = (n: NavItem, role: Role) => !n.roles || n.roles.includes(role);
+/** Sections a role can open that are not on the phone bottom bar (listed on /profile on phones). */
+export function moreNav(role: Role) {
+  return NAV.filter((n) => allowed(n, role) && !onBar(n, role));
+}
+
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
@@ -37,6 +44,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // employees reach task details from "my tasks", so highlight that tab there
   const path = user?.role === "employee" && pathname.startsWith("/tasks/") ? "/my-tasks" : pathname;
   const [resetting, setResetting] = useState(false);
+  // the top bar is transparent over the hero, and frosts once content scrolls under it
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const f = () => setScrolled(window.scrollY > 4);
+    f();
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
 
   async function resetDemo() {
     if (!confirm("ყველა მონაცემი წაიშლება და დემო მონაცემები თავიდან ჩაიტვირთება. გავაგრძელოთ?")) return;
@@ -50,9 +65,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       setResetting(false);
     }
   }
-  const items = NAV.filter((n) => !n.roles || (user && n.roles.includes(user.role)));
+  const items = NAV.filter((n) => user && allowed(n, user.role));
   // bottom bar: 5 items per role (employee: My tasks; admin/manager: Tasks + Issues)
-  const filtered = items.filter((n) => n.mobile === true || (user && Array.isArray(n.mobile) && n.mobile.includes(user.role)));
+  const filtered = items.filter((n) => user && onBar(n, user.role));
   // the raised scan button always sits in the middle of the bar
   const scan = filtered.find((n) => n.href === "/scan");
   const rest = filtered.filter((n) => n !== scan);
@@ -123,7 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
         {/* Top bar */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 px-4 md:px-6">
+        <header className={cn("no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-transparent px-4 transition-colors duration-200 md:px-6", scrolled && "border-white/10 bg-[oklch(0.17_0.03_150/0.72)] backdrop-blur-xl")}>
           <Link href="/" className="md:hidden">
             <Logo />
           </Link>
@@ -131,7 +146,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/notifications" className="relative flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl hover:bg-white/15" aria-label="შეტყობინებები">
             <Bell className="size-5" />
             {unread > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
+              <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
                 {unread > 99 ? "99+" : unread}
               </span>
             )}
