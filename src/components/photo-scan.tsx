@@ -184,6 +184,7 @@ function layer(id: string, p: Photo) {
     `<radialGradient id="${id}f" gradientUnits="userSpaceOnUse" cx="${f(fx)}" cy="${f(fy)}" r="${f(0.62 * Math.min(w, h))}"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
     `<mask id="${id}m"><rect width="${w}" height="${h}" fill="url(#${id}f)"/></mask>` +
     glow("w", "#fff") + glow("l", lime) + glow("a", amber) +
+    `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lime}" stop-opacity="0"/><stop offset=".85" stop-color="${lime}" stop-opacity=".2"/><stop offset="1" stop-color="#f2ffd0" stop-opacity=".85"/></linearGradient>` +
     `</defs>` +
     `<rect class="ps-fade" style="--d:.2s;--t:2.6s" width="${w}" height="${h}" fill="url(#${id}h)" mask="url(#${id}m)"/>` +
     // links draw from the node reached first toward the later one; every third one later fades and redraws
@@ -221,6 +222,8 @@ function layer(id: string, p: Photo) {
         `</g>`
       );
     }).join("") +
+    // the analysis beam: a soft lime band that sweeps down the photo every 5.5s
+    `<g class="plant-scan-beam" style="--scan-h:${h}px"><rect x="0" y="${f(-40 * u)}" width="${w}" height="${f(40 * u)}" fill="url(#${id}b)"/><path d="M0 0H${w}" stroke="#f2ffd0" stroke-width="${f(1.2 * u)}"/></g>` +
     // measurement ruler along the left edge: fine ticks, every fifth one longer
     `<g stroke="#fff" stroke-opacity=".45" stroke-width="${f(0.8 * u)}">` +
     Array.from({ length: 21 }, (_, i) => {

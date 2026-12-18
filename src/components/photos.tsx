@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "./common";
 
 export function photoUrl(id: string) {
-  return `/api/photos/${id}`;
+  // ?v bumps browsers past the year-long immutable cache after demo photos are regraded
+  return `/api/photos/${id}?v=3`;
 }
 
 /** Take/upload photos; uploads immediately to GridFS and reports ids */

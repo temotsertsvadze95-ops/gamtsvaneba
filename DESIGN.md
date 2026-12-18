@@ -47,7 +47,7 @@ Rules:
 - **Top bar:** transparent over the hero; once the page scrolls it frosts (forest at 72%, `backdrop-blur-xl`, hairline bottom border) so icons never sit on content.
 - **Plant hero:** the crew's newest field photo of this plant leads, labelled "ბოლო საველე ფოტო". The scan-network reference photo is only the fallback when no field photo exists, because the network must not pretend to measure a different plant.
 - **Phone navigation:** sections that don't fit the 5-slot bottom bar (Plants, Schedules, My tasks, admin pages) are listed at the top of /profile on phones (`moreNav` in `app-shell.tsx`).
-- **TaskCard:** glass `surface` row. The status badge sits above the title, so long Georgian titles get the full width. Left: a 64px proof photo in a frosted frame (hairline ring, top sheen, forest fade) or the task-type icon tile. Demo proof photos are real plant photos graded moody and misty (`public/photos/field`, three per scene). Right: a round glass arrow button. Overdue = red ring.
+- **TaskCard:** glass `surface` row. The status badge sits above the title, so long Georgian titles get the full width. Left: a 72px round proof photo, a lens with a soft green ring and glow and a dark inner vignette (no white sheen), or the task-type icon tile. Demo proof photos are real plant photos with a clear, natural grade (no haze) (`public/photos/field`, three per scene). Right: a round glass arrow button. Overdue = red ring.
 - **StatCard:** glass tile with a round icon and an 800-weight number. The `highlight` tone (lime fill) goes on the single most important tile.
 - **Segmented tabs:** glass pill track; the active segment is a white pill with forest text.
 - **Scan viewfinder:** a scanned seedling photo with lime corner brackets and a central lime camera button.
@@ -89,4 +89,4 @@ Rules:
     - One dot in four, and every detected point, pulses slowly.
   - Glows are radial gradients, never blur filters, so the loops stay cheap. Loops pause while the photo is off screen (`data-scan-off`, IntersectionObserver).
   - **Reduced motion:** the finished network is shown still. Only the pulsing dots keep a slow opacity-only breathe.
-- No full-width sweep beams or other sci-fi chrome; the motion belongs to the plant.
+- A soft lime analysis beam sweeps down each scan photo every 5.5s (`plant-scan-beam`), hidden under reduced motion.

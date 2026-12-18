@@ -52,7 +52,7 @@ export default function DashboardPage() {
     <>
       <section className="relative -mx-4 mb-4 overflow-hidden rounded-b-[2rem] bg-forest px-5 pt-4 pb-6 md:min-h-[22rem] text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
         {/* the territory under analysis: park canopy with the scan network on its trees */}
-        <PhotoScan photo="park" className="absolute inset-0" />
+        <PhotoScan photo="leaves" className="absolute inset-0" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.15_0.03_152/0.7),oklch(0.15_0.03_152/0.25)_45%,oklch(0.15_0.03_152/0.85))]" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="pr-24 md:pr-0">
