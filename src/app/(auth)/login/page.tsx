@@ -72,7 +72,7 @@ function LoginForm() {
       </CardHeader>
       <CardContent>
         {problems.length > 0 && (
-          <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-900">
+          <div className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-200">
             <p className="font-medium">სერვერი არასრულადაა კონფიგურირებული:</p>
             <ul className="mt-1 list-disc pl-5 text-xs">
               {problems.map((p) => <li key={p}>{p}</li>)}
@@ -99,7 +99,7 @@ function LoginForm() {
           </div>
         )}
         {needsSetup && (
-          <div className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <div className="mb-4 rounded-lg bg-amber-400/10 p-3 text-sm text-amber-200">
             სისტემაში ჯერ არცერთი მომხმარებელი არ არის.{" "}
             <Link href="/signup" className="font-medium underline">
               შექმენით ადმინისტრატორის ანგარიში

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bell, ClipboardCheck, ClipboardList, Home, LogOut, Map, QrCode, Repeat, Settings2, ShieldAlert, Trees, User, Users, Leaf,
+  Bell, ClipboardCheck, ClipboardList, Home, LogOut, Map, QrCode, Repeat, UserRound, ShieldAlert, Trees, User, Users, Leaf,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -52,12 +52,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
   const items = NAV.filter((n) => !n.roles || (user && n.roles.includes(user.role)));
   // bottom bar: 5 items per role (employee: My tasks; admin/manager: Tasks + Issues)
-  const mobileItems = items.filter((n) => n.mobile === true || (user && Array.isArray(n.mobile) && n.mobile.includes(user.role)));
+  const filtered = items.filter((n) => n.mobile === true || (user && Array.isArray(n.mobile) && n.mobile.includes(user.role)));
+  // the raised scan button always sits in the middle of the bar
+  const scan = filtered.find((n) => n.href === "/scan");
+  const rest = filtered.filter((n) => n !== scan);
+  const mobileItems = scan ? [...rest.slice(0, Math.floor(rest.length / 2)), scan, ...rest.slice(Math.floor(rest.length / 2))] : filtered;
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className="relative min-h-dvh md:flex">
+      {/* the whole app sits on real foliage, dimmed so glass panels and white text stay readable */}
+      <div aria-hidden className="no-print fixed inset-0 -z-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/leaves-dark.jpg" alt="" className="size-full object-cover opacity-45" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_0%,transparent,oklch(0.17_0.03_152/0.75)_60%),linear-gradient(to_bottom,oklch(0.17_0.03_152/0.55),oklch(0.15_0.03_152/0.9))]" />
+      </div>
       {/* Desktop sidebar */}
-      <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-forest text-forest-foreground md:flex">
+      <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/10 bg-black/25 text-forest-foreground backdrop-blur-2xl md:flex">
         <div className="flex h-20 items-center px-5">
           <Link href="/">
             <Logo className="text-lg" />
@@ -97,7 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {demoMode && (
-          <div className="no-print overflow-x-auto bg-amber-100 px-4 text-center text-xs whitespace-nowrap text-amber-900">
+          <div className="no-print overflow-x-auto bg-amber-400/15 px-4 backdrop-blur-md text-center text-xs whitespace-nowrap text-amber-200">
             <b>დემო რეჟიმი</b>
             <span className="hidden md:inline"> — ნებისმიერს შეუძლია შესვლა ერთი დაჭერით. რეალური გამოყენებისთვის გამორთეთ DEMO_MODE.</span>
             {" · "}
@@ -113,12 +123,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
         {/* Top bar */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 bg-background/85 px-4 backdrop-blur md:px-6">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 px-4 md:px-6">
           <Link href="/" className="md:hidden">
             <Logo />
           </Link>
           <div className="flex-1" />
-          <Link href="/notifications" className="relative flex size-11 items-center justify-center rounded-full bg-card shadow-xs hover:bg-accent" aria-label="შეტყობინებები">
+          <Link href="/notifications" className="relative flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl hover:bg-white/15" aria-label="შეტყობინებები">
             <Bell className="size-5" />
             {unread > 0 && (
               <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
@@ -126,31 +136,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             )}
           </Link>
-          <Link href="/profile" className="flex size-11 items-center justify-center rounded-full bg-card shadow-xs hover:bg-accent md:hidden" aria-label="პროფილი">
-            <Settings2 className="size-5" />
+          <Link href="/profile" className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl hover:bg-white/15 md:hidden" aria-label="პროფილი">
+            <UserRound className="size-5" />
           </Link>
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-32 md:px-8 md:pt-4 md:pb-12">{children}</main>
 
         {/* Mobile bottom navigation */}
-        <nav className="no-print fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-full bg-forest p-1 text-forest-foreground shadow-[0_12px_32px_-8px_oklch(0.2_0.05_145/0.55)] md:hidden">
+        <nav className="no-print fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-full border border-white/15 bg-black/35 p-1 text-forest-foreground shadow-[0_16px_40px_-12px_oklch(0.05_0.03_150/0.8)] backdrop-blur-2xl md:hidden">
           <div className="grid h-16 grid-cols-5 gap-0.5">
             {!user && Array.from({ length: 5 }).map((_, i) => <span key={i} />)}
-            {user && mobileItems.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={isActive(path, n.href) ? "page" : undefined}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-1 rounded-full text-[11px] tracking-tight text-forest-foreground/70 transition-colors",
-                  isActive(path, n.href) && "bg-lime font-semibold text-lime-foreground"
-                )}
-              >
-                <n.icon className="size-5" />
-                <span className="w-full truncate text-center">{n.short ?? n.label}</span>
-              </Link>
-            ))}
+            {user && mobileItems.map((n) => {
+              const active = isActive(path, n.href);
+              // the scanner is the field crew's main door: a raised lime button in the middle
+              if (n.href === "/scan")
+                return (
+                  <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className="flex flex-col items-center justify-end gap-0.5 pb-1">
+                    <span className="-mt-8 flex size-[60px] items-center justify-center rounded-full bg-lime text-lime-foreground shadow-[0_10px_24px_-8px_oklch(0.2_0.05_145/0.6)] ring-[5px] ring-black/40 transition-transform active:scale-95">
+                      <n.icon className="size-7" />
+                    </span>
+                    <span className={cn("text-xs tracking-tight", active ? "font-semibold text-lime" : "font-medium text-forest-foreground/75")}>{n.short ?? n.label}</span>
+                  </Link>
+                );
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1 rounded-full text-xs font-medium tracking-tight text-forest-foreground/75 transition-colors",
+                    active && "bg-lime font-semibold text-lime-foreground"
+                  )}
+                >
+                  <n.icon className="size-5" />
+                  <span className="w-full truncate text-center">{n.short ?? n.label}</span>
+                </Link>
+              );
+            })}
           </div>
         </nav>
       </div>

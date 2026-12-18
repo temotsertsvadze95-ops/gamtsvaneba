@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/fetcher";
+import { PhotoScan } from "@/components/photo-scan";
 
 const QrScanner = dynamic(() => import("@/components/qr-scanner"), { ssr: false, loading: () => <Skeleton className="aspect-square w-full" /> });
 
@@ -53,11 +54,14 @@ export default function ScanPage() {
         {camera ? (
           <QrScanner onResult={lookup} />
         ) : (
-          <button onClick={() => setCamera(true)} className="group relative flex aspect-square w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-[2rem] bg-forest text-forest-foreground">
+          <button onClick={() => setCamera(true)} className="group relative flex aspect-[4/5] w-full flex-col items-center justify-end gap-2 overflow-hidden rounded-[2rem] bg-forest pb-6 text-forest-foreground">
+            {/* faint focus grid and a young plant in frame, like the camera will see it */}
+            <span aria-hidden className="absolute inset-10 rounded-3xl bg-[linear-gradient(oklch(1_0_0/0.07)_1px,transparent_1px),linear-gradient(90deg,oklch(1_0_0/0.07)_1px,transparent_1px)] bg-[size:33.4%_33.4%]" />
+            <PhotoScan photo="sprout" align="xMidYMax" className="absolute inset-0" />
+            <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-forest via-forest/85 to-transparent" />
             {/* viewfinder corners */}
             <span aria-hidden className="absolute inset-10 rounded-3xl border-4 border-lime [mask:linear-gradient(#000_0_0)_top_left/28%_28%_no-repeat,linear-gradient(#000_0_0)_top_right/28%_28%_no-repeat,linear-gradient(#000_0_0)_bottom_left/28%_28%_no-repeat,linear-gradient(#000_0_0)_bottom_right/28%_28%_no-repeat]" />
-            <span aria-hidden className="absolute inset-x-12 top-1/2 h-0.5 bg-lime/80 motion-safe:animate-[scanline_2.4s_ease-in-out_infinite_alternate]" />
-            <span className="relative flex size-20 items-center justify-center rounded-full bg-lime text-lime-foreground ring-8 ring-lime/20 transition-transform group-active:scale-95">
+            <span className="relative flex size-[72px] items-center justify-center rounded-full bg-lime text-lime-foreground ring-8 ring-lime/20 transition-transform group-active:scale-95">
               <Camera className="size-9" />
             </span>
             <span className="relative text-lg font-bold">კამერის ჩართვა</span>
@@ -85,7 +89,7 @@ export default function ScanPage() {
                 </div>
                 <Button type="submit" disabled={busy || !code.trim()}>{busy ? <Spinner /> : <Search />} ძებნა</Button>
               </div>
-              <p id="tag-hint" role={notFound ? "alert" : undefined} className={notFound ? "text-sm font-medium text-red-700" : "text-sm text-muted-foreground"}>
+              <p id="tag-hint" role={notFound ? "alert" : undefined} className={notFound ? "text-sm font-medium text-red-300" : "text-sm text-muted-foreground"}>
                 {notFound ? `მცენარე ${notFound} ვერ მოიძებნა — შეამოწმეთ ეტიკეტის ნომერი` : "შეიყვანეთ მხოლოდ ციფრები, მაგ. 8 ან 00008"}
               </p>
             </form>

@@ -35,7 +35,7 @@ export function ScheduleList({ schedules, onChange, canManage, showTarget = true
   return (
     <div className="space-y-2">
       {schedules.map((s) => (
-        <div key={s._id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+        <div key={s._id} className="flex items-center gap-3 surface p-3">
           <TaskTypeIcon type={s.taskType} />
           <div className="min-w-0 flex-1">
             <p className="font-medium">

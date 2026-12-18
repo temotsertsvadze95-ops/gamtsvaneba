@@ -19,6 +19,7 @@ import { AREA_TYPE_LABELS, HEALTH_BADGE, HEALTH_LABELS, HEALTH_STATUSES, type He
 import { fmtDate, isOverdue } from "@/lib/format";
 import type { AreaDTO, PlantDTO, ScheduleDTO, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { PlantThumb, seedOf } from "@/components/plant-art";
 
 type AreaResp = { area: AreaDTO; managers: { _id: string; name: string }[]; healthCounts: Partial<Record<HealthStatus, number>>; canManage: boolean };
 const MARKER_COLORS: Record<HealthStatus, string> = { healthy: "#16a34a", newly_planted: "#84cc16", damaged: "#f59e0b", dried_out: "#dc2626" };
@@ -99,9 +100,9 @@ export default function AreaDetailPage() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-full bg-card p-1 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06)]">
+        <div className="inline-flex rounded-full border border-white/12 bg-card p-1 backdrop-blur-md">
           {([["plants", "მცენარეები", Trees], ...(roleCanManage ? [["tasks", "ღია დავალებები", ClipboardList], ["schedules", "გრაფიკები", Repeat]] : [])] as [typeof tab, string, typeof Trees][]).map(([k, label, Icon]) => (
-            <button key={k} onClick={() => setTab(k)} className={cn("inline-flex items-center gap-1.5 min-h-10 rounded-full px-3 text-sm", tab === k ? "bg-forest font-semibold text-forest-foreground" : "text-muted-foreground")}>
+            <button key={k} onClick={() => setTab(k)} className={cn("inline-flex items-center gap-1.5 min-h-10 rounded-full px-3 text-sm", tab === k ? "bg-white font-semibold text-forest" : "text-muted-foreground")}>
               <Icon className="size-4" /> {label}
             </button>
           ))}
@@ -115,13 +116,14 @@ export default function AreaDetailPage() {
       <div className="mt-4">
         {tab === "plants" &&
           (!plants.data ? <LoadingList /> : !plants.data.plants.length ? <Empty icon={Trees} title="მცენარეები არ არის" /> : (
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
               {plants.data.plants.map((p) => (
-                <Link key={p._id} href={`/plants/${p._id}`} className="flex items-center justify-between gap-2 rounded-xl border bg-card p-3 hover:bg-accent/40">
-                  <div className="min-w-0">
-                    <p className="font-mono text-sm font-semibold">{p.tagId}</p>
-                    <p className="truncate text-sm">{p.species?.name}</p>
-                    <p className={cn("text-xs text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "text-red-700")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
+                <Link key={p._id} href={`/plants/${p._id}`} className="flex items-center gap-3 surface p-3 transition-transform active:scale-[0.99]">
+                  <PlantThumb kind={p.species?.kind} seed={seedOf(p._id)} health={p.health} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold">{p.species?.name ?? "—"}</p>
+                    <p className="font-mono text-[13px] text-muted-foreground">{p.tagId}</p>
+                    <p className={cn("text-[13px] text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "font-semibold text-red-300")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
                   </div>
                   <HealthBadge status={p.health} />
                 </Link>
@@ -129,7 +131,7 @@ export default function AreaDetailPage() {
             </div>
           ))}
         {tab === "tasks" && (!tasks.data ? <LoadingList /> : !tasks.data.tasks.length ? <Empty icon={ClipboardList} title="ღია დავალებები არ არის" /> : (
-          <div className="grid gap-2 lg:grid-cols-2">{tasks.data.tasks.map((t) => <TaskCard key={t._id} task={t} />)}</div>
+          <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">{tasks.data.tasks.map((t) => <TaskCard key={t._id} task={t} />)}</div>
         ))}
         {tab === "schedules" && (!schedules.data ? <LoadingList /> : (
           <ScheduleList schedules={schedules.data.schedules} canManage={canManage} onChange={() => { schedules.reload(); tasks.reload(); }} />

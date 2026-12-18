@@ -11,8 +11,8 @@ export function photoUrl(id: string) {
 }
 
 /** Take/upload photos; uploads immediately to GridFS and reports ids */
-export function PhotoPicker({ id, value, onChange, max = 5, label = "ფოტოს დამატება" }: {
-  id?: string; value: string[]; onChange: (ids: string[]) => void; max?: number; label?: string;
+export function PhotoPicker({ id, value, onChange, max = 5, label = "ფოტოს დამატება", primary = false }: {
+  id?: string; value: string[]; onChange: (ids: string[]) => void; max?: number; label?: string; primary?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(0);
@@ -59,7 +59,7 @@ export function PhotoPicker({ id, value, onChange, max = 5, label = "ფოტ�
         ))}
       </div>
       {value.length < max && (
-        <Button id={id} type="button" variant="outline" size="lg" className="border-primary/50" onClick={() => input.current?.click()} disabled={busy > 0}>
+        <Button id={id} type="button" variant={primary ? "default" : "outline"} size="lg" className={primary ? undefined : "border-primary/50"} onClick={() => input.current?.click()} disabled={busy > 0}>
           <Camera /> {label}
         </Button>
       )}

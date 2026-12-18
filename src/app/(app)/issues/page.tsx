@@ -35,21 +35,21 @@ export default function IssuesPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader photo="veins"
         title="პრობლემები"
         description={canManage ? "თანამშრომლების მიერ შეტყობინებული პრობლემები" : "თქვენ მიერ შეტყობინებული პრობლემები"}
         actions={<Button asChild><Link href="/issues/new"><Plus /> შეტყობინება</Link></Button>}
       />
-      <div className="mb-4 inline-flex rounded-full bg-card p-1 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06)]">
+      <div className="mb-4 inline-flex rounded-full border border-white/12 bg-card p-1 backdrop-blur-md">
         {[["open", "ღია"], ["resolved", "მოგვარებული"], ["", "ყველა"]].map(([k, l]) => (
-          <button key={k} onClick={() => setStatus(k)} className={cn("min-h-10 rounded-full px-4 text-sm", status === k ? "bg-forest font-semibold text-forest-foreground" : "text-muted-foreground")}>{l}</button>
+          <button key={k} onClick={() => setStatus(k)} className={cn("min-h-10 rounded-full px-4 text-sm", status === k ? "bg-white font-semibold text-forest" : "text-muted-foreground")}>{l}</button>
         ))}
       </div>
       {error && <ErrorBox message={error} />}
       {loading && !data ? <LoadingList /> : !data?.issues.length ? <Empty icon={ShieldAlert} title="პრობლემები არ არის" /> : (
         <div className="space-y-3">
           {data.issues.map((i) => (
-            <div key={i._id} className="rounded-xl border bg-card p-4">
+            <div key={i._id} className="surface p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                   <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" /><Link className="underline" href={`/areas/${i.areaId}`}>{i.area?.name}</Link></span>

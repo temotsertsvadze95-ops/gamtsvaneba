@@ -37,12 +37,12 @@ export default function MyTasksPage() {
         description="დანიშნული სამუშაოები და მოვლის გრაფიკი"
         actions={<Button asChild variant="outline"><Link href="/scan"><QrCode /> სკანირება</Link></Button>}
       />
-      <div className="mb-4 inline-flex rounded-full bg-card p-1 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06)]">
+      <div className="mb-4 inline-flex rounded-full border border-white/12 bg-card p-1 backdrop-blur-md">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={cn("min-h-10 rounded-full px-5 text-sm", tab === t.key ? "bg-forest font-semibold text-forest-foreground" : "text-muted-foreground")}
+            className={cn("min-h-10 rounded-full px-5 text-sm", tab === t.key ? "bg-white font-semibold text-forest" : "text-muted-foreground")}
           >
             {t.label}
           </button>
@@ -58,7 +58,7 @@ export default function MyTasksPage() {
           {groups.map((g) => (
             <section key={g.title}>
               {g.title && (
-                <h2 className={cn("mb-3 text-lg font-extrabold", g.title === "ვადაგადაცილებული" && "text-red-700")}>
+                <h2 className={cn("mb-3 text-lg font-extrabold", g.title === "ვადაგადაცილებული" && "text-red-300")}>
                   {g.title} <span className="text-muted-foreground">({g.items.length})</span>
                 </h2>
               )}

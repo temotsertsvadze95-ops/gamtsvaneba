@@ -24,8 +24,8 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
     <Link
       href={`/tasks/${task._id}`}
       className={cn(
-        "group flex gap-3 rounded-3xl bg-card p-3 shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06),0_8px_24px_-14px_oklch(0.3_0.05_145/0.2)] transition-transform active:scale-[0.99]",
-        overdue && "ring-2 ring-red-300"
+        "group flex min-w-0 gap-3 surface p-3 transition-transform active:scale-[0.99]",
+        overdue && "ring-2 ring-red-400/70"
       )}
     >
       {proof.length ? (
@@ -40,10 +40,10 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
           <span className="shrink-0"><StatusBadge status={task.status} /></span>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
-          <span className={cn("inline-flex items-center gap-1", overdue && "font-semibold text-red-700")}>
+          <span className={cn("inline-flex flex-wrap items-center gap-1", overdue && "font-semibold text-red-300")}>
             {overdue ? <AlertTriangle className="size-3.5" /> : <CalendarClock className="size-3.5" />}
             {fmtDate(task.dueDate)}
-            {overdue && " · ვადაგადაცილებული"}
+            {overdue && <span>· ვადაგადაცილებული</span>}
           </span>
           {task.area && (
             <span className="inline-flex items-center gap-1">
@@ -79,7 +79,7 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
           )}
         </div>
       </div>
-      <span className="flex size-9 shrink-0 items-center justify-center self-center rounded-full bg-forest text-forest-foreground transition-transform group-hover:translate-x-0.5">
+      <span className="flex size-9 shrink-0 items-center justify-center self-center rounded-full border border-white/15 bg-white/10 text-forest-foreground transition-transform group-hover:translate-x-0.5">
         <ArrowRight className="size-4" />
       </span>
     </Link>

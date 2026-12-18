@@ -26,7 +26,7 @@ export default function MapInner({
 }: { markers?: MapMarker[]; height?: number; onPick?: (p: GeoPoint) => void; picked?: GeoPoint | null }) {
   const pts = picked ? [picked] : markers;
   return (
-    <div style={{ height }} className="overflow-hidden rounded-xl border">
+    <div style={{ height }} className="overflow-hidden rounded-3xl">
       <MapContainer center={DEFAULT_CENTER} zoom={12} scrollWheelZoom className="size-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

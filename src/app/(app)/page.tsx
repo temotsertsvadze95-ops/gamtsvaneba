@@ -6,6 +6,7 @@ import {
 import { useApi } from "@/hooks/use-api";
 import { useUser } from "@/components/user-provider";
 import { ErrorBox, LoadingList, PageHeader, StatCard, Empty } from "@/components/common";
+import { PhotoScan } from "@/components/photo-scan";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TaskCard } from "@/components/task-card";
@@ -49,9 +50,12 @@ export default function DashboardPage() {
   const total = d.plantCount || 1;
   return (
     <>
-      <section className="-mx-4 mb-4 rounded-b-[2rem] bg-forest px-5 pt-4 pb-6 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+      <section className="relative -mx-4 mb-4 overflow-hidden rounded-b-[2rem] bg-forest px-5 pt-4 pb-6 md:min-h-[22rem] text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
+        {/* the territory under analysis: park canopy with the scan network on its trees */}
+        <PhotoScan photo="park" className="absolute inset-0" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.15_0.03_152/0.7),oklch(0.15_0.03_152/0.25)_45%,oklch(0.15_0.03_152/0.85))]" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div className="pr-24 md:pr-0">
             <p className="text-sm text-forest-foreground/70">{d.role === "manager" ? "თქვენი ტერიტორიების მიმოხილვა" : "ორგანიზაციის მიმოხილვა"}</p>
             <h1 className="mt-1 text-[2rem] leading-[1.08] md:text-5xl">{greeting} <ArrowRight className="inline size-7 align-[-0.1em] text-lime md:size-10" strokeWidth={2.5} /></h1>
           </div>
@@ -60,7 +64,8 @@ export default function DashboardPage() {
             <Button asChild><Link href="/tasks/new"><Plus /> ახალი დავალება</Link></Button>
           </div>
         </div>
-        <div className="mt-6">
+        {/* plant health as a frosted reading laid over the scanned canopy */}
+        <div className="relative mt-24 rounded-3xl border border-white/15 bg-black/30 p-4 backdrop-blur-xl md:mt-28 md:max-w-xl">
           <div className="flex items-baseline justify-between text-sm">
             <span className="font-semibold">მცენარეების მდგომარეობა</span>
             <span className="text-forest-foreground/70 tabular-nums">{d.plantCount}</span>
@@ -84,8 +89,8 @@ export default function DashboardPage() {
       </section>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="ტერიტორია" value={d.areaCount} icon={Map} href="/areas" />
-        <StatCard label="მცენარე" value={d.plantCount} icon={Trees} tone="highlight" href="/plants" />
-        <StatCard label="ვადაგადაცილებული დავალება" value={d.tasks.overdue} icon={AlertTriangle} tone={d.tasks.overdue ? "danger" : "default"} href="/tasks?overdue=1" />
+        <StatCard label="მცენარე" value={d.plantCount} icon={Trees} href="/plants" />
+        <StatCard label="ვადაგადაცილებული დავალება" value={d.tasks.overdue} icon={AlertTriangle} tone={d.tasks.overdue ? "highlight" : "default"} href="/tasks?overdue=1" />
         <StatCard label="ღია პრობლემა" value={d.openIssues} icon={ShieldAlert} tone={d.openIssues ? "warn" : "default"} href="/issues" />
       </div>
 
@@ -95,8 +100,8 @@ export default function DashboardPage() {
           <CardContent>
             <div className="grid grid-cols-3 gap-3 text-center">
               <div className="rounded-2xl bg-muted p-3"><div className="text-3xl font-extrabold tabular-nums">{d.tasks.pending}</div><div className="text-[13px] text-muted-foreground">მოლოდინში</div></div>
-              <div className="rounded-2xl bg-sky-100 p-3"><div className="text-3xl font-extrabold text-sky-900 tabular-nums">{d.tasks.inProgress}</div><div className="text-[13px] text-sky-900/80">მიმდინარე</div></div>
-              <div className="rounded-2xl bg-forest p-3 text-forest-foreground"><div className="text-3xl font-extrabold text-lime tabular-nums">{d.tasks.completedWeek}</div><div className="text-[13px] text-forest-foreground/75">დასრულდა (7 დღე)</div></div>
+              <div className="rounded-2xl bg-sky-400/20 p-3"><div className="text-3xl font-extrabold text-sky-200 tabular-nums">{d.tasks.inProgress}</div><div className="text-[13px] text-sky-200">მიმდინარე</div></div>
+              <div className="rounded-2xl border border-white/15 bg-lime/15 p-3 text-forest-foreground"><div className="text-3xl font-extrabold text-lime tabular-nums">{d.tasks.completedWeek}</div><div className="text-[13px] text-forest-foreground/75">დასრულდა (7 დღე)</div></div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {Object.entries(d.openByType).map(([t, n]) => (
@@ -109,10 +114,10 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <section>
           <h2 className="mb-3 text-lg font-extrabold">უახლოესი დავალებები</h2>
-          {d.upcoming.length ? <div className="space-y-3">{d.upcoming.map((t) => <TaskCard key={t._id} task={t} />)}</div> : <Empty title="ღია დავალებები არ არის" icon={CheckCircle2} />}
+          {d.upcoming.length ? <div className="space-y-3">{d.upcoming.slice(0, 5).map((t) => <TaskCard key={t._id} task={t} />)}{d.upcoming.length > 5 && <Link href="/tasks?status=open" className="flex h-11 items-center justify-center gap-1 rounded-full bg-card text-sm font-semibold">ყველა <ArrowRight className="size-4" /></Link>}</div> : <Empty title="ღია დავალებები არ არის" icon={CheckCircle2} />}
         </section>
         <section>
           <h2 className="mb-3 text-lg font-extrabold">ბოლოს დასრულებული</h2>
@@ -130,14 +135,16 @@ function EmployeeHome({ greeting, t }: { greeting: string; t: EmployeeStats["tas
   const due = t.overdue + t.today;
   return (
     <>
-      <section className="-mx-4 mb-4 rounded-b-[2rem] bg-forest px-5 pt-3 pb-5 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
-        <p className="text-sm text-forest-foreground/70">{greeting}</p>
-        <h1 className="mt-1 text-[2.1rem] leading-[1.06] md:text-5xl">
+      <section className="relative -mx-4 mb-4 overflow-hidden rounded-b-[2rem] bg-forest px-5 pt-3 pb-5 md:min-h-[24rem] text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
+        <PhotoScan photo="sprout" align="xMidYMax" className="absolute inset-0" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.12_0.02_152/0.55),transparent_45%,oklch(0.12_0.02_152/0.7))]" />
+        <p className="relative text-sm text-forest-foreground/70">{greeting}</p>
+        <h1 className="relative mt-1 pr-24 text-[2.1rem] leading-[1.06] md:pr-0 md:text-5xl">
           {due ? <>დღეს {due} სამუშაო</> : "დღეს სამუშაო არ არის"} <ArrowRight className="inline size-7 align-[-0.1em] text-lime md:size-10" strokeWidth={2.5} />
         </h1>
-        {t.overdue > 0 && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-red-500/20 px-3 py-1 text-sm font-medium text-red-100"><AlertTriangle className="size-4" /> {t.overdue} ვადაგადაცილებული</p>}
+        {t.overdue > 0 && <p className="relative mt-2 inline-flex items-center gap-1.5 rounded-full bg-red-500/20 px-3 py-1 text-sm font-medium text-red-100"><AlertTriangle className="size-4" /> {t.overdue} ვადაგადაცილებული</p>}
 
-        <div className="mt-5 rounded-3xl bg-card p-3 text-card-foreground">
+        <div className="relative mt-5 rounded-3xl bg-card p-3 text-card-foreground">
           {!data ? (
             <div className="flex h-16 items-center justify-center text-muted-foreground"><Loader2 className="size-5 animate-spin" /></div>
           ) : next ? (
@@ -146,14 +153,14 @@ function EmployeeHome({ greeting, t }: { greeting: string; t: EmployeeStats["tas
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground">შემდეგი</p>
                 <p className="leading-snug font-bold">{next.title}</p>
-                <p className={cn("text-[13px] text-muted-foreground", isOverdue(next.dueDate) && "font-semibold text-red-700")}>
+                <p className={cn("text-[13px] text-muted-foreground", isOverdue(next.dueDate) && "font-semibold text-red-300")}>
                   {fmtDate(next.dueDate)}{next.area && ` · ${next.area.name}`}
                 </p>
               </div>
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-lime text-lime-foreground"><ArrowRight className="size-5" /></span>
             </Link>
           ) : (
-            <p className="flex h-16 items-center justify-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="size-5 text-emerald-700" /> აქტიური დავალებები არ გაქვთ</p>
+            <p className="flex h-16 items-center justify-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="size-5 text-emerald-300" /> აქტიური დავალებები არ გაქვთ</p>
           )}
         </div>
       </section>
@@ -172,8 +179,8 @@ function EmployeeHome({ greeting, t }: { greeting: string; t: EmployeeStats["tas
           ["/issues/new", "პრობლემის შეტყობინება", ShieldAlert],
           ["/my-tasks", "ჩემი დავალებები", ClipboardList],
         ] as const).map(([href, label, Icon]) => (
-          <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-3xl bg-card px-2 py-4 text-center text-[13px] leading-tight font-semibold shadow-[0_1px_2px_oklch(0.3_0.05_145/0.06)] active:scale-[0.98]">
-            <span className="flex size-12 items-center justify-center rounded-full bg-forest text-lime"><Icon className="size-6" /></span>
+          <Link key={href} href={href} className="flex flex-col items-center gap-2 surface px-2 py-4 text-center text-[13px] leading-tight font-semibold active:scale-[0.98]">
+            <span className="flex size-12 items-center justify-center rounded-full bg-black/30 text-lime"><Icon className="size-6" /></span>
             {label}
           </Link>
         ))}

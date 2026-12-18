@@ -1,60 +1,79 @@
 # Design system — გამწვანება
 
-Direction: **forest field kit**. Deep forest-green panels with a lime signal colour on a sage paper ground, large rounded shapes, and photos of the actual plants. It was pinned by two references the user supplied (a plant-ID app and a landscaping app). The look is tuned for a crew working outdoors on phones: high contrast, big targets, and one obvious action per screen.
+Direction: **botanical scientific overlay**. The whole app is deep forest green, sitting on dimmed real foliage. Real plant photographs carry a thin white analysis network drawn directly on their leaves, trunks and crowns, as if the plant is being scanned. Data sits on frosted glass cards. Lime is the only signal colour. The user pinned this look with a plant-scan reference and chose dark everywhere. It stays field-ready: white text at high contrast, big targets, one obvious action per screen.
 
 ## Color
 
-Tokens live in `src/app/globals.css` (`:root`) and are exposed as Tailwind colours.
+Tokens live in `src/app/globals.css` (`:root`, `color-scheme: dark`) and are exposed as Tailwind colours.
 
 | Token | Value | Use |
 |---|---|---|
-| `background` | `oklch(0.955 0.012 130)` sage paper | page ground |
-| `card` | `oklch(0.995 0.003 120)` | cards, tiles, inputs |
-| `foreground` | `oklch(0.24 0.045 145)` forest ink | text |
-| `forest` | `oklch(0.27 0.05 148)` | hero bands, sidebar, bottom nav, `dark` buttons |
-| `lime` / `lime-foreground` | `oklch(0.87 0.165 118)` / `oklch(0.25 0.05 140)` | primary action, active nav, the one highlighted tile, selection |
-| `primary` | `oklch(0.34 0.07 145)` | links, focus, small accents |
-| `muted-foreground` | `oklch(0.44 0.025 145)` | secondary text (kept dark for sunlight) |
+| `background` | `oklch(0.2 0.035 152)` deep forest | page ground, under the photo backdrop |
+| `card` | `oklch(0.36 0.035 150 / 0.42)` | glass cards, tiles, inputs (always with blur) |
+| `foreground` | `oklch(0.97 0.008 120)` | text |
+| `lime` = `primary` | `oklch(0.87 0.165 118)` on `oklch(0.22 0.05 145)` | primary action, active nav, the one highlighted tile, detected points |
+| `muted-foreground` | `oklch(0.84 0.02 130)` | secondary text (kept bright for sunlight) |
+| `border` / `input` | white at 14% / 22% | hairlines |
 
 Rules:
-- **Lime** marks only what to press or what is current.
-- **Red** is only for overdue work and dried-out plants. Alerts use a red *ring* (`ring-2 ring-red-300`), never a red card fill.
-- **Priority** is neutral: `stone` for medium, and the outlined `strong` badge for high. Low is hidden.
+- **Lime** marks only what to press, what is current, or a healthy detection.
+- **Amber** marks a detection that needs attention (pests, damage).
+- **Red** (`red-300` text, `red-500/20` fill) is only for overdue work and dried-out plants. Alerts use a red ring, never a red card fill.
+- Status colours on dark use the light shades (`*-200`/`*-300`) on `/20` fills. Never use `*-700` text.
 
 ## Type
 
 - **Font:** Noto Sans Georgian 400–800, self-hosted via `@fontsource`.
 - **`h1`:** weight 800, tracking −0.02em, balanced. Heroes use 2–3rem on phones and up to 3.75rem on desktop.
 - **Section headings:** `text-lg font-extrabold`.
-- **Meta text:** at least 13px. Numbers use `tabular-nums`.
+- **Meta text:** at least 12px. Numbers use `tabular-nums`.
 
 ## Shape & depth
 
-- **Radius:** base `1rem`. Cards and tiles are `rounded-3xl`; hero bands are `rounded-[2rem]` and bleed edge to edge on phones (`-mx-4 rounded-b-[2rem]`). Buttons, badges, tabs and nav items are fully round (`rounded-full`).
-- **Depth:** cards have no border. They use a soft offset shadow: `0 1px 2px …/0.06, 0 8px 24px -12px …/0.18`.
+- **Radius:** base `1rem`. Cards and tiles are `rounded-3xl`; hero bands are `rounded-[2rem]` and bleed edge to edge on phones (`-mx-4 rounded-b-[2rem]`). Buttons, badges, tabs and nav items are fully round.
+- **Depth:** glass, not shadow. A 1px white/12 border, a faint inset top highlight, a soft dark drop shadow, and `backdrop-blur`.
 
 ## Components
 
 - **Button** (`ui/button.tsx`):
-  - `default` = lime pill with forest text; `dark` = forest pill; `outline` = card pill with border.
+  - `default` = lime pill with forest text; `dark` = white/10 glass pill; `outline` = glass pill with border.
   - Heights are 44px on phones and 40px from `md` up.
   - Disabled = solid muted fill plus the reason, never opacity.
-- **Hero band:** forest section at the top of the dashboards, task detail and plant detail.
-  - Round `bg-white/10` icon buttons for back, edit and delete.
-  - A big `h1` with a lime arrow →.
-  - `bg-white/10` stat tiles.
-- **TaskCard:** white `rounded-3xl` row.
-  - Left: a 64px proof photo, or the task-type icon tile.
-  - Right: a round forest arrow button.
-  - Overdue = red ring.
-- **StatCard:** compact tile with a round icon and an 800-weight number. The `highlight` tone (lime fill) goes on the single most important tile.
-- **Segmented tabs:** card pill track; the active segment is a forest pill.
-- **Bottom nav (phones):** floating forest pill, 8px from the edges; the active item is a lime pill. Short labels keep each item to one line.
-- **Sidebar (desktop):** forest panel; the active item is a lime pill.
-- **Scan viewfinder:** forest square with lime corner brackets, an animated scan line (`@keyframes scanline`, motion-safe), and a central lime camera button.
-- **Plant hero:** the newest field photo with the health badge pinned to its bottom edge. Details sit in rows with a status dot (lime = fine, red = late).
+- **App backdrop:** `leaves-dark.jpg`, fixed, at 45% opacity under a forest gradient. Every screen sits on real foliage.
+- **Chrome:** the sidebar is `bg-black/25` glass with a hairline; the header is transparent with glass icon buttons; the phone bottom nav is a floating `bg-black/35` glass pill with a raised lime scan button in the middle.
+- **Photo hero:** a `PhotoScan` filling a rounded band, darkened top and bottom by a gradient so white text reads. Data goes on a glass card inside it (home: the plant health bar).
+- **Plant hero:** a reference photo by plant kind (tree, grass, otherwise seedling) under scan, with the crew's newest field photo framed in the top-right corner as proof. The health badge is pinned to its bottom edge.
+- **PageHeader `photo`:** list screens for the monitoring sections open on a scanned photo behind the title (plants = ivy, areas = park, issues/disease = leaf veins, species = leaves). Other screens keep the plain header.
+- **TaskCard:** glass `surface` row. Left: a 64px proof photo or the task-type icon tile. Right: a round glass arrow button. Overdue = red ring.
+- **StatCard:** glass tile with a round icon and an 800-weight number. The `highlight` tone (lime fill) goes on the single most important tile.
+- **Segmented tabs:** glass pill track; the active segment is a white pill with forest text.
+- **Scan viewfinder:** a scanned seedling photo with lime corner brackets and a central lime camera button.
+
+## Plant analysis overlay
+
+`src/components/photo-scan.tsx` is the signature element. **The lines belong to the plant, not the page.**
+- `PhotoScan photo align`: draws the photo and its network inside one SVG, so any crop (`align`, e.g. `xMidYMax` for a plant in the lower half) moves both together and the nodes stay on the leaves. Children render on top.
+- `PHOTOS` is the registry: each of the six photos in `public/photos/` carries:
+  - `nodes`: points placed by hand on that photo's leaves, trunk and crown; links join nodes closer than `reach`
+  - `cells`: highlighted honeycomb cells holding a white reading glyph (molecule, droplet, spores, bug)
+  - `hits`: detected areas, as a glowing lime or amber point with a dashed ring and focus brackets
+  - `focus`: the centre of the honeycomb, which fades out from there
+- The overlay also draws a measurement ruler on the left edge and a lime beam that sweeps down every 5.5s (hidden under reduced motion).
+- Line weight scales with the photo (`u = min(w,h)/400`), so marks look the same on every photo.
+- **Adding a photo:** add it to `public/photos/`, credit it in `public/photos/CREDITS.md`, and give it real node coordinates. Read them off the image; never use a generic grid.
+- White lines need a dark photo or a darkening gradient under them.
+
+## Plant illustrations
+
+`src/components/plant-art.tsx` draws flat SVG plants (tree, shrub, flower, grass, sprig) from a seed. They are decorative and always `aria-hidden`.
+- `PlantThumb`: a round plant portrait whose ring shows health (lime healthy, emerald new, amber damaged, red dried out). Always pair it with the health label in text. Used in plant rows.
+- Area cards show a plant peeking from a corner; empty states and the task success card show a sprig.
+
+## Surfaces
+
+`surface` (a Tailwind utility in `globals.css`) is the one card shell: `rounded-3xl`, glass card fill, white/12 border, inset highlight, `backdrop-filter: blur(18px) saturate(1.2)`. `Card` uses it too. Use it for any list row that is not a `Card`. Never nest one `surface` inside another. Grid children get `[&>*]:min-w-0` so long Georgian names truncate instead of widening the page.
 
 ## Motion
 
 - Press feedback only (`active:scale-[0.98]`, arrow nudge on hover).
-- One ambient loop: the scan line, which honours `prefers-reduced-motion`.
+- One ambient loop: the scan beam (`.plant-scan-beam`), which honours `prefers-reduced-motion`.

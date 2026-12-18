@@ -39,7 +39,7 @@ export default function SpeciesPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader photo="leaves"
         title="სახეობების კატალოგი"
         description="მოვლის ნაგულისხმევი ინტერვალები (დღეებში) გამოიყენება გრაფიკების შექმნისას"
         actions={isAdmin && <Button onClick={() => setEditing("new")}><Plus /> სახეობა</Button>}
@@ -50,7 +50,7 @@ export default function SpeciesPage() {
         {/* phones: one card per species */}
         <div className="space-y-2 md:hidden">
           {data.species.map((s) => (
-            <div key={s._id} className="rounded-xl border bg-card p-3">
+            <div key={s._id} className="surface p-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{s.name} <span className="text-xs font-normal text-muted-foreground">· {PLANT_KIND_LABELS[s.kind]}</span></p>
@@ -71,7 +71,7 @@ export default function SpeciesPage() {
             </div>
           ))}
         </div>
-        <div className="hidden rounded-xl border bg-card md:block">
+        <div className="hidden surface md:block">
           <Table>
             <TableHeader>
               <TableRow>

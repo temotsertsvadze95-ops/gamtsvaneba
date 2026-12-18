@@ -13,8 +13,10 @@ import { AssigneeSelect } from "@/components/assignee-select";
 import { PRIORITIES, PRIORITY_LABELS, TASK_STATUSES, TASK_STATUS_LABELS, TASK_TYPES, TASK_TYPE_LABELS } from "@/lib/constants";
 import { qs } from "@/lib/fetcher";
 import type { AreaDTO, TaskDTO } from "@/lib/types";
+import { useUser } from "@/components/user-provider";
 
 export default function TasksPage() {
+  const { user } = useUser();
   const sp = useSearchParams();
   const [f, setF] = useState({
     q: "",
@@ -53,8 +55,9 @@ export default function TasksPage() {
           <option value="">ყველა ტერიტორია</option>
           {areas.data?.areas.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
         </NativeSelect>
-        <AssigneeSelect value={f.assigneeId} onChange={(assigneeId) => setF({ ...f, assigneeId })} emptyLabel="ყველა შემსრულებელი" />
-        <label className="flex h-10 items-center gap-2 rounded-md border bg-card px-3 text-sm">
+        {/* employees may not read the user list (403) and only see their own work anyway */}
+        {user && user.role !== "employee" && <AssigneeSelect value={f.assigneeId} onChange={(assigneeId) => setF({ ...f, assigneeId })} emptyLabel="ყველა შემსრულებელი" />}
+        <label className="flex h-11 items-center gap-2 rounded-xl border bg-card px-3 text-sm md:h-10">
           <input type="checkbox" checked={f.overdue} onChange={(e) => setF({ ...f, overdue: e.target.checked })} className="accent-primary" />
           მხოლოდ ვადაგადაცილებული
         </label>

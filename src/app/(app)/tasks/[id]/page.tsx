@@ -22,6 +22,7 @@ import { HEALTH_LABELS, HEALTH_STATUSES, PRIORITIES, PRIORITY_LABELS, TASK_TYPE_
 import { fmtDate, fmtDateTime, isOverdue, toInputDate } from "@/lib/format";
 import type { GeoPoint, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { PlantArt } from "@/components/plant-art";
 
 type Resp = {
   task: TaskDTO & { area: { _id: string; name: string; code: string; address: string; location?: GeoPoint | null } };
@@ -86,7 +87,7 @@ export default function TaskDetailPage() {
 
   return (
     <>
-      <section className="-mx-4 mb-4 rounded-b-[2rem] bg-forest px-5 pt-2 pb-5 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
+      <section className="-mx-4 mb-4 rounded-b-[2rem] border-b border-white/10 bg-black/25 backdrop-blur-xl px-5 pt-2 pb-5 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
         <div className="flex items-center gap-2">
           <Link href={canManage ? "/tasks" : "/my-tasks"} aria-label="უკან" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
           <div className="flex flex-1 flex-wrap justify-center gap-1.5">
@@ -118,16 +119,18 @@ export default function TaskDetailPage() {
       </section>
 
       {justDone > 0 && t.status === "completed" && (
-        <div role="status" className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
-          <p className="flex items-center gap-2 text-lg font-semibold text-emerald-800"><CheckCircle2 className="size-6" /> დავალება დასრულდა</p>
-          <p className="mt-1 text-sm text-emerald-900">ფოტო-დადასტურება შენახულია: {justDone} ფოტო.</p>
-          <Button asChild size="lg" className="mt-3 w-full sm:w-auto">
+        <div role="status" className="relative mb-4 overflow-hidden rounded-3xl bg-lime p-5 pr-28 text-lime-foreground">
+          <PlantArt kind="sprig" className="absolute -right-2 -bottom-6 h-40 w-28" />
+          <span className="flex size-12 items-center justify-center rounded-full bg-black/30 text-lime"><CheckCircle2 className="size-7" /></span>
+          <p className="mt-3 text-2xl leading-tight font-extrabold">დავალება დასრულდა</p>
+          <p className="mt-1 text-sm">ფოტო-დადასტურება შენახულია: {justDone} ფოტო.</p>
+          <Button asChild size="lg" variant="dark" className="mt-4 w-full sm:w-auto">
             <Link href={canManage ? "/tasks" : "/my-tasks"}>{canManage ? "დავალებები" : "ჩემი დავალებები"} <ArrowRight /></Link>
           </Button>
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="flex flex-col gap-4 lg:col-span-2">
           <Card>
             <CardContent className="space-y-4">
@@ -142,7 +145,7 @@ export default function TaskDetailPage() {
           </Card>
         {t.status === "completed" ? (
           <Card className="max-lg:order-first">
-            <CardHeader><CardTitle className="flex items-center gap-2 text-emerald-700"><CheckCircle2 className="size-5" /> დასრულებულია {fmtDateTime(t.completedAt)}</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2 text-emerald-300"><CheckCircle2 className="size-5" /> დასრულებულია {fmtDateTime(t.completedAt)}</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               {t.completionNote && <p className="text-sm whitespace-pre-line">{t.completionNote}</p>}
               <PhotoGallery ids={t.photoIds} />
@@ -154,12 +157,12 @@ export default function TaskDetailPage() {
             <CardHeader><CardTitle>შესრულება</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               {t.status === "pending" && (
-                <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={() => setStatus("in_progress")} disabled={busy}>
+                <Button size="lg" className="w-full sm:w-auto" onClick={() => setStatus("in_progress")} disabled={busy}>
                   <Play /> სამუშაოს დაწყება
                 </Button>
               )}
               <Field label="ფოტო-დადასტურება (სავალდებულო)">
-                <PhotoPicker value={photos} onChange={setPhotos} max={5} label="ფოტოს გადაღება" />
+                <PhotoPicker value={photos} onChange={setPhotos} max={5} label="ფოტოს გადაღება" primary={t.status !== "pending" && !photos.length} />
               </Field>
               {t.plant && t.type !== "replacement" && (
                 <Field label="მცენარის მდგომარეობა (არასავალდებულო)">

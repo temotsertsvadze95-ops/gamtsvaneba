@@ -75,7 +75,7 @@ export default function UsersPage() {
             {users.data.users.map((u) => {
               const self = u._id === me?._id;
               return (
-                <div key={u._id} className={`space-y-2 rounded-xl border bg-card p-3 ${u.active ? "" : "opacity-60"}`}>
+                <div key={u._id} className={`space-y-2 surface p-3 ${u.active ? "" : "opacity-60"}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-medium">{u.name}{self && " (თქვენ)"}</p>
@@ -100,7 +100,7 @@ export default function UsersPage() {
               );
             })}
           </div>
-          <div className="hidden rounded-xl border bg-card md:block">
+          <div className="hidden surface md:block">
           <Table>
             <TableHeader>
               <TableRow><TableHead>სახელი</TableHead><TableHead>როლი</TableHead><TableHead>მენეჯერი</TableHead><TableHead>სტატუსი</TableHead></TableRow>

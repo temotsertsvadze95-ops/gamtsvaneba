@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, MapPin, Pencil, Plus, ShieldAlert, Trash2, Repeat, TreeDeciduous, Sprout, Leaf, History, CalendarCheck, CalendarPlus } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, MapPin, Pencil, Plus, ShieldAlert, Trash2, Repeat, Sprout, Leaf, History, CalendarCheck, CalendarPlus } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
 import { Empty, ErrorBox, HealthBadge, LoadingList } from "@/components/common";
@@ -20,6 +20,7 @@ import { HEALTH_BADGE, HEALTH_LABELS, PLANT_KIND_LABELS, TASK_TYPE_LABELS } from
 import { fmtDate, fmtDateTime, isOverdue } from "@/lib/format";
 import type { HealthLogDTO, PlantDTO, ScheduleDTO, SpeciesDTO, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { PhotoScan } from "@/components/photo-scan";
 
 type Resp = {
   plant: PlantDTO;
@@ -58,7 +59,7 @@ export default function PlantDetailPage() {
 
   return (
     <>
-      <section className="-mx-4 mb-4 rounded-b-[2rem] bg-forest px-5 pt-2 pb-6 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
+      <section className="-mx-4 mb-4 rounded-b-[2rem] border-b border-white/10 bg-black/25 backdrop-blur-xl px-5 pt-2 pb-6 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
         <div className="flex items-center gap-2">
           <Link href={`/areas/${area._id}`} aria-label="უკან" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
           <span className="flex-1 text-center font-mono text-sm font-bold tracking-wider text-forest-foreground/80">{p.tagId}</span>
@@ -70,23 +71,37 @@ export default function PlantDetailPage() {
           ) : <span className="size-11" />}
         </div>
         <div className="relative mt-4">
-          {heroPhoto ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photoUrl(heroPhoto)} alt={species?.name ?? p.tagId} className="aspect-[4/3] w-full rounded-3xl object-cover md:aspect-[21/9]" />
-          ) : (
-            <div className="flex aspect-[21/9] w-full items-center justify-center rounded-3xl bg-white/5"><TreeDeciduous className="size-16 text-lime" strokeWidth={1.5} /></div>
-          )}
+          {/* reference photo of this kind of plant under analysis; the crew's own newest photo sits framed in the corner as proof */}
+          <PhotoScan
+            photo={species?.kind === "tree" ? "tree" : species?.kind === "grass" ? "leaves" : "sprout"}
+            align={species?.kind === "tree" ? "xMidYMid" : "xMidYMax"}
+            className="aspect-[4/3] w-full rounded-3xl border border-white/10 md:aspect-[21/9]"
+            artClassName={cn(p.health === "dried_out" && "grayscale-[0.6] sepia-[0.5]")}
+          >
+            {heroPhoto && (
+              <a href={photoUrl(heroPhoto)} target="_blank" rel="noreferrer" className="absolute top-3 right-3 block w-24 overflow-hidden rounded-2xl border border-white/30 bg-black/30 p-1 backdrop-blur-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photoUrl(heroPhoto)} alt={`${species?.name ?? p.tagId} — ბოლო ფოტო`} className="aspect-square w-full rounded-xl object-cover" />
+                <span className="block py-0.5 text-center text-xs font-semibold">ბოლო ფოტო</span>
+              </a>
+            )}
+          </PhotoScan>
           <Badge variant={HEALTH_BADGE[p.health]} className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-sm font-bold shadow-md">{HEALTH_LABELS[p.health]}</Badge>
         </div>
         <h1 className="mt-7 text-[2rem] leading-[1.08] md:text-5xl">{species?.name ?? p.tagId}</h1>
         {species?.latinName && <p className="mt-1 text-forest-foreground/70 italic">{species.latinName}</p>}
         <p className="mt-2 inline-flex items-center gap-1 text-sm text-forest-foreground/85"><MapPin className="size-4 text-lime" /> <Link className="underline underline-offset-2" href={`/areas/${area._id}`}>{area.name}</Link>{area.address ? ` · ${area.address}` : ""}</p>
+        {/* the two things anyone standing at the tree can do, right where the scan lands */}
+        <div className="mt-5 flex flex-wrap gap-2">
+          <HealthDialog plantId={p._id} current={p.health} onDone={reload} />
+          <Button asChild variant="ghost" className="bg-white/10 text-forest-foreground hover:bg-white/15 hover:text-forest-foreground"><Link href={`/issues/new?plantId=${p._id}`}><ShieldAlert /> პრობლემა</Link></Button>
+        </div>
       </section>
 
       {/* Required actions — what the employee in front of the tree needs to do */}
       <section className="mb-6">
         <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">
-          {openTasks.length ? <AlertTriangle className="size-5 text-amber-600" /> : <CheckCircle2 className="size-5 text-emerald-700" />}
+          {openTasks.length ? <AlertTriangle className="size-5 text-amber-300" /> : <CheckCircle2 className="size-5 text-emerald-300" />}
           საჭირო მოქმედებები
         </h2>
         {openTasks.length ? (
@@ -96,15 +111,15 @@ export default function PlantDetailPage() {
         ) : (
           <p className="rounded-3xl bg-card p-4 text-sm text-muted-foreground">ამ მცენარეზე ღია დავალება არ არის.</p>
         )}
-        <div className="mt-3 flex flex-wrap gap-2">
-          <HealthDialog plantId={p._id} current={p.health} onDone={reload} />
-          <Button asChild variant="outline"><Link href={`/issues/new?plantId=${p._id}`}><ShieldAlert /> პრობლემის შეტყობინება</Link></Button>
-          {canManage && <Button asChild variant="dark"><Link href={`/tasks/new?plantId=${p._id}`}><Plus /> დავალება</Link></Button>}
-          {canManage && <ScheduleDialog plantId={p._id} species={species} onCreated={reload} />}
-        </div>
+        {canManage && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button asChild variant="dark"><Link href={`/tasks/new?plantId=${p._id}`}><Plus /> დავალება</Link></Button>
+            <ScheduleDialog plantId={p._id} species={species} onCreated={reload} />
+          </div>
+        )}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         <Card>
           <CardContent className="flex flex-col items-center gap-3">
             <QrImage tagId={p.tagId} size={180} />
@@ -115,7 +130,7 @@ export default function PlantDetailPage() {
         <Card className="lg:col-span-2">
           <CardHeader><CardTitle className="text-lg font-extrabold">ინფორმაცია</CardTitle></CardHeader>
           <CardContent>
-            <ul className="divide-y overflow-hidden rounded-2xl border text-sm">
+            <ul className="divide-y text-sm">
               {([
                 [Leaf, "ტიპი", species ? PLANT_KIND_LABELS[species.kind] : "—", false],
                 [Sprout, "დარგვის თარიღი", fmtDate(p.plantedAt), false],
@@ -126,7 +141,7 @@ export default function PlantDetailPage() {
                 <li key={label} className="flex items-center gap-3 px-4 py-3">
                   <Icon className="size-[18px] text-muted-foreground" />
                   <span className="flex-1">{label}</span>
-                  <span className={cn("tabular-nums text-muted-foreground", late && "font-semibold text-red-700")}>{value}</span>
+                  <span className={cn("tabular-nums text-muted-foreground", late && "font-semibold text-red-300")}>{value}</span>
                   <span className={cn("size-2 rounded-full", late ? "bg-red-500" : "bg-lime")} />
                 </li>
               ))}
@@ -147,7 +162,7 @@ export default function PlantDetailPage() {
 
       {p.location && <div className="mt-4"><MapView markers={[{ id: p._id, ...p.location, label: p.tagId }]} height={220} /></div>}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <section>
           <h2 className="mb-3 text-lg font-extrabold">ჯანმრთელობის ისტორია</h2>
           {healthLogs.length ? (

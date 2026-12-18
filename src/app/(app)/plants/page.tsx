@@ -15,6 +15,7 @@ import { qs } from "@/lib/fetcher";
 import { fmtDate, isOverdue } from "@/lib/format";
 import type { AreaDTO, PlantDTO, SpeciesDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { PlantThumb, seedOf } from "@/components/plant-art";
 
 export default function PlantsPage() {
   const sp = useSearchParams();
@@ -27,7 +28,7 @@ export default function PlantsPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader photo="ivy"
         title="მცენარეები"
         description={data ? `ნაპოვნია ${data.total}` : "ხეები და მცენარეები"}
         actions={canManage && <Button asChild><Link href={`/plants/new${f.areaId ? `?areaId=${f.areaId}` : ""}`}><Plus /> რეგისტრაცია</Link></Button>}
@@ -49,7 +50,7 @@ export default function PlantsPage() {
           <option value="">ყველა მდგომარეობა</option>
           {HEALTH_STATUSES.map((h) => <option key={h} value={h}>{HEALTH_LABELS[h]}</option>)}
         </NativeSelect>
-        <label className="flex h-10 items-center gap-2 rounded-md border bg-card px-3 text-sm">
+        <label className="flex h-11 items-center gap-2 rounded-xl border bg-card px-3 text-sm md:h-10">
           <input type="checkbox" checked={f.due} onChange={(e) => setF({ ...f, due: e.target.checked })} className="accent-primary" />
           მოვლის ვადა გასულია
         </label>
@@ -58,20 +59,20 @@ export default function PlantsPage() {
       {loading && !data ? <LoadingList /> : !data?.plants.length ? <Empty icon={Trees} title="მცენარეები ვერ მოიძებნა" /> : (
         <>
           {/* mobile cards */}
-          <div className="space-y-2 md:hidden">
+          <div className="space-y-3 md:hidden">
             {data.plants.map((p) => (
-              <Link key={p._id} href={`/plants/${p._id}`} className="flex items-center justify-between gap-2 rounded-xl border bg-card p-3">
-                <div className="min-w-0">
-                  <p className="font-mono text-sm font-semibold">{p.tagId} <span className="font-sans font-normal">· {p.species?.name}</span></p>
-                  <p className="truncate text-xs text-muted-foreground">{p.area?.name}</p>
-                  <p className={cn("text-xs text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "text-red-700")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
+              <Link key={p._id} href={`/plants/${p._id}`} className="flex min-w-0 items-center gap-3 surface p-3">
+                <PlantThumb kind={p.species?.kind} seed={seedOf(p._id)} health={p.health} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold">{p.species?.name ?? "—"}</p>
+                  <p className="truncate text-[13px] text-muted-foreground"><span className="font-semibold text-foreground">{HEALTH_LABELS[p.health]}</span> · <span className="font-mono">{p.tagId}</span> · {p.area?.name}</p>
+                  <p className={cn("text-[13px] text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "font-semibold text-red-300")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
                 </div>
-                <HealthBadge status={p.health} />
               </Link>
             ))}
           </div>
           {/* desktop table */}
-          <div className="hidden rounded-xl border bg-card md:block">
+          <div className="hidden overflow-hidden surface md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -88,7 +89,7 @@ export default function PlantsPage() {
                     <TableCell>{fmtDate(p.plantedAt)}</TableCell>
                     <TableCell><HealthBadge status={p.health} /></TableCell>
                     <TableCell>{fmtDate(p.lastMaintenanceAt)}</TableCell>
-                    <TableCell className={cn(isOverdue(p.nextMaintenanceAt) && "font-medium text-red-700")}>{fmtDate(p.nextMaintenanceAt)}</TableCell>
+                    <TableCell className={cn(isOverdue(p.nextMaintenanceAt) && "font-medium text-red-300")}>{fmtDate(p.nextMaintenanceAt)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
