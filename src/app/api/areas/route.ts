@@ -22,9 +22,11 @@ export const GET = route(async (req) => {
 
   const areas = await db.collection<AreaDoc>("areas").find(filter).sort({ name: 1 }).toArray();
   const areaIds = areas.map((a) => a._id);
-  const [plants, taskCounts] = await Promise.all([
+  const [plants, taskCounts, covers] = await Promise.all([
     db.collection<{ areaId: ObjectId; health: string }>("plants").find({ areaId: { $in: areaIds } }, { projection: { areaId: 1, health: 1 } }).toArray(),
     db.collection("tasks").aggregate<{ _id: ObjectId; n: number }>([{ $match: { areaId: { $in: areaIds }, status: { $ne: "completed" } } }, { $group: { _id: "$areaId", n: { $sum: 1 } } }]).toArray(),
+    // the newest field photo from finished work in each area, used as its list cover
+    db.collection("tasks").aggregate<{ _id: ObjectId; photoIds: ObjectId[] }>([{ $match: { areaId: { $in: areaIds }, "photoIds.0": { $exists: true } } }, { $sort: { completedAt: -1, createdAt: -1 } }, { $group: { _id: "$areaId", photoIds: { $first: "$photoIds" } } }]).toArray(),
   ]);
   // per-area plant totals and health mix, so the list can show which area needs attention
   const health = new Map<string, Record<string, number>>();
@@ -35,8 +37,9 @@ export const GET = route(async (req) => {
   }
   const pc = new Map([...health].map(([id, h]) => [id, Object.values(h).reduce((a, b) => a + b, 0)]));
   const tc = new Map(taskCounts.map((x) => [x._id.toString(), x.n]));
+  const cover = new Map(covers.map((x) => [x._id.toString(), x.photoIds[0].toString()]));
   return ok({
-    areas: areas.map((a) => ({ ...a, plantCount: pc.get(a._id.toString()) ?? 0, openTaskCount: tc.get(a._id.toString()) ?? 0, health: health.get(a._id.toString()) ?? {} })),
+    areas: areas.map((a) => ({ ...a, plantCount: pc.get(a._id.toString()) ?? 0, openTaskCount: tc.get(a._id.toString()) ?? 0, health: health.get(a._id.toString()) ?? {}, coverPhotoId: cover.get(a._id.toString()) ?? null })),
   });
 });
 

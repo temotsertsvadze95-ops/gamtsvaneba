@@ -3,18 +3,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { List, Map as MapIcon, MapPin, Plus, Trees, ClipboardList } from "lucide-react";
+import { List, Map as MapIcon, MapPin, Plus, ClipboardList } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import { useUser } from "@/components/user-provider";
 import { Empty, ErrorBox, LoadingList, PageHeader, SearchInput } from "@/components/common";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { MapView } from "@/components/map";
 import { AREA_TYPES, AREA_TYPE_LABELS, HEALTH_FILL, HEALTH_LABELS, HEALTH_STATUSES } from "@/lib/constants";
 import { qs } from "@/lib/fetcher";
 import type { AreaDTO } from "@/lib/types";
-import { seedOf } from "@/components/plant-art";
+import { photoUrl } from "@/components/photos";
 
 export default function AreasPage() {
   const { isAdmin, user } = useUser();
@@ -69,29 +68,45 @@ export default function AreasPage() {
           markers={areas.filter((a) => a.location).map((a) => ({ id: a._id, ...a.location!, label: `${a.name} · ${a.openTaskCount ?? 0} ღია დავალება`, href: `/areas/${a._id}`, radius: 7 + Math.min(a.openTaskCount ?? 0, 12) / 1.5 }))}
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
-          {areas.map((a) => (
-            <Link key={a._id} href={`/areas/${a._id}`} className="group relative overflow-hidden surface p-4 pr-16 transition-transform active:scale-[0.99]">
-              {/* a narrow peek of real greenery fading into the card, so the name keeps the width */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={["/photos/park.jpg", "/photos/leaves-dark.jpg", "/photos/leaves-ivy.jpg", "/photos/sprout.jpg"][seedOf(a._id) % 4]} alt="" loading="lazy" className="absolute inset-y-0 right-0 h-full w-16 object-cover opacity-70 [mask-image:linear-gradient(to_right,transparent,black_80%)]" />
-              <Badge variant="secondary">{AREA_TYPE_LABELS[a.type]}</Badge>
-              <p className="mt-2 line-clamp-2 text-lg leading-tight font-extrabold">{a.name}</p>
-              <p className="truncate text-[13px] text-muted-foreground">{a.address || "მისამართი არ არის"}</p>
-              {/* the area's plant health mix, same colours as the home reading */}
+        <>
+        {/* one key for the health colours used in every card's bar */}
+        <ul className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/65" aria-hidden>
+          {HEALTH_STATUSES.map((h) => <li key={h} className="inline-flex items-center gap-1.5"><span className={cn("size-2 rounded-full", HEALTH_FILL[h])} />{HEALTH_LABELS[h]}</li>)}
+        </ul>
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
+          {areas.map((a, i) => {
+            const attention = (a.health?.damaged ?? 0) + (a.health?.dried_out ?? 0);
+            const mix = HEALTH_STATUSES.map((h) => `${HEALTH_LABELS[h]}: ${a.health?.[h] ?? 0}`).join(", ");
+            return (
+            <Link key={a._id} href={`/areas/${a._id}`} className="group flex flex-col text-white outline-offset-4 focus-visible:outline-2 focus-visible:outline-white">
+              {/* the area's newest field photo in a thin white frame; stock leaves (never the same twice in a row) until work there is photographed */}
+              <div className="aspect-[16/10] overflow-hidden rounded-[1.5rem] border-2 border-white/80 bg-black transition-colors group-hover:border-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={a.coverPhotoId ? photoUrl(a.coverPhotoId) : ["/photos/leaves-dark.jpg", "/photos/monstera-dark.jpg", "/photos/leaves-ivy.jpg"][i % 3]} alt="" loading="lazy" className="size-full object-cover brightness-[0.85] saturate-[0.9] transition-transform duration-700 ease-out group-hover:scale-[1.05]" />
+              </div>
+              <div className="mt-3 flex items-end gap-3">
+                <span className="text-3xl leading-none font-black tabular-nums">{a.plantCount ?? 0}</span>
+                <span className="pb-0.5 text-sm text-white/70">მცენარე</span>
+                <span className="mb-1.5 h-px flex-1 bg-white/40" />
+                <span className="pb-0.5 text-sm text-white/70">{AREA_TYPE_LABELS[a.type]}</span>
+              </div>
+              {/* two lines kept for the name, so bars and counts line up across a row */}
+              <p className="mt-3 line-clamp-2 min-h-[2.5em] text-xl leading-tight font-semibold">{a.name}</p>
+              <p className="truncate text-[13px] text-white/60">{a.address || "მისამართი არ არის"}</p>
               {!!a.plantCount && (
-                <div className="mt-3 flex h-1.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={HEALTH_STATUSES.map((h) => `${HEALTH_LABELS[h]}: ${a.health?.[h] ?? 0}`).join(", ")}>
+                <div className="mt-3 flex h-1 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={mix} title={mix}>
                   {HEALTH_STATUSES.filter((h) => a.health?.[h]).map((h) => <span key={h} className={cn("rounded-full", HEALTH_FILL[h])} style={{ width: `${((a.health?.[h] ?? 0) / a.plantCount!) * 100}%` }} />)}
                 </div>
               )}
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-1 font-semibold text-foreground"><Trees className="size-4" /> {a.plantCount} მცენარე</span>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/70">
+                {!!attention && <span className="inline-flex items-center gap-1.5 font-semibold text-amber-300"><span className="size-2 rounded-full bg-amber-400" />{attention} საყურადღებო</span>}
                 <span className="inline-flex items-center gap-1"><ClipboardList className="size-4" /> {a.openTaskCount} ღია დავალება</span>
-                {!!((a.health?.damaged ?? 0) + (a.health?.dried_out ?? 0)) && <span className="font-medium text-amber-100">{(a.health?.damaged ?? 0) + (a.health?.dried_out ?? 0)} საყურადღებო</span>}
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
+        </>
       )}
     </>
   );
