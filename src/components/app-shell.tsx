@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/notifications" className="relative flex size-11 items-center justify-center rounded-full border border-hairline bg-white/5 backdrop-blur-xl hover:bg-white/12" aria-label="შეტყობინებები">
             <Bell className="size-5" />
             {unread > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
+              <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground ring-2 ring-background">
                 {unread > 99 ? "99+" : unread}
               </span>
             )}

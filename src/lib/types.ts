@@ -30,6 +30,8 @@ export interface AreaDTO {
   plantCount?: number;
   openTaskCount?: number;
   health?: Partial<Record<HealthStatus, number>>;
+  /** newest field photo from the area's tasks (list cover) */
+  coverPhotoId?: string | null;
 }
 
 export interface SpeciesDTO {
