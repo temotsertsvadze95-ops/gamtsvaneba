@@ -65,7 +65,7 @@ export default function PlantsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{p.species?.name ?? "—"}</p>
                   <p className="truncate text-[13px] text-muted-foreground"><span className="font-semibold text-foreground">{HEALTH_LABELS[p.health]}</span> · <span className="font-mono">{p.tagId}</span> · {p.area?.name}</p>
-                  <p className={cn("text-[13px] text-muted-foreground", isLongOverdue(p.nextMaintenanceAt) && "font-semibold text-red-300")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
+                  <p className={cn("text-[13px] text-muted-foreground", isLongOverdue(p.nextMaintenanceAt) && "font-semibold text-overdue")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
                 </div>
               </Link>
             ))}
@@ -88,7 +88,7 @@ export default function PlantsPage() {
                     <TableCell className="max-xl:hidden">{fmtDate(p.plantedAt)}</TableCell>
                     <TableCell><HealthBadge status={p.health} /></TableCell>
                     <TableCell className="max-lg:hidden">{fmtDate(p.lastMaintenanceAt)}</TableCell>
-                    <TableCell className={cn("whitespace-nowrap", isLongOverdue(p.nextMaintenanceAt) && "font-medium text-red-300")}>{fmtDate(p.nextMaintenanceAt)}</TableCell>
+                    <TableCell className={cn("whitespace-nowrap", isLongOverdue(p.nextMaintenanceAt) && "font-medium text-overdue")}>{fmtDate(p.nextMaintenanceAt)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

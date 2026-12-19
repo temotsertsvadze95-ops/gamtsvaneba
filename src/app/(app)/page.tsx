@@ -150,7 +150,7 @@ function EmployeeHome({ greeting, t }: { greeting: string; t: EmployeeStats["tas
           <div className="min-w-0 flex-1">
             <MetaPills items={[today(), greeting]} />
             <h1 className="mt-5 text-[1.9rem] leading-[1.1] md:text-5xl">{due ? <>დღეს {due} სამუშაო</> : "დღეს სამუშაო არ არის"}</h1>
-            {t.overdue > 0 && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-red-300/60 px-3 py-1 text-sm font-medium text-red-100"><AlertTriangle className="size-4" /> {t.overdue} ვადაგასული</p>}
+            {t.overdue > 0 && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-overdue/15 px-3 py-1 text-sm font-semibold text-overdue"><AlertTriangle className="size-4" /> {t.overdue} ვადაგასული</p>}
           </div>
           <div className="flex shrink-0 flex-col items-center gap-2 pt-14">
             <VMeter value={t.completedWeek} max={t.completedWeek + due} label="ამ კვირაში დასრულებული" className="h-32" />

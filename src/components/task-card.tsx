@@ -25,7 +25,7 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
       href={`/tasks/${task._id}`}
       className={cn(
         "group flex min-w-0 gap-3 surface p-3 transition-transform active:scale-[0.99]",
-        overdue && "border-red-300/70"
+        overdue && "border-overdue/45 shadow-[inset_0_1px_0_oklch(1_0_0/0.12),0_0_32px_-14px_var(--overdue)]"
       )}
     >
       {proof.length ? (
@@ -35,7 +35,7 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
           <img src={photoUrl(proof[0])} alt="ფოტო-დადასტურება" loading="lazy" className="size-full object-cover" />
         </span>
       ) : (
-        <TaskTypeIcon type={task.type} className="size-[72px] rounded-2xl [&_svg]:size-7" />
+        <TaskTypeIcon type={task.type} className="size-[72px] rounded-full [&_svg]:size-7" />
       )}
       <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
         {/* status sits above the title so long Georgian words get the full width; only high priority earns a pill */}
@@ -47,7 +47,7 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
         <p className="leading-snug font-semibold break-words"><NoBreakTags text={task.title} /></p>
         <div className="space-y-0.5 text-[13px] text-muted-foreground">
           {/* when and where on one line each: date (with overdue), then area · plant */}
-          <p className={cn("flex items-center gap-1", overdue && "font-semibold text-red-300")}>
+          <p className={cn("flex items-center gap-1", overdue && "-ml-0.5 w-fit gap-1.5 rounded-full bg-overdue/15 px-2 py-0.5 font-semibold text-overdue")}>
             {overdue ? <AlertTriangle className="size-3.5 shrink-0" /> : <CalendarClock className="size-3.5 shrink-0" />}
             {overdue ? `ვადაგასული · ${fmtDate(task.dueDate)}` : fmtDate(task.dueDate)}
           </p>

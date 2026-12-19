@@ -170,7 +170,7 @@ export default function PlantDetailPage() {
                 <li key={label} className="flex items-center gap-3 px-4 py-3">
                   <Icon className="size-[18px] text-muted-foreground" />
                   <span className="flex-1">{label}</span>
-                  <span className={cn("tabular-nums text-muted-foreground", late && "font-semibold text-red-300")}>{value}</span>
+                  <span className={cn("tabular-nums text-muted-foreground", late && "font-semibold text-overdue")}>{value}</span>
                   <span className={cn("size-2 rounded-full", late ? "bg-red-500" : "bg-foreground")} />
                 </li>
               ))}

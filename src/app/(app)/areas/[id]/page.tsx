@@ -126,7 +126,7 @@ export default function AreaDetailPage() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{p.species?.name ?? "—"}</p>
                     <p className="font-mono text-[13px] text-muted-foreground">{p.tagId}</p>
-                    <p className={cn("text-[13px] text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "font-semibold text-red-300")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
+                    <p className={cn("text-[13px] text-muted-foreground", isOverdue(p.nextMaintenanceAt) && "font-semibold text-overdue")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
                   </div>
                   <HealthBadge status={p.health} />
                 </Link>

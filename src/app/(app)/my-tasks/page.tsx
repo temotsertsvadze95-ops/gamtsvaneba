@@ -58,7 +58,7 @@ export default function MyTasksPage() {
           {groups.map((g) => (
             <section key={g.title}>
               {g.title && (
-                <h2 className={cn("mb-3 text-lg font-extrabold", g.title === "ვადაგასული" && "text-red-300")}>
+                <h2 className={cn("mb-3 text-lg font-extrabold", g.title === "ვადაგასული" && "text-overdue")}>
                   {g.title} <span className="text-muted-foreground">({g.items.length})</span>
                 </h2>
               )}

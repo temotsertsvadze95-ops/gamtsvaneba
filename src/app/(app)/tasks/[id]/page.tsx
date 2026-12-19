@@ -110,9 +110,9 @@ export default function TaskDetailPage() {
           <h1 className="text-[1.75rem] leading-[1.1] md:text-4xl">{t.title}</h1>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <div className={cn("rounded-2xl border border-transparent bg-white/10 p-3", overdue && "border-red-300/60")}>
+          <div className={cn("rounded-2xl border border-transparent bg-white/10 p-3", overdue && "border-overdue/45 bg-overdue/10")}>
             <div className="text-xl font-extrabold tabular-nums">{fmtDate(t.dueDate)}</div>
-            <div className={cn("flex items-center gap-1 text-[13px] text-forest-foreground/75", overdue && "font-semibold text-red-100")}><CalendarClock className="size-3.5" /> {overdue ? "ვადაგასული" : "ვადა"}</div>
+            <div className={cn("flex items-center gap-1 text-[13px] text-forest-foreground/75", overdue && "font-semibold text-overdue")}><CalendarClock className="size-3.5" /> {overdue ? "ვადაგასული" : "ვადა"}</div>
           </div>
           <div className="rounded-2xl bg-white/10 p-3">
             <div className="text-xl font-extrabold tabular-nums">{t.status === "completed" ? t.photoIds.length : photos.length}<span className="text-forest-foreground/60">/5</span></div>
