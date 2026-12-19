@@ -25,61 +25,58 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
       href={`/tasks/${task._id}`}
       className={cn(
         "group flex min-w-0 gap-3 surface p-3 transition-transform active:scale-[0.99]",
-        overdue && "ring-2 ring-red-400/70"
+        overdue && "border-red-300/70"
       )}
     >
       {proof.length ? (
-        // round lens: a soft green ring and glow, a dark vignette inside; no white sheen over the photo
-        <span className="relative size-[72px] shrink-0 overflow-hidden rounded-full border-2 border-emerald-300/35 shadow-[0_0_18px_-2px_oklch(0.75_0.14_150/0.45)] after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_14px_oklch(0.12_0.03_150/0.6)]">
+        // rounded frame: an off-white hairline, a dark vignette inside; no white sheen over the photo
+        <span className="relative size-[72px] shrink-0 overflow-hidden rounded-2xl border border-hairline after:absolute after:inset-0 after:rounded-2xl after:shadow-[inset_0_0_14px_oklch(0.12_0.03_150/0.6)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photoUrl(proof[0])} alt="ფოტო-დადასტურება" loading="lazy" className="size-full object-cover" />
         </span>
       ) : (
-        <TaskTypeIcon type={task.type} className="size-[72px] rounded-full border-2 border-emerald-300/20 [&_svg]:size-7" />
+        <TaskTypeIcon type={task.type} className="size-[72px] rounded-2xl [&_svg]:size-7" />
       )}
       <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
-        {/* status sits above the title so long Georgian words get the full width */}
-        <StatusBadge status={task.status} />
-        <p className="leading-snug font-bold break-words"><NoBreakTags text={task.title} /></p>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
-          <span className={cn("inline-flex flex-wrap items-center gap-1", overdue && "font-semibold text-red-300")}>
-            {overdue ? <AlertTriangle className="size-3.5" /> : <CalendarClock className="size-3.5" />}
-            {fmtDate(task.dueDate)}
-            {overdue && <span>· ვადაგადაცილებული</span>}
-          </span>
-          {task.area && (
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="size-3.5" /> {task.area.name}
-            </span>
-          )}
-          {task.plant && (
-            <span className="inline-flex items-center gap-1">
-              <TreeDeciduous className="size-3.5" /> {task.plant.tagId}
-              {task.plant.speciesName ? ` · ${task.plant.speciesName}` : ""}
-            </span>
+        {/* status sits above the title so long Georgian words get the full width; only high priority earns a pill */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <StatusBadge status={task.status} />
+          {task.priority === "high" && <PriorityBadge priority={task.priority} />}
+          {task.scheduleId && <Repeat className="size-3.5 text-muted-foreground" aria-label="განმეორებადი" />}
+        </div>
+        <p className="leading-snug font-semibold break-words"><NoBreakTags text={task.title} /></p>
+        <div className="space-y-0.5 text-[13px] text-muted-foreground">
+          {/* when and where on one line each: date (with overdue), then area · plant */}
+          <p className={cn("flex items-center gap-1", overdue && "font-semibold text-red-300")}>
+            {overdue ? <AlertTriangle className="size-3.5 shrink-0" /> : <CalendarClock className="size-3.5 shrink-0" />}
+            {overdue ? `ვადაგასული · ${fmtDate(task.dueDate)}` : fmtDate(task.dueDate)}
+          </p>
+          {(task.area || task.plant) && (
+            <p className="flex min-w-0 items-center gap-1">
+              {task.plant ? <TreeDeciduous className="size-3.5 shrink-0" /> : <MapPin className="size-3.5 shrink-0" />}
+              <span className="truncate">
+                {[task.area?.name, task.plant && `${task.plant.tagId}${task.plant.speciesName ? ` ${task.plant.speciesName}` : ""}`].filter(Boolean).join(" · ")}
+              </span>
+            </p>
           )}
           {showAssignee && (
-            <span className="inline-flex items-center gap-1">
-              <User className="size-3.5" /> {task.assignee?.name ?? "დაუნიშნავი"}
-            </span>
-          )}
-          {task.scheduleId && <Repeat className="size-3.5" aria-label="განმეორებადი" />}
-        </div>
-        <div className="flex items-center gap-2">
-          {task.priority !== "low" && <PriorityBadge priority={task.priority} />}
-          {proof.length > 0 && (
-            <span className="flex items-center gap-1.5">
-              {proof.slice(1, 3).map((id) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={id} src={photoUrl(id)} alt="ფოტო-დადასტურება" loading="lazy" className="size-8 rounded-full border border-emerald-300/35 object-cover" />
-              ))}
-              <span className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
-                <Camera className="size-3.5" /> {proof.length}
-                {task.completedAt && ` · ${fmtDateTime(task.completedAt)}`}
-              </span>
-            </span>
+            <p className="flex items-center gap-1">
+              <User className="size-3.5 shrink-0" /> {task.assignee?.name ?? "დაუნიშნავი"}
+            </p>
           )}
         </div>
+        {proof.length > 0 && (
+          <div className="flex items-center gap-1.5">
+            {proof.slice(1, 3).map((id) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={id} src={photoUrl(id)} alt="ფოტო-დადასტურება" loading="lazy" className="size-8 rounded-lg border border-hairline object-cover" />
+            ))}
+            <span className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
+              <Camera className="size-3.5" /> {proof.length}
+              {task.completedAt && ` · ${fmtDateTime(task.completedAt)}`}
+            </span>
+          </div>
+        )}
       </div>
       <span className="flex size-9 shrink-0 items-center justify-center self-center rounded-full border border-white/15 bg-white/10 text-forest-foreground transition-transform group-hover:translate-x-0.5">
         <ArrowRight className="size-4" />

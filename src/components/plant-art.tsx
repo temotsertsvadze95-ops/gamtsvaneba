@@ -102,7 +102,7 @@ export const seedOf = (id: string) => [...id].reduce((a, c) => (a * 31 + c.charC
 
 const HEALTH_RING: Record<HealthStatus, string> = {
   healthy: "ring-lime",
-  newly_planted: "ring-emerald-300",
+  newly_planted: "ring-sky-300",
   damaged: "ring-amber-400",
   dried_out: "ring-red-500",
 };

@@ -23,6 +23,7 @@ import { fmtDate, fmtDateTime, isOverdue, toInputDate } from "@/lib/format";
 import type { GeoPoint, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PlantArt } from "@/components/plant-art";
+import { useConfirm } from "@/components/confirm";
 
 type Resp = {
   task: TaskDTO & { area: { _id: string; name: string; code: string; address: string; location?: GeoPoint | null } };
@@ -32,6 +33,7 @@ type Resp = {
 };
 
 export default function TaskDetailPage() {
+  const [ask, confirmDialog] = useConfirm();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { refresh: refreshUser } = useUser();
@@ -74,7 +76,7 @@ export default function TaskDetailPage() {
   }
 
   async function remove() {
-    if (!confirm("წავშალოთ დავალება?")) return;
+    if (!(await ask({ title: "წავშალოთ დავალება?", description: "ფოტოები და ისტორია დავალებასთან ერთად წაიშლება." }))) return;
     try {
       await api(`/api/tasks/${id}`, { method: "DELETE" });
       router.push("/tasks");
@@ -87,6 +89,7 @@ export default function TaskDetailPage() {
 
   return (
     <>
+      {confirmDialog}
       <section className="-mx-4 mb-4 rounded-b-[2rem] border-b border-white/10 bg-black/25 backdrop-blur-xl px-5 pt-2 pb-5 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
         <div className="flex items-center gap-2">
           <Link href={canManage ? "/tasks" : "/my-tasks"} aria-label="უკან" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
@@ -107,9 +110,9 @@ export default function TaskDetailPage() {
           <h1 className="text-[1.75rem] leading-[1.1] md:text-4xl">{t.title}</h1>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <div className={cn("rounded-2xl bg-white/10 p-3", overdue && "bg-red-500/25")}>
+          <div className={cn("rounded-2xl border border-transparent bg-white/10 p-3", overdue && "border-red-300/60")}>
             <div className="text-xl font-extrabold tabular-nums">{fmtDate(t.dueDate)}</div>
-            <div className={cn("flex items-center gap-1 text-[13px] text-forest-foreground/75", overdue && "font-semibold text-red-100")}><CalendarClock className="size-3.5" /> {overdue ? "ვადაგადაცილებული" : "ვადა"}</div>
+            <div className={cn("flex items-center gap-1 text-[13px] text-forest-foreground/75", overdue && "font-semibold text-red-100")}><CalendarClock className="size-3.5" /> {overdue ? "ვადაგასული" : "ვადა"}</div>
           </div>
           <div className="rounded-2xl bg-white/10 p-3">
             <div className="text-xl font-extrabold tabular-nums">{t.status === "completed" ? t.photoIds.length : photos.length}<span className="text-forest-foreground/60">/5</span></div>
@@ -119,12 +122,12 @@ export default function TaskDetailPage() {
       </section>
 
       {justDone > 0 && t.status === "completed" && (
-        <div role="status" className="relative mb-4 overflow-hidden rounded-3xl bg-lime p-5 pr-28 text-lime-foreground">
+        <div role="status" className="relative mb-4 overflow-hidden rounded-3xl bg-primary p-5 pr-28 text-primary-foreground">
           <PlantArt kind="sprig" className="absolute -right-2 -bottom-6 h-40 w-28" />
-          <span className="flex size-12 items-center justify-center rounded-full bg-black/30 text-lime"><CheckCircle2 className="size-7" /></span>
+          <span className="flex size-12 items-center justify-center rounded-full border border-primary-foreground/30"><CheckCircle2 className="size-7" /></span>
           <p className="mt-3 text-2xl leading-tight font-extrabold">დავალება დასრულდა</p>
           <p className="mt-1 text-sm">ფოტო-დადასტურება შენახულია: {justDone} ფოტო.</p>
-          <Button asChild size="lg" variant="dark" className="mt-4 w-full sm:w-auto">
+          <Button asChild size="lg" variant="outline" className="mt-4 w-full border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 sm:w-auto">
             <Link href={canManage ? "/tasks" : "/my-tasks"}>{canManage ? "დავალებები" : "ჩემი დავალებები"} <ArrowRight /></Link>
           </Button>
         </div>
@@ -149,11 +152,11 @@ export default function TaskDetailPage() {
             <CardContent className="space-y-3">
               {t.completionNote && <p className="text-sm whitespace-pre-line">{t.completionNote}</p>}
               <PhotoGallery ids={t.photoIds} />
-              {canManage && <Button variant="outline" onClick={() => setStatus("pending")} disabled={busy}><RotateCcw /> ხელახლა გახსნა</Button>}
+              {canManage && <Button variant="outline" onClick={async () => { if (await ask({ title: "გავხსნათ დავალება ხელახლა?", description: "დავალება მოლოდინში დაბრუნდება. ატვირთული ფოტოები შენარჩუნდება.", confirmLabel: "ხელახლა გახსნა" })) void setStatus("pending"); }} disabled={busy}><RotateCcw /> ხელახლა გახსნა</Button>}
             </CardContent>
           </Card>
         ) : canWork ? (
-          <Card className="ring-2 ring-lime max-lg:order-first">
+          <Card className="border-foreground/80 max-lg:order-first">
             <CardHeader><CardTitle>შესრულება</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               {t.status === "pending" && (

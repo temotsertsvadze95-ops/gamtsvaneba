@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { api } from "@/lib/fetcher";
 import { PLANT_KINDS, PLANT_KIND_LABELS, type PlantKind } from "@/lib/constants";
 import type { SpeciesDTO } from "@/lib/types";
+import { useConfirm } from "@/components/confirm";
 
 const INTERVALS = [
   ["wateringDays", "მორწყვა"],
@@ -23,12 +24,13 @@ const INTERVALS = [
 ] as const;
 
 export default function SpeciesPage() {
+  const [ask, confirmDialog] = useConfirm();
   const { isAdmin } = useUser();
   const { data, error, reload } = useApi<{ species: SpeciesDTO[] }>("/api/species");
   const [editing, setEditing] = useState<SpeciesDTO | "new" | null>(null);
 
   async function remove(s: SpeciesDTO) {
-    if (!confirm(`წავშალოთ "${s.name}"?`)) return;
+    if (!(await ask({ title: `წავშალოთ "${s.name}"?` }))) return;
     try {
       await api(`/api/species/${s._id}`, { method: "DELETE" });
       reload();
@@ -39,9 +41,10 @@ export default function SpeciesPage() {
 
   return (
     <>
+      {confirmDialog}
       <PageHeader photo="leaves"
         title="სახეობების კატალოგი"
-        description="მოვლის ნაგულისხმევი ინტერვალები (დღეებში) გამოიყენება გრაფიკების შექმნისას"
+        description="რამდენ დღეში ერთხელ სჭირდება მოვლა. ახალ გრაფიკს ეს ვადები ავტომატურად შეევსება"
         actions={isAdmin && <Button onClick={() => setEditing("new")}><Plus /> სახეობა</Button>}
       />
       {error && <ErrorBox message={error} />}

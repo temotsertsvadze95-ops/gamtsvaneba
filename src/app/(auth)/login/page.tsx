@@ -9,8 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Field, Spinner } from "@/components/common";
 import { ClipboardList, ShieldCheck, Users } from "lucide-react";
 import { api, HttpError } from "@/lib/fetcher";
+import { useConfirm } from "@/components/confirm";
 
 function LoginForm() {
+  const [ask, confirmDialog] = useConfirm();
   const sp = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,9 +43,11 @@ function LoginForm() {
       setDemoBusy(null);
       // 409 = the database holds other (non-demo) data: offer to replace it
       if (err instanceof HttpError && err.status === 409 && !replaceExisting) {
-        const ok = confirm(
-          "ბაზაში უკვე არის სხვა მონაცემები (მაგ. ადრე შექმნილი ანგარიში).\n\nჩავტვირთოთ დემო მონაცემები? არსებული მომხმარებლები, ტერიტორიები, მცენარეები და დავალებები წაიშლება."
-        );
+        const ok = await ask({
+          title: "ჩავტვირთოთ დემო მონაცემები?",
+          description: "ბაზაში უკვე არის სხვა მონაცემები (მაგ. ადრე შექმნილი ანგარიში). არსებული მომხმარებლები, ტერიტორიები, მცენარეები და დავალებები წაიშლება.",
+          confirmLabel: "ჩატვირთვა",
+        });
         if (ok) return demoLogin(role, true);
         return;
       }
@@ -65,7 +69,8 @@ function LoginForm() {
   }
 
   return (
-    <Card>
+    <Card className="notch [--notch-r:22px] [--notch-y:3.25rem]">
+      {confirmDialog}
       <CardHeader>
         <CardTitle className="text-xl">შესვლა</CardTitle>
         <CardDescription>შეიყვანეთ თქვენი ელ-ფოსტა და პაროლი</CardDescription>
@@ -80,7 +85,7 @@ function LoginForm() {
           </div>
         )}
         {demoMode && (
-          <div className="mb-5 border-b pb-5">
+          <div className="mb-5 border-b border-hairline/60 pb-5">
             <p className="text-sm font-bold">სწრაფი შესვლა (დემო)</p>
             <p className="mb-3 text-xs text-muted-foreground">
               {demoBusy ? "დემო მონაცემები იტვირთება… პირველ ჯერზე რამდენიმე წამი სჭირდება." : "აირჩიეთ როლი — პაროლი არ არის საჭირო."}
@@ -91,7 +96,7 @@ function LoginForm() {
                 ["manager", "მენეჯერი", Users],
                 ["employee", "თანამშრომელი (ველზე)", ClipboardList],
               ] as const).map(([role, label, Icon]) => (
-                <Button key={role} type="button" variant="outline" disabled={!!demoBusy} onClick={() => demoLogin(role)} className="justify-start bg-secondary/60">
+                <Button key={role} type="button" variant="outline" disabled={!!demoBusy} onClick={() => demoLogin(role)} className="justify-start">
                   {demoBusy === role ? <Spinner /> : <Icon />} {label}
                 </Button>
               ))}

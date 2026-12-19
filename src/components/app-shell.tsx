@@ -1,13 +1,11 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell, ClipboardCheck, ClipboardList, Home, LogOut, Map, QrCode, Repeat, UserRound, ShieldAlert, Trees, User, Users, Leaf,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import { api } from "@/lib/fetcher";
 import { useUser } from "./user-provider";
 import { Logo } from "./logo";
 import { ROLE_LABELS, type Role } from "@/lib/constants";
@@ -17,8 +15,8 @@ type NavItem = { href: string; label: string; short?: string; icon: React.Compon
 const NAV: NavItem[] = [
   { href: "/", label: "მთავარი", icon: Home, mobile: true },
   { href: "/my-tasks", label: "ჩემი დავალებები", short: "ჩემი", icon: ClipboardCheck, roles: ["employee", "manager"], mobile: ["employee"] },
-  { href: "/scan", label: "QR სკანერი", short: "სკანერი", icon: QrCode, mobile: true },
-  { href: "/areas", label: "ტერიტორიები", short: "ზონები", icon: Map, mobile: true },
+  { href: "/scan", label: "სკანერი", icon: QrCode, mobile: true },
+  { href: "/areas", label: "ტერიტორიები", short: "ტერიტორია", icon: Map, mobile: true },
   { href: "/plants", label: "მცენარეები", icon: Trees },
   { href: "/tasks", label: "დავალებები", short: "დავალება", icon: ClipboardList, roles: ["admin", "manager"], mobile: true },
   { href: "/schedules", label: "გრაფიკები", icon: Repeat, roles: ["admin", "manager"] },
@@ -43,7 +41,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, unread, logout, demoMode } = useUser();
   // employees reach task details from "my tasks", so highlight that tab there
   const path = user?.role === "employee" && pathname.startsWith("/tasks/") ? "/my-tasks" : pathname;
-  const [resetting, setResetting] = useState(false);
   // the top bar is transparent over the hero, and frosts once content scrolls under it
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -52,19 +49,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);
   }, []);
+  // keyboard shortcuts: "/" focuses the page search, "s" opens the scanner, "n" a new task (managers)
+  const router = useRouter();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || e.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (e.key === "/") {
+        const search = document.querySelector<HTMLInputElement>('main input[type="search"]');
+        if (search) { e.preventDefault(); search.focus(); }
+      } else if (e.key === "s") router.push("/scan");
+      else if (e.key === "n" && user && user.role !== "employee") router.push("/tasks/new");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router, user]);
 
-  async function resetDemo() {
-    if (!confirm("ყველა მონაცემი წაიშლება და დემო მონაცემები თავიდან ჩაიტვირთება. გავაგრძელოთ?")) return;
-    setResetting(true);
-    try {
-      await api("/api/demo/reset", { method: "POST" });
-      toast.success("დემო მონაცემები განახლდა");
-      window.location.assign("/");
-    } catch (e) {
-      toast.error((e as Error).message);
-      setResetting(false);
-    }
-  }
   const items = NAV.filter((n) => user && allowed(n, user.role));
   // bottom bar: 5 items per role (employee: My tasks; admin/manager: Tasks + Issues)
   const filtered = items.filter((n) => user && onBar(n, user.role));
@@ -75,14 +75,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative min-h-dvh md:flex">
-      {/* the whole app sits on real foliage, dimmed so glass panels and white text stay readable */}
-      <div aria-hidden className="no-print fixed inset-0 -z-10">
+      {/* the whole app sits on real foliage, dimmed so glass panels and white text stay readable, lit by soft lime glows */}
+      <div aria-hidden className="no-print fixed inset-0 -z-10 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/photos/leaves-dark.jpg" alt="" className="size-full object-cover opacity-45" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_0%,transparent,oklch(0.17_0.03_152/0.75)_60%),linear-gradient(to_bottom,oklch(0.17_0.03_152/0.55),oklch(0.15_0.03_152/0.9))]" />
+        {/* soft blurred lime glows over the leaves */}
+        <div className="absolute -top-[10%] -left-[8%] size-[38vmax] rounded-full mix-blend-screen bg-[oklch(0.62_0.18_128/0.4)] blur-[110px]" />
+        <div className="absolute top-[40%] -right-[10%] size-[34vmax] rounded-full mix-blend-screen bg-[oklch(0.66_0.19_125/0.32)] blur-[120px]" />
+        <div className="absolute -bottom-[15%] left-[25%] size-[30vmax] rounded-full mix-blend-screen bg-[oklch(0.6_0.17_130/0.3)] blur-[110px]" />
       </div>
       {/* Desktop sidebar */}
-      <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/10 bg-black/25 text-forest-foreground backdrop-blur-2xl md:flex">
+      <aside className="no-print sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col rounded-[1.75rem] border border-hairline bg-[oklch(0.16_0.02_150/0.45)] text-forest-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.1)] backdrop-blur-2xl md:flex">
         <div className="flex h-20 items-center px-5">
           <Link href="/">
             <Logo className="text-lg" />
@@ -95,8 +99,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={n.href}
               href={n.href}
               className={cn(
-                "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm text-forest-foreground/75 transition-colors hover:bg-white/10 hover:text-forest-foreground",
-                isActive(path, n.href) && "bg-lime font-semibold text-lime-foreground hover:bg-lime hover:text-lime-foreground"
+                "flex items-center gap-3 rounded-full border border-transparent px-4 py-2.5 text-sm text-forest-foreground/75 transition-colors hover:bg-white/8 hover:text-forest-foreground",
+                isActive(path, n.href) && "border-hairline bg-white/10 font-semibold text-forest-foreground"
               )}
             >
               <n.icon className="size-4" />
@@ -104,9 +108,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-hairline/50 p-3">
           <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-3 py-2 hover:bg-white/10">
-            <span className="flex size-9 items-center justify-center rounded-full bg-white/10">
+            <span className="flex size-9 items-center justify-center rounded-full border border-hairline">
               <User className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
@@ -124,26 +128,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {demoMode && (
           <div className="no-print overflow-x-auto bg-amber-400/15 px-4 backdrop-blur-md text-center text-xs whitespace-nowrap text-amber-200">
             <b>დემო რეჟიმი</b>
-            <span className="hidden md:inline"> — ნებისმიერს შეუძლია შესვლა ერთი დაჭერით. რეალური გამოყენებისთვის გამორთეთ DEMO_MODE.</span>
+            <span className="hidden md:inline">: ნებისმიერს შეუძლია შესვლა ერთი დაჭერით</span>
             {" · "}
             <button onClick={logout} className="px-1 py-2.5 font-medium underline">როლის შეცვლა</button>
-            {user?.role === "admin" && (
-              <>
-                {" · "}
-                <button onClick={resetDemo} disabled={resetting} className="px-1 py-2.5 font-medium underline disabled:opacity-50">
-                  {resetting ? "იტვირთება…" : <>დემო მონაცემების <span className="hidden sm:inline">თავიდან </span>ჩატვირთვა</>}
-                </button>
-              </>
-            )}
           </div>
         )}
         {/* Top bar */}
-        <header className={cn("no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-transparent px-4 transition-colors duration-200 md:px-6", scrolled && "border-white/10 bg-[oklch(0.17_0.03_150/0.72)] backdrop-blur-xl")}>
+        <header className={cn("no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-transparent px-4 transition-colors duration-200 md:px-6", scrolled && "border-hairline/50 bg-[oklch(0.14_0.02_150/0.6)] backdrop-blur-xl")}>
           <Link href="/" className="md:hidden">
             <Logo />
           </Link>
           <div className="flex-1" />
-          <Link href="/notifications" className="relative flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl hover:bg-white/15" aria-label="შეტყობინებები">
+          <Link href="/notifications" className="relative flex size-11 items-center justify-center rounded-full border border-hairline bg-white/5 backdrop-blur-xl hover:bg-white/12" aria-label="შეტყობინებები">
             <Bell className="size-5" />
             {unread > 0 && (
               <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
@@ -151,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             )}
           </Link>
-          <Link href="/profile" className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl hover:bg-white/15 md:hidden" aria-label="პროფილი">
+          <Link href="/profile" className="flex size-11 items-center justify-center rounded-full border border-hairline bg-white/5 backdrop-blur-xl hover:bg-white/12 md:hidden" aria-label="პროფილი">
             <UserRound className="size-5" />
           </Link>
         </header>
@@ -159,19 +155,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-32 md:px-8 md:pt-4 md:pb-12">{children}</main>
 
         {/* Mobile bottom navigation */}
-        <nav className="no-print fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-full border border-white/15 bg-black/35 p-1 text-forest-foreground shadow-[0_16px_40px_-12px_oklch(0.05_0.03_150/0.8)] backdrop-blur-2xl md:hidden">
+        <nav className="no-print fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[1.75rem] border border-hairline bg-[oklch(0.14_0.02_150/0.55)] p-1 text-forest-foreground shadow-[0_16px_40px_-12px_oklch(0.05_0.03_150/0.8)] backdrop-blur-2xl md:hidden">
           <div className="grid h-16 grid-cols-5 gap-0.5">
             {!user && Array.from({ length: 5 }).map((_, i) => <span key={i} />)}
             {user && mobileItems.map((n) => {
               const active = isActive(path, n.href);
-              // the scanner is the field crew's main door: a raised lime button in the middle
+              // the scanner is the field crew's main door: a raised white shutter in the middle
               if (n.href === "/scan")
                 return (
                   <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className="flex flex-col items-center justify-end gap-0.5 pb-1">
-                    <span className="-mt-8 flex size-[60px] items-center justify-center rounded-full bg-lime text-lime-foreground shadow-[0_10px_24px_-8px_oklch(0.2_0.05_145/0.6)] ring-[5px] ring-black/40 transition-transform active:scale-95">
+                    <span className="-mt-8 flex size-[60px] items-center justify-center rounded-full border-[3px] border-[oklch(0.14_0.02_150)] bg-foreground text-forest shadow-[0_0_0_1.5px_var(--hairline),0_12px_28px_-10px_oklch(0.04_0.02_150/0.9)] transition-transform active:scale-95">
                       <n.icon className="size-7" />
                     </span>
-                    <span className={cn("text-xs tracking-tight", active ? "font-semibold text-lime" : "font-medium text-forest-foreground/75")}>{n.short ?? n.label}</span>
+                    <span className={cn("text-[11px] tracking-tight", active ? "font-semibold text-forest-foreground" : "font-medium text-forest-foreground/75")}>{n.short ?? n.label}</span>
                   </Link>
                 );
               return (
@@ -180,8 +176,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={n.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex flex-col items-center justify-center gap-1 rounded-full text-xs font-medium tracking-tight text-forest-foreground/75 transition-colors",
-                    active && "bg-lime font-semibold text-lime-foreground"
+                    "flex min-w-0 flex-col items-center justify-center gap-1 rounded-[1.4rem] text-[11px] font-medium tracking-[-0.03em] text-forest-foreground/75 transition-colors",
+                    active && "border border-hairline bg-white/10 font-semibold text-forest-foreground"
                   )}
                 >
                   <n.icon className="size-5" />

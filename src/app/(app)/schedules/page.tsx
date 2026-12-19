@@ -17,14 +17,17 @@ export default function SchedulesPage() {
     <>
       <PageHeader
         title="მოვლის გრაფიკები"
-        description="განმეორებადი სამუშაოები — შემდეგი დავალება იქმნება წინას დასრულებისას"
+        description="განმეორებადი სამუშაოები: შემდეგი დავალება იქმნება წინას დასრულებისას"
         actions={areaId && <ScheduleDialog key={areaId} areaId={areaId} onCreated={reload} trigger={<Button><Plus /> ტერიტორიის გრაფიკი</Button>} />}
       />
-      <div className="mb-4 max-w-xs">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="w-full max-w-xs">
         <NativeSelect value={areaId} onChange={(e) => setAreaId(e.target.value)}>
           <option value="">ყველა ტერიტორია</option>
           {areas.data?.areas.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
         </NativeSelect>
+        </div>
+        {!areaId && <p className="text-sm text-muted-foreground">ახალი გრაფიკისთვის აირჩიეთ ტერიტორია</p>}
       </div>
       {error && <ErrorBox message={error} />}
       {!data ? <LoadingList /> : <ScheduleList schedules={data.schedules} onChange={reload} canManage />}

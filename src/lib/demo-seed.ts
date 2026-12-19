@@ -210,7 +210,7 @@ export async function seedDemoData(db: Db): Promise<DemoSeedSummary> {
   const tasks: TaskSeed[] = [];
   const schedules: ScheduleSeed[] = [];
   const sceneFor: Record<TaskType, PhotoScene[]> = {
-    watering: ["lawn"], spraying: ["tree"], fertilizing: ["flowers", "tree"], pruning: ["pruned"], replacement: ["sapling"], inspection: ["tree", "pruned"],
+    watering: ["pipe"], spraying: ["tree"], fertilizing: ["flowers", "tree"], pruning: ["pruned"], replacement: ["sapling"], inspection: ["tree", "pruned"],
   };
   const doneNotes: Record<TaskType, string[]> = {
     watering: ["მოირწყა მთელი ტერიტორია", "მორწყვა შესრულდა, სარწყავი სისტემა გამართულია", "ხელით მოირწყა ახალი ნერგები"],

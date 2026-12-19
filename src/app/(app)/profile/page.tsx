@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight, LogOut, RotateCcw } from "lucide-react";
+import { useConfirm } from "@/components/confirm";
 import { moreNav } from "@/components/app-shell";
 import { toast } from "sonner";
 import { useUser } from "@/components/user-provider";
@@ -13,7 +14,22 @@ import { api } from "@/lib/fetcher";
 import { ROLE_LABELS } from "@/lib/constants";
 
 export default function ProfilePage() {
-  const { user, logout } = useUser();
+  const { user, logout, demoMode } = useUser();
+  const [ask, confirmDialog] = useConfirm();
+  const [resetting, setResetting] = useState(false);
+
+  async function resetDemo() {
+    if (!(await ask({ title: "ჩავტვირთოთ დემო მონაცემები თავიდან?", description: "ყველა მონაცემი წაიშლება და დემო მონაცემები თავიდან ჩაიტვირთება.", confirmLabel: "ჩატვირთვა" }))) return;
+    setResetting(true);
+    try {
+      await api("/api/demo/reset", { method: "POST" });
+      toast.success("დემო მონაცემები განახლდა");
+      window.location.assign("/");
+    } catch (e) {
+      toast.error((e as Error).message);
+      setResetting(false);
+    }
+  }
   const [f, setF] = useState({ currentPassword: "", newPassword: "", confirm: "" });
   const [busy, setBusy] = useState(false);
 
@@ -34,6 +50,7 @@ export default function ProfilePage() {
 
   return (
     <>
+      {confirmDialog}
       <PageHeader title="პროფილი" />
       <div className="grid gap-4 md:grid-cols-2">
         {/* phones: sections that don't fit the bottom bar */}
@@ -58,7 +75,12 @@ export default function ProfilePage() {
             <p><span className="text-muted-foreground">ელ-ფოსტა:</span> {user?.email}</p>
             <p><span className="text-muted-foreground">როლი:</span> {user ? ROLE_LABELS[user.role] : ""}</p>
             {user?.phone && <p><span className="text-muted-foreground">ტელეფონი:</span> {user.phone}</p>}
-            <Button variant="outline" className="mt-3" onClick={logout}><LogOut /> გასვლა</Button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant="outline" onClick={logout}><LogOut /> გასვლა</Button>
+              {demoMode && user?.role === "admin" && (
+                <Button variant="outline" onClick={resetDemo} disabled={resetting}>{resetting ? <Spinner /> : <RotateCcw />} დემო მონაცემების თავიდან ჩატვირთვა</Button>
+              )}
+            </div>
           </CardContent>
         </Card>
         <Card>

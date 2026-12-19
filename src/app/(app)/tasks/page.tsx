@@ -2,10 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ClipboardList, Plus, Search } from "lucide-react";
+import { ClipboardList, Plus } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
-import { Empty, ErrorBox, LoadingList, PageHeader } from "@/components/common";
-import { Input } from "@/components/ui/input";
+import { Empty, ErrorBox, FilterBar, LoadingList, PageHeader, SearchInput } from "@/components/common";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { TaskCard } from "@/components/task-card";
@@ -29,15 +28,12 @@ export default function TasksPage() {
   });
   const areas = useApi<{ areas: AreaDTO[] }>("/api/areas");
   const { data, error, loading } = useApi<{ tasks: TaskDTO[] }>(`/api/tasks${qs({ ...f, overdue: f.overdue ? 1 : undefined })}`);
+  const active = [f.status !== "open", f.type, f.priority, f.areaId, f.assigneeId, f.overdue].filter(Boolean).length;
 
   return (
     <>
       <PageHeader title="დავალებები" description="მოვლის სამუშაოების მართვა" actions={<Button asChild><Link href="/tasks/new"><Plus /> ახალი დავალება</Link></Button>} />
-      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-9" placeholder="ძებნა" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
-        </div>
+      <FilterBar className="md:grid-cols-2 lg:grid-cols-4" active={active} search={<SearchInput aria-label="ძებნა" placeholder="ძებნა" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />}>
         <NativeSelect value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
           <option value="open">ღია (ყველა აქტიური)</option>
           <option value="">ყველა სტატუსი</option>
@@ -59,9 +55,9 @@ export default function TasksPage() {
         {user && user.role !== "employee" && <AssigneeSelect value={f.assigneeId} onChange={(assigneeId) => setF({ ...f, assigneeId })} emptyLabel="ყველა შემსრულებელი" />}
         <label className="flex h-11 items-center gap-2 rounded-xl border bg-card px-3 text-sm md:h-10">
           <input type="checkbox" checked={f.overdue} onChange={(e) => setF({ ...f, overdue: e.target.checked })} className="accent-primary" />
-          მხოლოდ ვადაგადაცილებული
+          მხოლოდ ვადაგასული
         </label>
-      </div>
+      </FilterBar>
       {error && <ErrorBox message={error} />}
       {loading && !data ? <LoadingList /> : !data?.tasks.length ? <Empty icon={ClipboardList} title="დავალებები ვერ მოიძებნა" /> : (
         <div className="grid gap-2 lg:grid-cols-2">{data.tasks.map((t) => <TaskCard key={t._id} task={t} />)}</div>

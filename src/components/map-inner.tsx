@@ -5,7 +5,7 @@ import L from "leaflet";
 import { DEFAULT_CENTER } from "@/lib/constants";
 import type { GeoPoint } from "@/lib/types";
 
-export type MapMarker = GeoPoint & { id: string; label?: string; href?: string; color?: string };
+export type MapMarker = GeoPoint & { id: string; label?: string; href?: string; color?: string; radius?: number };
 
 function FitBounds({ points }: { points: GeoPoint[] }) {
   const map = useMap();
@@ -38,8 +38,8 @@ export default function MapInner({
           <CircleMarker
             key={m.id}
             center={[m.lat, m.lng]}
-            radius={8}
-            pathOptions={{ color: "#fff", weight: 2, fillColor: m.color ?? "#16a34a", fillOpacity: 0.95 }}
+            radius={m.radius ?? 8}
+            pathOptions={{ color: "#0d1a10", weight: 2, fillColor: m.color ?? "#c8e64a", fillOpacity: 0.95 }}
           >
             {m.label && (
               <Popup>

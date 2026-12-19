@@ -20,11 +20,13 @@ import { fmtDate, isOverdue } from "@/lib/format";
 import type { AreaDTO, PlantDTO, ScheduleDTO, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PlantThumb, seedOf } from "@/components/plant-art";
+import { useConfirm } from "@/components/confirm";
 
 type AreaResp = { area: AreaDTO; managers: { _id: string; name: string }[]; healthCounts: Partial<Record<HealthStatus, number>>; canManage: boolean };
 const MARKER_COLORS: Record<HealthStatus, string> = { healthy: "#16a34a", newly_planted: "#84cc16", damaged: "#f59e0b", dried_out: "#dc2626" };
 
 export default function AreaDetailPage() {
+  const [ask, confirmDialog] = useConfirm();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { isAdmin, canManage: roleCanManage } = useUser();
@@ -40,7 +42,7 @@ export default function AreaDetailPage() {
   const { area: a, managers, healthCounts, canManage } = area.data;
 
   async function remove() {
-    if (!confirm(`წავშალოთ "${a.name}"?`)) return;
+    if (!(await ask({ title: `წავშალოთ "${a.name}"?` }))) return;
     try {
       await api(`/api/areas/${id}`, { method: "DELETE" });
       toast.success("წაიშალა");
@@ -57,6 +59,7 @@ export default function AreaDetailPage() {
 
   return (
     <>
+      {confirmDialog}
       <PageHeader
         back="/areas"
         title={<span className="flex flex-wrap items-center gap-2">{a.name} <Badge variant="secondary">{AREA_TYPE_LABELS[a.type]}</Badge></span>}

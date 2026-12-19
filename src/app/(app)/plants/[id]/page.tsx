@@ -21,6 +21,7 @@ import { fmtDate, fmtDateTime, isOverdue } from "@/lib/format";
 import type { HealthLogDTO, PlantDTO, ScheduleDTO, SpeciesDTO, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PhotoScan } from "@/components/photo-scan";
+import { useConfirm } from "@/components/confirm";
 
 type Resp = {
   plant: PlantDTO;
@@ -34,6 +35,7 @@ type Resp = {
 };
 
 export default function PlantDetailPage() {
+  const [ask, confirmDialog] = useConfirm();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user } = useUser();
@@ -47,7 +49,7 @@ export default function PlantDetailPage() {
   const heroPhoto = healthLogs.find((l) => l.photoId)?.photoId ?? recentTasks.find((t) => t.photoIds?.length)?.photoIds[0];
 
   async function remove() {
-    if (!confirm(`წავშალოთ ${p.tagId}? ისტორიაც წაიშლება.`)) return;
+    if (!(await ask({ title: `წავშალოთ ${p.tagId}?`, description: "მცენარის ჯანმრთელობის ისტორიაც წაიშლება." }))) return;
     try {
       await api(`/api/plants/${p._id}`, { method: "DELETE" });
       toast.success("წაიშალა");
@@ -59,6 +61,7 @@ export default function PlantDetailPage() {
 
   return (
     <>
+      {confirmDialog}
       <section className="-mx-4 mb-4 rounded-b-[2rem] border-b border-white/10 bg-black/25 backdrop-blur-xl px-5 pt-2 pb-6 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
         <div className="flex items-center gap-2">
           <Link href={`/areas/${area._id}`} aria-label="უკან" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
@@ -91,7 +94,7 @@ export default function PlantDetailPage() {
         </div>
         <h1 className="mt-7 text-[2rem] leading-[1.08] md:text-5xl">{species?.name ?? p.tagId}</h1>
         {species?.latinName && <p className="mt-1 text-forest-foreground/70 italic">{species.latinName}</p>}
-        <p className="mt-2 inline-flex items-center gap-1 text-sm text-forest-foreground/85"><MapPin className="size-4 text-lime" /> <Link className="underline underline-offset-2" href={`/areas/${area._id}`}>{area.name}</Link>{area.address ? ` · ${area.address}` : ""}</p>
+        <p className="mt-2 inline-flex items-center gap-1 text-sm text-forest-foreground/85"><MapPin className="size-4" /> <Link className="underline underline-offset-2" href={`/areas/${area._id}`}>{area.name}</Link>{area.address ? ` · ${area.address}` : ""}</p>
         {/* the two things anyone standing at the tree can do, right where the scan lands */}
         <div className="mt-5 flex flex-wrap gap-2">
           <HealthDialog plantId={p._id} current={p.health} onDone={reload} />
@@ -121,14 +124,28 @@ export default function PlantDetailPage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3">
-            <QrImage tagId={p.tagId} size={180} />
-            <p className="font-mono text-lg font-bold tracking-wider">{p.tagId}</p>
-            <QrDownload tagId={p.tagId} />
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-2">
+        {/* the label QR is for whoever prints tags: hidden for field crews, folded away on phones */}
+        {user?.role !== "employee" && (
+          <>
+            <Card className="max-md:hidden">
+              <CardContent className="flex flex-col items-center gap-3">
+                <QrImage tagId={p.tagId} size={180} />
+                <p className="font-mono text-lg font-bold tracking-wider">{p.tagId}</p>
+                <QrDownload tagId={p.tagId} />
+              </CardContent>
+            </Card>
+            <details className="surface p-4 md:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
+                QR ეტიკეტი <span className="font-mono text-sm text-muted-foreground">{p.tagId}</span>
+              </summary>
+              <div className="mt-4 flex flex-col items-center gap-3">
+                <QrImage tagId={p.tagId} size={180} />
+                <QrDownload tagId={p.tagId} />
+              </div>
+            </details>
+          </>
+        )}
+        <Card className={user?.role === "employee" ? "lg:col-span-3" : "lg:col-span-2"}>
           <CardHeader><CardTitle className="text-lg font-extrabold">ინფორმაცია</CardTitle></CardHeader>
           <CardContent>
             <ul className="divide-y text-sm">
@@ -143,7 +160,7 @@ export default function PlantDetailPage() {
                   <Icon className="size-[18px] text-muted-foreground" />
                   <span className="flex-1">{label}</span>
                   <span className={cn("tabular-nums text-muted-foreground", late && "font-semibold text-red-300")}>{value}</span>
-                  <span className={cn("size-2 rounded-full", late ? "bg-red-500" : "bg-lime")} />
+                  <span className={cn("size-2 rounded-full", late ? "bg-red-500" : "bg-foreground")} />
                 </li>
               ))}
             </ul>
@@ -170,7 +187,7 @@ export default function PlantDetailPage() {
             <ol className="relative space-y-4 border-l pl-5">
               {healthLogs.map((l) => (
                 <li key={l._id} className="relative">
-                  <span className="absolute top-1.5 -left-[27px] size-3 rounded-full bg-lime ring-4 ring-background" />
+                  <span className="absolute top-1.5 -left-[27px] size-3 rounded-full border border-hairline bg-foreground ring-4 ring-background" />
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <HealthBadge status={l.status} />
                     {l.previousStatus && l.previousStatus !== l.status && <span className="text-xs text-muted-foreground">(იყო: {HEALTH_LABELS[l.previousStatus]})</span>}

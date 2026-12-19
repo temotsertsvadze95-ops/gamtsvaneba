@@ -11,3 +11,32 @@ All photos are from Unsplash, used under the Unsplash License (free for commerci
 | tree.jpg | Wolfgang Hasselmann | https://unsplash.com/photos/cNmHtjahGxo |
 | leaf-veins.jpg | Pascal Debrunner | https://unsplash.com/photos/01BrrHZcWhQ |
 | monstera-dark.jpg | Gilles Lambert | https://unsplash.com/photos/mSK5nNsAsLY |
+
+## Field photos (public/photos/field)
+
+| File | Photographer | Source |
+|---|---|---|
+| field/tree-0.jpg | Daniela Paola Alchapar | https://unsplash.com/photos/GYlMet4kcKw |
+| field/tree-1.jpg | Ben Marler | https://unsplash.com/photos/x-3ay5kVJ0o |
+| field/tree-2.jpg | Dorsa Fathollahi | https://unsplash.com/photos/DgOqMA9m-pc |
+| field/damaged-0.jpg | あま あわれ | https://unsplash.com/photos/e1Ry8FdZME0 |
+| field/damaged-1.jpg | John Cameron | https://unsplash.com/photos/EVhuJCqYLxM |
+| field/damaged-2.jpg | Conservation Commons | https://unsplash.com/photos/OOP7MFyWfUo |
+| field/dried-0.jpg | Meg | https://unsplash.com/photos/nJ0F_s-e8xk |
+| field/dried-1.jpg | Mitchell Luo | https://unsplash.com/photos/Z3YvffvaSGg |
+| field/dried-2.jpg | Ron Szalata | https://unsplash.com/photos/dWM4Q-fbD88 |
+| field/sapling-0.jpg | Hussein Horack | https://unsplash.com/photos/rabDLzhT2ro |
+| field/sapling-1.jpg | George Bakos | https://unsplash.com/photos/SEFaaIjrjZA |
+| field/sapling-2.jpg | sq lim | https://unsplash.com/photos/UK9XKBLbwBA |
+| field/flowers-0.jpg | Hannah Schmude | https://unsplash.com/photos/un0Sk1exDgo |
+| field/flowers-1.jpg | Se. Tsuchiya | https://unsplash.com/photos/ruK9fTDiD70 |
+| field/flowers-2.jpg | Ronin | https://unsplash.com/photos/_GWvOS6LEgQ |
+| field/lawn-0.jpg | MV Vacation | https://unsplash.com/photos/zXH4Y7bRu3Y |
+| field/lawn-1.jpg | Michael Smith | https://unsplash.com/photos/1MNJ9y1Wr50 |
+| field/lawn-2.jpg | Carl Tronders | https://unsplash.com/photos/YhxOrHGrQQc |
+| field/pruned-0.jpg | Dmytro Glazunov | https://unsplash.com/photos/KBiETehYWdU |
+| field/pruned-1.jpg | Scott Precious | https://unsplash.com/photos/ChgvIm7GtzU |
+| field/pruned-2.jpg | henry perks | https://unsplash.com/photos/uaKF5IZVcGc |
+| field/pipe-0.jpg | Methi SOMÇAĞ | https://unsplash.com/photos/AymI2mt9wRY |
+| field/pipe-1.jpg | Marc Pell | https://unsplash.com/photos/3f7AWW0YWAA |
+| field/pipe-2.jpg | Murat Ts. | https://unsplash.com/photos/isllXsJhCr8 |

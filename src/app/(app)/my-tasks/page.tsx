@@ -24,7 +24,7 @@ export default function MyTasksPage() {
     const tasks = data?.tasks ?? [];
     if (tab === "completed") return [{ title: "", items: tasks }];
     return [
-      { title: "ვადაგადაცილებული", items: tasks.filter((t) => isOverdue(t.dueDate)) },
+      { title: "ვადაგასული", items: tasks.filter((t) => isOverdue(t.dueDate)) },
       { title: "დღეს", items: tasks.filter((t) => isToday(new Date(t.dueDate))) },
       { title: "მომავალი", items: tasks.filter((t) => isAfter(new Date(t.dueDate), endOfDay(new Date()))) },
     ].filter((g) => g.items.length);
@@ -35,7 +35,7 @@ export default function MyTasksPage() {
       <PageHeader
         title="ჩემი დავალებები"
         description="დანიშნული სამუშაოები და მოვლის გრაფიკი"
-        actions={<Button asChild variant="outline"><Link href="/scan"><QrCode /> სკანირება</Link></Button>}
+        actions={<Button asChild variant="outline"><Link href="/scan"><QrCode /> სკანერი</Link></Button>}
       />
       <div className="mb-4 inline-flex rounded-full border border-white/12 bg-card p-1 backdrop-blur-md">
         {TABS.map((t) => (
@@ -58,7 +58,7 @@ export default function MyTasksPage() {
           {groups.map((g) => (
             <section key={g.title}>
               {g.title && (
-                <h2 className={cn("mb-3 text-lg font-extrabold", g.title === "ვადაგადაცილებული" && "text-red-300")}>
+                <h2 className={cn("mb-3 text-lg font-extrabold", g.title === "ვადაგასული" && "text-red-300")}>
                   {g.title} <span className="text-muted-foreground">({g.items.length})</span>
                 </h2>
               )}
