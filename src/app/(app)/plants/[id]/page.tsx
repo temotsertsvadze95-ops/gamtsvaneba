@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, MapPin, Pencil, Plus, ShieldAlert, Trash2, Repeat, Sprout, Leaf, History, CalendarCheck, CalendarPlus } from "lucide-react";
+import { AlertTriangle, CalendarClock, CheckCircle2, MapPin, Pencil, Plus, ShieldAlert, Trash2, Repeat, Sprout, Leaf, History, CalendarCheck, CalendarPlus, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
 import { Empty, ErrorBox, HealthBadge, LoadingList } from "@/components/common";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QrDownload, QrImage } from "@/components/qr";
@@ -16,11 +15,12 @@ import { ScheduleDialog } from "@/components/schedule-dialog";
 import { photoUrl } from "@/components/photos";
 import { useUser } from "@/components/user-provider";
 import { api } from "@/lib/fetcher";
-import { HEALTH_BADGE, HEALTH_LABELS, PLANT_KIND_LABELS, TASK_TYPE_LABELS } from "@/lib/constants";
+import { HEALTH_LABELS, PLANT_KIND_LABELS, TASK_TYPE_LABELS } from "@/lib/constants";
 import { fmtDate, fmtDateTime, isOverdue } from "@/lib/format";
 import type { HealthLogDTO, PlantDTO, ScheduleDTO, SpeciesDTO, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { PhotoScan } from "@/components/photo-scan";
+import { PhotoScan, type PhotoKey } from "@/components/photo-scan";
+import { FrostHero, FRAME, RAIL, SQUIRCLE } from "@/components/frost-hero";
 import { useConfirm } from "@/components/confirm";
 
 type Resp = {
@@ -34,6 +34,9 @@ type Resp = {
   canManage: boolean;
 };
 
+// the warm forest the plant page opens on (photo credit shown in the header)
+const GROUND = { src: "/photos/forest/grove.jpg", by: "Ivy Tang", site: "Unsplash" };
+
 export default function PlantDetailPage() {
   const [ask, confirmDialog] = useConfirm();
   const { id } = useParams<{ id: string }>();
@@ -46,6 +49,8 @@ export default function PlantDetailPage() {
   const { plant: p, area, species, healthLogs, openTasks, recentTasks, schedules, canManage } = data;
   const myTasks = openTasks.filter((t) => t.assigneeId === user?._id);
   // newest field photo of this plant leads the page
+  // the ground photo and the reference frame follow the kind of plant
+  const frame: PhotoKey = species?.kind === "tree" ? "tree" : species?.kind === "grass" ? "leaves" : "sprout";
   const heroPhoto = healthLogs.find((l) => l.photoId)?.photoId ?? recentTasks.find((t) => t.photoIds?.length)?.photoIds[0];
 
   async function remove() {
@@ -62,45 +67,51 @@ export default function PlantDetailPage() {
   return (
     <>
       {confirmDialog}
-      <section className="-mx-4 mb-4 rounded-b-[2rem] border-b border-white/10 bg-black/25 backdrop-blur-xl px-5 pt-2 pb-6 text-forest-foreground md:mx-0 md:rounded-[2rem] md:p-8">
-        <div className="flex items-center gap-2">
-          <Link href={`/areas/${area._id}`} aria-label="უკან" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
-          <span className="flex-1 text-center font-mono text-sm font-bold tracking-wider text-forest-foreground/80">{p.tagId}</span>
-          {canManage ? (
-            <div className="flex gap-1.5">
-              <Link href={`/plants/${p._id}/edit`} aria-label="რედაქტირება" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><Pencil className="size-5" /></Link>
-              <button onClick={remove} aria-label="წაშლა" className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/15"><Trash2 className="size-5" /></button>
-            </div>
-          ) : <span className="size-11" />}
-        </div>
-        <div className="relative mt-4">
-          {heroPhoto ? (
-            // the crew's newest photo of this very plant leads: it shows its real condition
-            <a href={photoUrl(heroPhoto)} target="_blank" rel="noreferrer" className="relative block overflow-hidden rounded-3xl border border-white/10">
+      <FrostHero
+        ground={GROUND.src}
+        credit={<>ფოტო: <b className="font-semibold text-white">{GROUND.by}</b> · {GROUND.site}</>}
+        groundClassName={cn(p.health === "dried_out" && "grayscale-[0.6] sepia-[0.5]")}
+        back={`/areas/${area._id}`}
+        corner={<span className="font-mono tracking-wider">{p.tagId}</span>}
+        topRight={canManage && <Link href={`/plants/${p._id}/edit`} aria-label="რედაქტირება" className={SQUIRCLE}><Pencil /></Link>}
+        bottomRight={<Link href="/scan" aria-label="სკანერი" className={SQUIRCLE}><QrCode /></Link>}
+        title={species?.name ?? p.tagId}
+        side={<>
+          <p className="text-xl leading-tight font-light md:text-2xl">– {HEALTH_LABELS[p.health]}<br /><Link href={`/areas/${area._id}`} className="underline-offset-4 hover:underline">{area.name}</Link></p>
+          <p className="text-xs leading-relaxed text-white/85">
+            {p.lastMaintenanceAt && <>ბოლო მოვლა <b className="font-semibold text-white">{fmtDate(p.lastMaintenanceAt)}</b><br /></>}
+            {p.nextMaintenanceAt && <>შემდეგი <b className="font-semibold text-white">{fmtDate(p.nextMaintenanceAt)}</b><br /></>}
+            {area.address && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{area.address}</span>}
+          </p>
+        </>}
+        frames={[
+          // a reference photo of this kind of plant, then the crew's newest photo of this very one
+          <PhotoScan key="ref" photo={frame} align={species?.kind === "tree" ? "xMidYMid" : "xMidYMax"} className={FRAME} artClassName={cn(p.health === "dried_out" && "grayscale-[0.6] sepia-[0.5]")} />,
+          heroPhoto ? (
+            <a key="field" href={photoUrl(heroPhoto)} target="_blank" rel="noreferrer" className={cn(FRAME, "relative block")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photoUrl(heroPhoto)} alt={`${species?.name ?? p.tagId} — ბოლო საველე ფოტო`} className="aspect-[4/3] w-full object-cover md:aspect-[21/9]" />
-              <span className="absolute top-3 left-3 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-xs font-semibold backdrop-blur-xl">ბოლო საველე ფოტო</span>
+              <img src={photoUrl(heroPhoto)} alt={`${species?.name ?? p.tagId} — ბოლო საველე ფოტო`} className="size-full object-cover" />
+              <span className="absolute bottom-2 left-2 rounded-full bg-black/45 px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-md">ბოლო საველე ფოტო</span>
             </a>
           ) : (
-            // no field photo yet: a reference photo of this kind of plant under analysis
-            <PhotoScan
-              photo={species?.kind === "tree" ? "tree" : species?.kind === "grass" ? "leaves" : "sprout"}
-              align={species?.kind === "tree" ? "xMidYMid" : "xMidYMax"}
-              className="aspect-[4/3] w-full rounded-3xl border border-white/10 md:aspect-[21/9]"
-              artClassName={cn(p.health === "dried_out" && "grayscale-[0.6] sepia-[0.5]")}
-            />
-          )}
-          <Badge variant={HEALTH_BADGE[p.health]} className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-sm font-bold shadow-md">{HEALTH_LABELS[p.health]}</Badge>
-        </div>
-        <h1 className="mt-7 text-[2rem] leading-[1.08] md:text-5xl">{species?.name ?? p.tagId}</h1>
-        {species?.latinName && <p className="mt-1 text-forest-foreground/70 italic">{species.latinName}</p>}
-        <p className="mt-2 inline-flex items-center gap-1 text-sm text-forest-foreground/85"><MapPin className="size-4" /> <Link className="underline underline-offset-2" href={`/areas/${area._id}`}>{area.name}</Link>{area.address ? ` · ${area.address}` : ""}</p>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key="field" src="/photos/forest/canopy.jpg" alt="" className={cn(FRAME, "size-full object-cover")} />
+          ),
+        ]}
+        rail={<>
+          <Link href={`/issues/new?plantId=${p._id}`} aria-label="პრობლემის შეტყობინება" className={RAIL}><ShieldAlert className="size-5" /></Link>
+          <Link href={`/areas/${area._id}`} aria-label="ტერიტორია" className={RAIL}><MapPin className="size-5" /></Link>
+          {canManage && <button onClick={remove} aria-label="წაშლა" className={RAIL}><Trash2 className="size-5" /></button>}
+        </>}
+      >
+        {species?.latinName && <p className="mt-2 text-white/75 italic">{species.latinName}</p>}
+        {(p.notes || species?.notes) && <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-justify text-white/85">{p.notes || species?.notes}</p>}
         {/* the two things anyone standing at the tree can do, right where the scan lands */}
         <div className="mt-5 flex flex-wrap gap-2">
           <HealthDialog plantId={p._id} current={p.health} onDone={reload} />
-          <Button asChild variant="ghost" className="bg-white/10 text-forest-foreground hover:bg-white/15 hover:text-forest-foreground"><Link href={`/issues/new?plantId=${p._id}`}><ShieldAlert /> პრობლემა</Link></Button>
+          <Button asChild variant="ghost" className="bg-white/15 text-white hover:bg-white/25 hover:text-white"><Link href={`/issues/new?plantId=${p._id}`}><ShieldAlert /> პრობლემა</Link></Button>
         </div>
-      </section>
+      </FrostHero>
 
       {/* Required actions — what the employee in front of the tree needs to do */}
       <section className="mb-6">
