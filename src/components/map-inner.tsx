@@ -5,7 +5,7 @@ import L from "leaflet";
 import { DEFAULT_CENTER } from "@/lib/constants";
 import type { GeoPoint } from "@/lib/types";
 
-export type MapMarker = GeoPoint & { id: string; label?: string; href?: string; color?: string };
+export type MapMarker = GeoPoint & { id: string; label?: string; href?: string; color?: string; radius?: number };
 
 function FitBounds({ points }: { points: GeoPoint[] }) {
   const map = useMap();
@@ -26,7 +26,7 @@ export default function MapInner({
 }: { markers?: MapMarker[]; height?: number; onPick?: (p: GeoPoint) => void; picked?: GeoPoint | null }) {
   const pts = picked ? [picked] : markers;
   return (
-    <div style={{ height }} className="overflow-hidden rounded-xl border">
+    <div style={{ height }} className="overflow-hidden rounded-3xl">
       <MapContainer center={DEFAULT_CENTER} zoom={12} scrollWheelZoom className="size-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -38,8 +38,8 @@ export default function MapInner({
           <CircleMarker
             key={m.id}
             center={[m.lat, m.lng]}
-            radius={8}
-            pathOptions={{ color: "#fff", weight: 2, fillColor: m.color ?? "#16a34a", fillOpacity: 0.95 }}
+            radius={m.radius ?? 8}
+            pathOptions={{ color: "#0d1a10", weight: 2, fillColor: m.color ?? "#c8e64a", fillOpacity: 0.95 }}
           >
             {m.label && (
               <Popup>

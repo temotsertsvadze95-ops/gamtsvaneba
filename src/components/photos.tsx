@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "./common";
 
 export function photoUrl(id: string) {
-  return `/api/photos/${id}`;
+  // ?v bumps browsers past the year-long immutable cache after demo photos are regraded
+  return `/api/photos/${id}?v=3`;
 }
 
 /** Take/upload photos; uploads immediately to GridFS and reports ids */
-export function PhotoPicker({ value, onChange, max = 5, label = "ფოტოს დამატება" }: {
-  value: string[]; onChange: (ids: string[]) => void; max?: number; label?: string;
+export function PhotoPicker({ id, value, onChange, max = 5, label = "ფოტოს დამატება", primary = false }: {
+  id?: string; value: string[]; onChange: (ids: string[]) => void; max?: number; label?: string; primary?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(0);
@@ -45,10 +46,10 @@ export function PhotoPicker({ value, onChange, max = 5, label = "ფოტოს
             <button
               type="button"
               onClick={() => onChange(value.filter((v) => v !== id))}
-              className="absolute top-1 right-1 rounded-full bg-black/60 p-0.5 text-white"
-              aria-label="წაშლა"
+              className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-black/70 text-white after:absolute after:-inset-1.5"
+              aria-label="ფოტოს წაშლა"
             >
-              <X className="size-3" />
+              <X className="size-4" />
             </button>
           </div>
         ))}
@@ -59,7 +60,7 @@ export function PhotoPicker({ value, onChange, max = 5, label = "ფოტოს
         ))}
       </div>
       {value.length < max && (
-        <Button type="button" variant="outline" onClick={() => input.current?.click()} disabled={busy > 0}>
+        <Button id={id} type="button" variant={primary ? "default" : "outline"} size="lg" className={primary ? undefined : "border-primary/50"} onClick={() => input.current?.click()} disabled={busy > 0}>
           <Camera /> {label}
         </Button>
       )}

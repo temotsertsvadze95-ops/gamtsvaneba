@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { api } from "@/lib/fetcher";
 import { PLANT_KINDS, PLANT_KIND_LABELS, type PlantKind } from "@/lib/constants";
 import type { SpeciesDTO } from "@/lib/types";
+import { useConfirm } from "@/components/confirm";
 
 const INTERVALS = [
   ["wateringDays", "მორწყვა"],
@@ -23,12 +24,13 @@ const INTERVALS = [
 ] as const;
 
 export default function SpeciesPage() {
+  const [ask, confirmDialog] = useConfirm();
   const { isAdmin } = useUser();
   const { data, error, reload } = useApi<{ species: SpeciesDTO[] }>("/api/species");
   const [editing, setEditing] = useState<SpeciesDTO | "new" | null>(null);
 
   async function remove(s: SpeciesDTO) {
-    if (!confirm(`წავშალოთ "${s.name}"?`)) return;
+    if (!(await ask({ title: `წავშალოთ "${s.name}"?` }))) return;
     try {
       await api(`/api/species/${s._id}`, { method: "DELETE" });
       reload();
@@ -39,9 +41,10 @@ export default function SpeciesPage() {
 
   return (
     <>
-      <PageHeader
+      {confirmDialog}
+      <PageHeader photo="leaves"
         title="სახეობების კატალოგი"
-        description="მოვლის ნაგულისხმევი ინტერვალები (დღეებში) გამოიყენება გრაფიკების შექმნისას"
+        description="რამდენ დღეში ერთხელ სჭირდება მოვლა. ახალ გრაფიკს ეს ვადები ავტომატურად შეევსება"
         actions={isAdmin && <Button onClick={() => setEditing("new")}><Plus /> სახეობა</Button>}
       />
       {error && <ErrorBox message={error} />}
@@ -50,7 +53,7 @@ export default function SpeciesPage() {
         {/* phones: one card per species */}
         <div className="space-y-2 md:hidden">
           {data.species.map((s) => (
-            <div key={s._id} className="rounded-xl border bg-card p-3">
+            <div key={s._id} className="surface p-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{s.name} <span className="text-xs font-normal text-muted-foreground">· {PLANT_KIND_LABELS[s.kind]}</span></p>
@@ -58,8 +61,8 @@ export default function SpeciesPage() {
                 </div>
                 {isAdmin && (
                   <div className="flex shrink-0">
-                    <Button size="icon" variant="ghost" onClick={() => setEditing(s)}><Pencil /></Button>
-                    <Button size="icon" variant="ghost" onClick={() => remove(s)}><Trash2 /></Button>
+                    <Button size="icon" variant="ghost" onClick={() => setEditing(s)} aria-label="რედაქტირება"><Pencil /></Button>
+                    <Button size="icon" variant="ghost" onClick={() => remove(s)} aria-label="წაშლა"><Trash2 /></Button>
                   </div>
                 )}
               </div>
@@ -71,7 +74,7 @@ export default function SpeciesPage() {
             </div>
           ))}
         </div>
-        <div className="hidden rounded-xl border bg-card md:block">
+        <div className="hidden surface md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -88,8 +91,8 @@ export default function SpeciesPage() {
                   {INTERVALS.map(([k]) => <TableCell key={k}>{s[k] ?? "—"}</TableCell>)}
                   {isAdmin && (
                     <TableCell className="text-right whitespace-nowrap">
-                      <Button size="icon" variant="ghost" onClick={() => setEditing(s)}><Pencil /></Button>
-                      <Button size="icon" variant="ghost" onClick={() => remove(s)}><Trash2 /></Button>
+                      <Button size="icon" variant="ghost" onClick={() => setEditing(s)} aria-label="რედაქტირება"><Pencil /></Button>
+                      <Button size="icon" variant="ghost" onClick={() => remove(s)} aria-label="წაშლა"><Trash2 /></Button>
                     </TableCell>
                   )}
                 </TableRow>

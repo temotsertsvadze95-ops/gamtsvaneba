@@ -28,22 +28,22 @@ export default function NotificationsPage() {
       />
       {error && <ErrorBox message={error} />}
       {!data ? <LoadingList /> : !data.notifications.length ? <Empty icon={Bell} title="შეტყობინებები არ არის" /> : (
-        <div className="divide-y rounded-xl border bg-card">
+        <div className="divide-y overflow-hidden surface">
           {data.notifications.map((n) => {
             const body = (
               <div className={cn("flex gap-3 p-4", !n.read && "bg-accent/40")}>
-                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-primary")} />
+                <span className={cn("mt-1 size-2.5 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-lime ring-2 ring-lime/30")} />
                 <div className="min-w-0 flex-1">
                   <p className={cn("text-sm", !n.read && "font-medium")}>{n.title}</p>
                   {n.body && <p className="truncate text-sm text-muted-foreground">{n.body}</p>}
-                  <p className="mt-0.5 text-xs text-muted-foreground">{fmtAgo(n.createdAt)}</p>
+                  <p className="mt-0.5 text-[13px] text-muted-foreground">{fmtAgo(n.createdAt)}</p>
                 </div>
               </div>
             );
             return n.link ? (
               <Link key={n._id} href={n.link} onClick={() => !n.read && markRead([n._id])} className="block hover:bg-accent/30">{body}</Link>
             ) : (
-              <div key={n._id} onClick={() => !n.read && markRead([n._id])}>{body}</div>
+              <button key={n._id} type="button" onClick={() => !n.read && markRead([n._id])} className="block w-full text-left hover:bg-accent/30">{body}</button>
             );
           })}
         </div>

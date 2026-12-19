@@ -14,8 +14,10 @@ import "server-only";
 import { ObjectId, type Db } from "mongodb";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "crypto";
+import { readFileSync } from "fs";
+import path from "path";
 import { savePhotosBulk } from "./photo-store";
-import { samplePhoto, type PhotoScene } from "./sample-photo";
+import type { PhotoScene } from "./sample-photo";
 import { TASK_TYPE_LABELS, type HealthStatus, type Priority, type TaskStatus, type TaskType } from "./constants";
 
 export const DEMO_PASSWORD = "Demo12345";
@@ -84,9 +86,10 @@ export async function seedDemoData(db: Db): Promise<DemoSeedSummary> {
   const photo = (scene: PhotoScene, by: ObjectId, when: Date) => {
     const variant = photoQueue.length % 3;
     const key = `${scene}:${variant}`;
-    if (!imageCache.has(key)) imageCache.set(key, samplePhoto(scene, variant));
+    // graded field photos (public/photos/field): three per scene
+    if (!imageCache.has(key)) imageCache.set(key, readFileSync(path.join(process.cwd(), "public/photos/field", `${scene}-${variant}.jpg`)));
     const id = new ObjectId();
-    photoQueue.push({ id, buffer: imageCache.get(key)!, filename: `${scene}-${photoQueue.length + 1}.png`, contentType: "image/png", metadata: { uploadedBy: by, demo: true, uploadDate: when } });
+    photoQueue.push({ id, buffer: imageCache.get(key)!, filename: `${scene}-${photoQueue.length + 1}.jpg`, contentType: "image/jpeg", metadata: { uploadedBy: by, demo: true, uploadDate: when } });
     return id;
   };
 
@@ -207,7 +210,7 @@ export async function seedDemoData(db: Db): Promise<DemoSeedSummary> {
   const tasks: TaskSeed[] = [];
   const schedules: ScheduleSeed[] = [];
   const sceneFor: Record<TaskType, PhotoScene[]> = {
-    watering: ["lawn"], spraying: ["tree"], fertilizing: ["flowers", "tree"], pruning: ["pruned"], replacement: ["sapling"], inspection: ["tree", "pruned"],
+    watering: ["pipe"], spraying: ["tree"], fertilizing: ["flowers", "tree"], pruning: ["pruned"], replacement: ["sapling"], inspection: ["tree", "pruned"],
   };
   const doneNotes: Record<TaskType, string[]> = {
     watering: ["მოირწყა მთელი ტერიტორია", "მორწყვა შესრულდა, სარწყავი სისტემა გამართულია", "ხელით მოირწყა ახალი ნერგები"],

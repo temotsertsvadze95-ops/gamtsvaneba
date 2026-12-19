@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Html5Qrcode } from "html5-qrcode";
 import { CameraOff } from "lucide-react";
 
-/** Camera QR scanner (rear camera). Calls onResult once per distinct code. */
+/** Camera QR scanner (rear camera). Calls onResult for a code, then ignores that same code for 4s. */
 export default function QrScanner({ onResult }: { onResult: (text: string) => void }) {
   const ref = useRef<Html5Qrcode | null>(null);
-  const last = useRef<string>("");
+  const last = useRef({ text: "", at: 0 });
   const cb = useRef(onResult);
   const [err, setErr] = useState<string | null>(null);
 
@@ -26,8 +26,10 @@ export default function QrScanner({ onResult }: { onResult: (text: string) => vo
           { facingMode: "environment" },
           { fps: 10, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.7); return { width: s, height: s }; } },
           (text) => {
-            if (text === last.current) return;
-            last.current = text;
+            // time-based, so the same label can be scanned again after a failed lookup
+            const now = Date.now();
+            if (text === last.current.text && now - last.current.at < 4000) return;
+            last.current = { text, at: now };
             cb.current(text);
           },
           () => {}

@@ -1,4 +1,5 @@
 "use client";
+import { safeFetch } from "./fetcher";
 
 /** Downscale + re-encode an image in the browser so uploads stay well under Vercel's 4.5 MB body limit */
 export async function compressImage(file: File, maxSide = 1600, quality = 0.82): Promise<Blob> {
@@ -20,10 +21,10 @@ export async function uploadPhoto(file: File, context?: string): Promise<string>
   const fd = new FormData();
   fd.append("file", new File([blob], (file.name || "photo").replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }));
   if (context) fd.append("context", context);
-  let res = await fetch("/api/photos", { method: "POST", body: fd, credentials: "same-origin" });
+  let res = await safeFetch("/api/photos", { method: "POST", body: fd, credentials: "same-origin" });
   if (res.status === 401) {
-    await fetch("/api/auth/refresh", { method: "POST" });
-    res = await fetch("/api/photos", { method: "POST", body: fd, credentials: "same-origin" });
+    await safeFetch("/api/auth/refresh", { method: "POST" });
+    res = await safeFetch("/api/photos", { method: "POST", body: fd, credentials: "same-origin" });
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ?? "ფოტოს ატვირთვა ვერ მოხერხდა");

@@ -36,9 +36,16 @@ export const HEALTH_LABELS: Record<HealthStatus, string> = {
   damaged: "დაზიანებული",
   dried_out: "გამხმარი",
 };
-export const HEALTH_BADGE: Record<HealthStatus, "green" | "lime" | "amber" | "red"> = {
-  healthy: "green",
-  newly_planted: "lime",
+/** Fill colour of each health state in bars and dots (matches HEALTH_BADGE and the PlantThumb ring). */
+export const HEALTH_FILL: Record<HealthStatus, string> = {
+  healthy: "bg-lime",
+  newly_planted: "bg-sky-300",
+  damaged: "bg-amber-400",
+  dried_out: "bg-red-500",
+};
+export const HEALTH_BADGE: Record<HealthStatus, "lime" | "blue" | "amber" | "red"> = {
+  healthy: "lime",
+  newly_planted: "blue",
   damaged: "amber",
   dried_out: "red",
 };
@@ -74,10 +81,11 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   medium: "საშუალო",
   high: "მაღალი",
 };
-export const PRIORITY_BADGE: Record<Priority, "stone" | "amber" | "red"> = {
+// priority stays neutral: red is reserved for overdue work and dried-out plants
+export const PRIORITY_BADGE: Record<Priority, "stone" | "strong"> = {
   low: "stone",
-  medium: "amber",
-  high: "red",
+  medium: "stone",
+  high: "strong",
 };
 
 export const ISSUE_STATUSES = ["open", "resolved"] as const;

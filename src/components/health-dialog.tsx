@@ -38,7 +38,7 @@ export function HealthDialog({ plantId, current, onDone }: { plantId: string; cu
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline"><HeartPulse /> მდგომარეობის განახლება</Button>
+        <Button><HeartPulse /> მდგომარეობის განახლება</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -51,6 +51,7 @@ export function HealthDialog({ plantId, current, onDone }: { plantId: string; cu
               key={h}
               type="button"
               onClick={() => setStatus(h)}
+              aria-pressed={status === h}
               className={cn(badgeVariants({ variant: HEALTH_BADGE[h] }), "h-11 rounded-lg text-sm", status === h && "ring-2 ring-ring ring-offset-2")}
             >
               {HEALTH_LABELS[h]}

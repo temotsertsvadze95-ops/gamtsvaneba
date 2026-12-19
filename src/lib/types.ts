@@ -29,6 +29,7 @@ export interface AreaDTO {
   createdAt: string;
   plantCount?: number;
   openTaskCount?: number;
+  health?: Partial<Record<HealthStatus, number>>;
 }
 
 export interface SpeciesDTO {
