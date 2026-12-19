@@ -117,6 +117,11 @@
 }
 
 /* the one card surface: a smoky pane of frosted glass with an off-white hairline and a soft top highlight */
+/* warm golden-olive grade for the frosted page headers' photographs */
+@utility warm-photo {
+  filter: sepia(0.22) saturate(0.88) brightness(0.93) contrast(1.03);
+}
+
 @utility surface {
   border-radius: var(--radius-3xl);
   background-color: var(--color-card);

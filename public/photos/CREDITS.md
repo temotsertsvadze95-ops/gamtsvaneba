@@ -40,3 +40,12 @@ All photos are from Unsplash, used under the Unsplash License (free for commerci
 | field/pipe-0.jpg | Methi SOMÇAĞ | https://unsplash.com/photos/AymI2mt9wRY |
 | field/pipe-1.jpg | Marc Pell | https://unsplash.com/photos/3f7AWW0YWAA |
 | field/pipe-2.jpg | Murat Ts. | https://unsplash.com/photos/isllXsJhCr8 |
+
+## Forest header photos (public/photos/forest)
+
+| File | Photographer | Source |
+|---|---|---|
+| forest/road.jpg | Torsten Dederichs | https://unsplash.com/photos/gT4CV0juw4s |
+| forest/hills.jpg | Johannes Plenio | https://unsplash.com/photos/MJ5WfnujRec |
+| forest/canopy.jpg | Leo_Visions | https://unsplash.com/photos/gyIRjKPXupE |
+| forest/grove.jpg | Ivy Tang | https://unsplash.com/photos/I0utEYwWWgI |
