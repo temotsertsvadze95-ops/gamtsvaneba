@@ -81,7 +81,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <img src="/photos/leaves-dark.jpg" alt="" className="size-full object-cover opacity-45" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_0%,transparent,oklch(0.17_0.03_152/0.75)_60%),linear-gradient(to_bottom,oklch(0.17_0.03_152/0.55),oklch(0.15_0.03_152/0.9))]" />
         {/* soft blurred lime glows over the leaves */}
-        <div className="absolute -top-[10%] -left-[8%] size-[38vmax] rounded-full mix-blend-screen bg-[oklch(0.62_0.18_128/0.4)] blur-[110px]" />
         <div className="absolute top-[40%] -right-[10%] size-[34vmax] rounded-full mix-blend-screen bg-[oklch(0.66_0.19_125/0.32)] blur-[120px]" />
         <div className="absolute -bottom-[15%] left-[25%] size-[30vmax] rounded-full mix-blend-screen bg-[oklch(0.6_0.17_130/0.3)] blur-[110px]" />
       </div>
