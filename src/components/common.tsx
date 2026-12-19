@@ -108,7 +108,7 @@ export function StatCard({ label, value, icon: Icon, tone = "default", href }: {
     default: { box: "", icon: "border-lime/35 bg-lime/10 text-lime", label: "text-muted-foreground" },
     good: { box: "", icon: "border-emerald-300/50 text-emerald-200", label: "text-muted-foreground" },
     warn: { box: "", icon: "border-amber-200/50 text-amber-100", label: "text-muted-foreground" },
-    danger: { box: "border-red-300/70", icon: "border-red-300/60 text-red-100", label: "font-medium text-red-100" },
+    danger: { box: "border-overdue/45 shadow-[inset_0_1px_0_oklch(1_0_0/0.12),0_0_32px_-14px_var(--overdue)]", icon: "border-transparent bg-overdue/15 text-overdue", label: "font-semibold text-overdue" },
     highlight: { box: "border-lime/60 bg-lime-soft bg-none text-primary-foreground backdrop-blur-none", icon: "border-primary-foreground/25 bg-lime text-primary-foreground", label: "text-primary-foreground/75" },
   }[tone];
   const inner = (

@@ -51,7 +51,7 @@ export function ScheduleList({ schedules, onChange, canManage, showTarget = true
                   {" · "}
                 </>
               )}
-              <span className={s.active && isOverdue(s.nextDueAt) ? "font-semibold text-red-300" : undefined}>შემდეგი: {fmtDate(s.nextDueAt)}{s.active && isOverdue(s.nextDueAt) ? " (გასულია)" : ""}</span> · {s.assignee?.name ?? "დაუნიშნავი"} · {PRIORITY_LABELS[s.priority]}
+              <span className={s.active && isOverdue(s.nextDueAt) ? "font-semibold text-overdue" : undefined}>შემდეგი: {fmtDate(s.nextDueAt)}{s.active && isOverdue(s.nextDueAt) ? " (გასულია)" : ""}</span> · {s.assignee?.name ?? "დაუნიშნავი"} · {PRIORITY_LABELS[s.priority]}
             </p>
           </div>
           {canManage && (
