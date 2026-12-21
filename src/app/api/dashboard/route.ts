@@ -16,13 +16,20 @@ export const GET = route(async () => {
 
   if (u.role === "employee") {
     const base = { assigneeId: u.id };
-    const [overdue, today, upcoming, completedWeek] = await Promise.all([
+    const [overdue, today, upcoming, completedWeek, recentRaw, upcomingRaw] = await Promise.all([
       tasks.countDocuments({ ...base, status: { $ne: "completed" }, dueDate: { $lt: today0 } }),
       tasks.countDocuments({ ...base, status: { $ne: "completed" }, dueDate: { $gte: today0, $lte: today1 } }),
       tasks.countDocuments({ ...base, status: { $ne: "completed" }, dueDate: { $gt: today1 } }),
       tasks.countDocuments({ ...base, status: "completed", completedAt: { $gte: subDays(now, 7) } }),
+      tasks.find({ ...base, status: "completed" }).sort({ completedAt: -1 }).limit(6).toArray(),
+      tasks.find({ ...base, status: { $ne: "completed" } }).sort({ dueDate: 1 }).limit(8).toArray(),
     ]);
-    return ok({ role: u.role, tasks: { overdue, today, upcoming, completedWeek } });
+    return ok({
+      role: u.role,
+      tasks: { overdue, today, upcoming, completedWeek },
+      recentCompleted: await enrich(db, recentRaw),
+      upcoming: await enrich(db, upcomingRaw),
+    });
   }
 
   const areaIds = await managedAreaIds(db, u);

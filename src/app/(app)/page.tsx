@@ -14,10 +14,15 @@ import { TaskCard } from "@/components/task-card";
 import { TaskTypeIcon } from "@/components/task-icon";
 import { fmtDate, isOverdue } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { HEALTH_FILL as HEALTH_COLORS, HEALTH_LABELS, HEALTH_STATUSES, TASK_TYPE_LABELS, type HealthStatus, type Role, type TaskType } from "@/lib/constants";
+import { TASK_TYPE_LABELS, type HealthStatus, type Role, type TaskType } from "@/lib/constants";
 import type { TaskDTO } from "@/lib/types";
 
-type EmployeeStats = { role: "employee"; tasks: { overdue: number; today: number; upcoming: number; completedWeek: number } };
+type EmployeeStats = {
+  role: "employee";
+  tasks: { overdue: number; today: number; upcoming: number; completedWeek: number };
+  recentCompleted: TaskDTO[];
+  upcoming: TaskDTO[];
+};
 type ManagerStats = {
   role: "admin" | "manager";
   areaCount: number;
@@ -55,10 +60,9 @@ export default function DashboardPage() {
   if (error) return <ErrorBox message={error} />;
   if (loading || !data) return (<><PageHeader title={greeting} /><LoadingList /></>);
 
-  if (data.role === "employee") return <EmployeeHome greeting={greeting} t={data.tasks} />;
+  if (data.role === "employee") return <EmployeeHome greeting={greeting} d={data} />;
 
   const d = data;
-  const total = d.plantCount || 1;
   return (
     <>
       <NotchedHero>
@@ -72,28 +76,6 @@ export default function DashboardPage() {
               <Button asChild variant="dark"><Link href="/scan"><QrCode /> სკანერი</Link></Button>
             </div>
           </div>
-        </div>
-        {/* plant health as a reading under a hairline rule */}
-        <div className="mt-6 border-t border-hairline/60 pt-4 md:max-w-xl">
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="font-semibold">მცენარეების მდგომარეობა</span>
-            <span className="text-muted-foreground tabular-nums">{d.plantCount}</span>
-          </div>
-          <div className="mt-2 flex h-2.5 gap-1 overflow-hidden rounded-full">
-            {HEALTH_STATUSES.filter((h) => d.health[h]).map((h) => (
-              <div key={h} className={cn("rounded-full", HEALTH_COLORS[h])} style={{ width: `${((d.health[h] ?? 0) / total) * 100}%` }} />
-            ))}
-          </div>
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-            {HEALTH_STATUSES.map((h) => (
-              <li key={h}>
-                <Link href={`/plants?health=${h}`} className="flex items-center gap-1.5 rounded-full py-1 hover:underline">
-                  <span className={cn("size-2.5 rounded-full", HEALTH_COLORS[h])} />
-                  {HEALTH_LABELS[h]} <b className="tabular-nums">{d.health[h] ?? 0}</b>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </NotchedHero>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -124,21 +106,29 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-        <section>
-          <h2 className="display mb-3 text-base">უახლოესი დავალებები</h2>
-          {d.upcoming.length ? <div className="space-y-3">{d.upcoming.slice(0, 5).map((t) => <TaskCard key={t._id} task={t} />)}{d.upcoming.length > 5 && <Link href="/tasks?status=open" className="flex h-11 items-center justify-center gap-1 rounded-full border border-hairline text-sm font-semibold backdrop-blur-xl hover:bg-white/10">ყველა <ArrowRight className="size-4" /></Link>}</div> : <Empty title="ღია დავალებები არ არის" icon={CheckCircle2} />}
-        </section>
-        <section>
-          <h2 className="display mb-3 text-base">ბოლოს დასრულებული</h2>
-          {d.recentCompleted.length ? <div className="space-y-3">{d.recentCompleted.map((t) => <TaskCard key={t._id} task={t} />)}</div> : <Empty title="ჯერ არაფერი დასრულებულა" icon={ClipboardList} />}
-        </section>
-      </div>
+      <TaskLists upcoming={d.upcoming} recentCompleted={d.recentCompleted} allHref="/tasks?status=open" />
     </>
   );
 }
 
-function EmployeeHome({ greeting, t }: { greeting: string; t: EmployeeStats["tasks"] }) {
+/** Upcoming and recently completed tasks side by side */
+function TaskLists({ upcoming, recentCompleted, allHref }: { upcoming: TaskDTO[]; recentCompleted: TaskDTO[]; allHref: string }) {
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+      <section>
+        <h2 className="display mb-3 text-base">უახლოესი დავალებები</h2>
+        {upcoming.length ? <div className="space-y-3">{upcoming.slice(0, 5).map((t) => <TaskCard key={t._id} task={t} />)}{upcoming.length > 5 && <Link href={allHref} className="flex h-11 items-center justify-center gap-1 rounded-full border border-hairline text-sm font-semibold backdrop-blur-xl hover:bg-white/10">ყველა <ArrowRight className="size-4" /></Link>}</div> : <Empty title="ღია დავალებები არ არის" icon={CheckCircle2} />}
+      </section>
+      <section>
+        <h2 className="display mb-3 text-base">ბოლოს დასრულებული</h2>
+        {recentCompleted.length ? <div className="space-y-3">{recentCompleted.map((t) => <TaskCard key={t._id} task={t} />)}</div> : <Empty title="ჯერ არაფერი დასრულებულა" icon={ClipboardList} />}
+      </section>
+    </div>
+  );
+}
+
+function EmployeeHome({ greeting, d }: { greeting: string; d: EmployeeStats }) {
+  const t = d.tasks;
   // the next job is the hero: open tasks come back sorted by due date
   const { data } = useApi<{ tasks: TaskDTO[] }>("/api/tasks?mine=1&status=open");
   const next = data?.tasks[0];
@@ -200,6 +190,8 @@ function EmployeeHome({ greeting, t }: { greeting: string; t: EmployeeStats["tas
           </Link>
         ))}
       </div>
+
+      <TaskLists upcoming={d.upcoming} recentCompleted={d.recentCompleted} allHref="/my-tasks" />
     </>
   );
 }
