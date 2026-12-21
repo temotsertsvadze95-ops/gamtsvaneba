@@ -14,7 +14,7 @@ import { TaskCard } from "@/components/task-card";
 import { TaskTypeIcon } from "@/components/task-icon";
 import { fmtDate, isOverdue } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { HEALTH_FILL as HEALTH_COLORS, HEALTH_LABELS, HEALTH_STATUSES, TASK_TYPE_LABELS, type HealthStatus, type Role, type TaskType } from "@/lib/constants";
+import { TASK_TYPE_LABELS, type HealthStatus, type Role, type TaskType } from "@/lib/constants";
 import type { TaskDTO } from "@/lib/types";
 
 type EmployeeStats = {
@@ -63,7 +63,6 @@ export default function DashboardPage() {
   if (data.role === "employee") return <EmployeeHome greeting={greeting} d={data} />;
 
   const d = data;
-  const total = d.plantCount || 1;
   return (
     <>
       <NotchedHero>
@@ -77,28 +76,6 @@ export default function DashboardPage() {
               <Button asChild variant="dark"><Link href="/scan"><QrCode /> სკანერი</Link></Button>
             </div>
           </div>
-        </div>
-        {/* plant health as a reading under a hairline rule */}
-        <div className="mt-6 border-t border-hairline/60 pt-4 md:max-w-xl">
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="font-semibold">მცენარეების მდგომარეობა</span>
-            <span className="text-muted-foreground tabular-nums">{d.plantCount}</span>
-          </div>
-          <div className="mt-2 flex h-2.5 gap-1 overflow-hidden rounded-full">
-            {HEALTH_STATUSES.filter((h) => d.health[h]).map((h) => (
-              <div key={h} className={cn("rounded-full", HEALTH_COLORS[h])} style={{ width: `${((d.health[h] ?? 0) / total) * 100}%` }} />
-            ))}
-          </div>
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-            {HEALTH_STATUSES.map((h) => (
-              <li key={h}>
-                <Link href={`/plants?health=${h}`} className="flex items-center gap-1.5 rounded-full py-1 hover:underline">
-                  <span className={cn("size-2.5 rounded-full", HEALTH_COLORS[h])} />
-                  {HEALTH_LABELS[h]} <b className="tabular-nums">{d.health[h] ?? 0}</b>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </NotchedHero>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
