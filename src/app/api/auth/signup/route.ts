@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { issueSession, publicUser, type UserDoc } from "@/lib/auth";
 import { badRequest, ok, parseBody, route } from "@/lib/api";
 import type { Role } from "@/lib/constants";
+import { copySampleTasks } from "@/lib/maintenance";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -28,7 +29,8 @@ interface InviteDoc {
  * Sign-up is open:
  *  1. No users exist yet → the first account becomes the organization admin.
  *  2. A valid, unused invite token created by an admin → the invite's role.
- *  3. Anyone else → employee; an admin can change the role later.
+ *  3. Anyone else → employee; an admin can change the role later. They start with
+ *     copies of a few open and completed tasks so their home page shows real work.
  */
 export const POST = route(async (req) => {
   const body = await parseBody(req, schema);
@@ -63,6 +65,7 @@ export const POST = route(async (req) => {
   };
   await users.insertOne(user);
   if (invite) await db.collection<InviteDoc>("invites").updateOne({ _id: invite._id }, { $set: { usedAt: new Date() } });
+  if (role === "employee" && !invite) await copySampleTasks(db, user._id);
   await issueSession(user);
   return ok({ user: publicUser(user) }, { status: 201 });
 });

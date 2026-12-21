@@ -24,6 +24,8 @@ export interface TaskDoc {
   completedAt?: Date | null;
   completionNote?: string;
   photoIds: ObjectId[];
+  /** copied to a new sign-up so their home page isn't empty; never used as a copy source */
+  sample?: boolean;
   createdAt: Date;
   updatedAt?: Date;
 }
@@ -192,4 +194,17 @@ export async function onTaskCompleted(db: Db, task: TaskDoc, userId: ObjectId) {
     }
   }
   await refreshMaintenanceDates(db, { areaId: task.areaId });
+}
+
+/** Give a self-registered employee copies of a few open and recently completed tasks */
+export async function copySampleTasks(db: Db, assigneeId: ObjectId) {
+  const tasks = db.collection<TaskDoc>("tasks");
+  const notSample = { sample: { $ne: true } };
+  const [open, done] = await Promise.all([
+    tasks.find({ ...notSample, status: { $ne: "completed" } }).sort({ dueDate: 1 }).limit(5).toArray(),
+    tasks.find({ ...notSample, status: "completed" }).sort({ completedAt: -1 }).limit(5).toArray(),
+  ]);
+  const now = new Date();
+  const copies = [...open, ...done].map((t) => ({ ...t, _id: new ObjectId(), assigneeId, scheduleId: null, issueId: null, sample: true, createdAt: now }));
+  if (copies.length) await tasks.insertMany(copies);
 }

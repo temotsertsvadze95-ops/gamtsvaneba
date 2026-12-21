@@ -17,7 +17,12 @@ import { cn } from "@/lib/utils";
 import { HEALTH_FILL as HEALTH_COLORS, HEALTH_LABELS, HEALTH_STATUSES, TASK_TYPE_LABELS, type HealthStatus, type Role, type TaskType } from "@/lib/constants";
 import type { TaskDTO } from "@/lib/types";
 
-type EmployeeStats = { role: "employee"; tasks: { overdue: number; today: number; upcoming: number; completedWeek: number } };
+type EmployeeStats = {
+  role: "employee";
+  tasks: { overdue: number; today: number; upcoming: number; completedWeek: number };
+  recentCompleted: TaskDTO[];
+  upcoming: TaskDTO[];
+};
 type ManagerStats = {
   role: "admin" | "manager";
   areaCount: number;
@@ -55,7 +60,7 @@ export default function DashboardPage() {
   if (error) return <ErrorBox message={error} />;
   if (loading || !data) return (<><PageHeader title={greeting} /><LoadingList /></>);
 
-  if (data.role === "employee") return <EmployeeHome greeting={greeting} t={data.tasks} />;
+  if (data.role === "employee") return <EmployeeHome greeting={greeting} d={data} />;
 
   const d = data;
   const total = d.plantCount || 1;
@@ -124,21 +129,29 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-        <section>
-          <h2 className="display mb-3 text-base">უახლოესი დავალებები</h2>
-          {d.upcoming.length ? <div className="space-y-3">{d.upcoming.slice(0, 5).map((t) => <TaskCard key={t._id} task={t} />)}{d.upcoming.length > 5 && <Link href="/tasks?status=open" className="flex h-11 items-center justify-center gap-1 rounded-full border border-hairline text-sm font-semibold backdrop-blur-xl hover:bg-white/10">ყველა <ArrowRight className="size-4" /></Link>}</div> : <Empty title="ღია დავალებები არ არის" icon={CheckCircle2} />}
-        </section>
-        <section>
-          <h2 className="display mb-3 text-base">ბოლოს დასრულებული</h2>
-          {d.recentCompleted.length ? <div className="space-y-3">{d.recentCompleted.map((t) => <TaskCard key={t._id} task={t} />)}</div> : <Empty title="ჯერ არაფერი დასრულებულა" icon={ClipboardList} />}
-        </section>
-      </div>
+      <TaskLists upcoming={d.upcoming} recentCompleted={d.recentCompleted} allHref="/tasks?status=open" />
     </>
   );
 }
 
-function EmployeeHome({ greeting, t }: { greeting: string; t: EmployeeStats["tasks"] }) {
+/** Upcoming and recently completed tasks side by side */
+function TaskLists({ upcoming, recentCompleted, allHref }: { upcoming: TaskDTO[]; recentCompleted: TaskDTO[]; allHref: string }) {
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+      <section>
+        <h2 className="display mb-3 text-base">უახლოესი დავალებები</h2>
+        {upcoming.length ? <div className="space-y-3">{upcoming.slice(0, 5).map((t) => <TaskCard key={t._id} task={t} />)}{upcoming.length > 5 && <Link href={allHref} className="flex h-11 items-center justify-center gap-1 rounded-full border border-hairline text-sm font-semibold backdrop-blur-xl hover:bg-white/10">ყველა <ArrowRight className="size-4" /></Link>}</div> : <Empty title="ღია დავალებები არ არის" icon={CheckCircle2} />}
+      </section>
+      <section>
+        <h2 className="display mb-3 text-base">ბოლოს დასრულებული</h2>
+        {recentCompleted.length ? <div className="space-y-3">{recentCompleted.map((t) => <TaskCard key={t._id} task={t} />)}</div> : <Empty title="ჯერ არაფერი დასრულებულა" icon={ClipboardList} />}
+      </section>
+    </div>
+  );
+}
+
+function EmployeeHome({ greeting, d }: { greeting: string; d: EmployeeStats }) {
+  const t = d.tasks;
   // the next job is the hero: open tasks come back sorted by due date
   const { data } = useApi<{ tasks: TaskDTO[] }>("/api/tasks?mine=1&status=open");
   const next = data?.tasks[0];
@@ -200,6 +213,8 @@ function EmployeeHome({ greeting, t }: { greeting: string; t: EmployeeStats["tas
           </Link>
         ))}
       </div>
+
+      <TaskLists upcoming={d.upcoming} recentCompleted={d.recentCompleted} allHref="/my-tasks" />
     </>
   );
 }
