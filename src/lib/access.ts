@@ -32,7 +32,8 @@ export async function workScope(db: Db, user: CurrentUser, opts: { employeeField
   if (user.role === "admin") return {};
   if (user.role === "manager") {
     const ids = await managedAreaIds(db, user);
-    return { areaId: { $in: ids ?? [] } };
+    // also work assigned to the manager personally (e.g. sample tasks from sign-up)
+    return { $or: [{ areaId: { $in: ids ?? [] } }, { [opts.employeeField ?? "assigneeId"]: user.id }] };
   }
   return { [opts.employeeField ?? "assigneeId"]: user.id };
 }
