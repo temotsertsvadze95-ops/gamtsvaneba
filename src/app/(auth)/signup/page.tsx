@@ -10,7 +10,7 @@ import { ErrorBox, Field, Spinner } from "@/components/common";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/fetcher";
 
-type Mode = { kind: "loading" } | { kind: "setup" } | { kind: "invite"; email: string; roleLabel: string; name: string } | { kind: "closed"; message: string };
+type Mode = { kind: "loading" } | { kind: "setup" } | { kind: "open" } | { kind: "invite"; email: string; roleLabel: string; name: string } | { kind: "closed"; message: string };
 
 function SignupForm() {
   const token = useSearchParams().get("invite");
@@ -28,7 +28,7 @@ function SignupForm() {
           return;
         }
         const s = await api<{ needsSetup: boolean }>("/api/auth/setup-status");
-        setMode(s.needsSetup ? { kind: "setup" } : { kind: "closed", message: "რეგისტრაცია შესაძლებელია მხოლოდ ადმინისტრატორის მოწვევით." });
+        setMode(s.needsSetup ? { kind: "setup" } : { kind: "open" });
       } catch (e) {
         setMode({ kind: "closed", message: (e as Error).message });
       }
@@ -72,7 +72,9 @@ function SignupForm() {
         <CardDescription>
           {mode.kind === "setup"
             ? "პირველი ანგარიში იქნება სისტემის ადმინისტრატორი."
-            : `თქვენ მოგიწვიეს როლით: ${mode.roleLabel}`}
+            : mode.kind === "open"
+              ? "ახალი ანგარიში იქმნება თანამშრომლის როლით; როლს ადმინისტრატორი შეცვლის."
+              : `თქვენ მოგიწვიეს როლით: ${mode.roleLabel}`}
         </CardDescription>
       </CardHeader>
       <CardContent>

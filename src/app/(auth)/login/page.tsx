@@ -123,7 +123,8 @@ function LoginForm() {
           </Button>
         </form>
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          ანგარიში არ გაქვთ? მოითხოვეთ მოწვევა ადმინისტრატორისგან.
+          ანგარიში არ გაქვთ?{" "}
+          <Link href="/signup" className="font-medium text-foreground underline">რეგისტრაცია</Link>
         </p>
       </CardContent>
     </Card>

@@ -37,6 +37,8 @@
   --lime: oklch(0.9 0.17 112);
   --lime-foreground: oklch(0.2 0.04 140);
   --lime-soft: oklch(0.96 0.06 118);
+  /* late work: a warm apricot that sits with the olive and lime, not an alarm red */
+  --overdue: oklch(0.82 0.12 62);
   color-scheme: dark;
 }
 
@@ -47,6 +49,7 @@
   --color-lime: var(--lime);
   --color-lime-foreground: var(--lime-foreground);
   --color-lime-soft: var(--lime-soft);
+  --color-overdue: var(--overdue);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

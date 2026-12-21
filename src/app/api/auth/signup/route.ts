@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { issueSession, publicUser, type UserDoc } from "@/lib/auth";
-import { badRequest, forbidden, ok, parseBody, route } from "@/lib/api";
+import { badRequest, ok, parseBody, route } from "@/lib/api";
 import type { Role } from "@/lib/constants";
 
 const schema = z.object({
@@ -25,9 +25,10 @@ interface InviteDoc {
 }
 
 /**
- * Sign-up is allowed in two cases:
+ * Sign-up is open:
  *  1. No users exist yet → the first account becomes the organization admin.
- *  2. A valid, unused invite token created by an admin.
+ *  2. A valid, unused invite token created by an admin → the invite's role.
+ *  3. Anyone else → employee; an admin can change the role later.
  */
 export const POST = route(async (req) => {
   const body = await parseBody(req, schema);
@@ -39,8 +40,9 @@ export const POST = route(async (req) => {
   let invite: InviteDoc | null = null;
 
   const userCount = await users.estimatedDocumentCount();
-  if (userCount > 0) {
-    if (!body.inviteToken) throw forbidden("რეგისტრაცია შესაძლებელია მხოლოდ მოწვევით");
+  if (userCount > 0 && !body.inviteToken) {
+    role = "employee";
+  } else if (userCount > 0) {
     invite = await db.collection<InviteDoc>("invites").findOne({ token: body.inviteToken });
     if (!invite || invite.usedAt || invite.expiresAt < new Date()) throw badRequest("მოწვევა არავალიდურია ან ვადაგასულია");
     if (invite.email !== body.email) throw badRequest("ელ-ფოსტა არ ემთხვევა მოწვევას");
