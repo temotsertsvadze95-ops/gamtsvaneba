@@ -63,7 +63,9 @@ export async function assertCanAssign(db: Db, user: CurrentUser, assigneeId: Obj
   if (user.role === "admin") return assignee;
   if (user.role === "manager") {
     const isOwnEmployee = assignee.managerId?.equals(user.id);
-    if (isOwnEmployee || assignee._id.equals(user.id)) return assignee;
+    // Self-registered employees have no manager yet; any manager may assign them work
+    const isUnmanagedEmployee = assignee.role === "employee" && !assignee.managerId;
+    if (isOwnEmployee || isUnmanagedEmployee || assignee._id.equals(user.id)) return assignee;
   }
   throw forbidden("ამ თანამშრომლისთვის დავალების მიცემა არ შეგიძლიათ");
 }
