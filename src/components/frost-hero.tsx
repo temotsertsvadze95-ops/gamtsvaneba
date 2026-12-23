@@ -15,14 +15,14 @@ export const FRAME = "warm-photo overflow-hidden rounded-[1.5rem] border border-
 export function FrostHero({ ground, groundClassName, back, corner, title, children, side, credit, frames, rail, topRight, bottomRight }: {
   ground: string; groundClassName?: string; back?: string; corner?: React.ReactNode;
   title: React.ReactNode; children?: React.ReactNode; side?: React.ReactNode; credit?: React.ReactNode;
-  frames: [React.ReactNode, React.ReactNode]; rail: React.ReactNode;
+  frames: [React.ReactNode, React.ReactNode]; rail: React.ReactNode; // a null first frame lets the second span the row
   topRight?: React.ReactNode; bottomRight?: React.ReactNode;
 }) {
   return (
     <section className="relative -mx-4 mb-6 overflow-hidden text-white md:mx-0 md:rounded-[2.25rem]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={ground} alt="" aria-hidden className={cn("warm-photo absolute inset-0 size-full object-cover", groundClassName)} />
-      <div className="relative rounded-b-[2.75rem] border-b border-white/40 bg-[oklch(0.45_0.045_95/0.3)] px-4 pt-3 pb-5 shadow-[inset_0_1px_0_oklch(1_0_0/0.18)] backdrop-blur-2xl backdrop-saturate-[0.8] md:px-8 md:pt-4 md:pb-8">
+      <div className="relative rounded-b-[2.75rem] border-b border-white/40 bg-[oklch(0.3_0.04_110/0.5)] px-4 pt-3 pb-5 shadow-[inset_0_1px_0_oklch(1_0_0/0.18)] backdrop-blur-2xl backdrop-saturate-[0.8] md:px-8 md:pt-4 md:pb-8">
         <div className="flex items-center gap-3">
           {back ? <Link href={back} aria-label="უკან" className={SQUIRCLE}><ArrowLeft /></Link> : null}
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white/90">{corner}</span>
@@ -49,7 +49,7 @@ export function FrostHero({ ground, groundClassName, back, corner, title, childr
         </div>
       </div>
       {/* the sharp lower part of the photograph, with the last corner button */}
-      <div className="relative flex h-44 items-end justify-end p-3 md:h-64 md:p-4">{bottomRight}</div>
+      <div className="relative flex h-20 items-end justify-end p-3 md:h-32 md:p-4">{bottomRight}</div>
     </section>
   );
 }

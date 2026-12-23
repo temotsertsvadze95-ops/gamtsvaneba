@@ -78,7 +78,7 @@ function LoginForm() {
   }
 
   return (
-    <Card className="notch [--notch-r:22px] [--notch-y:3.25rem]">
+    <Card>
       {confirmDialog}
       <CardHeader>
         <CardTitle className="text-xl">შესვლა</CardTitle>

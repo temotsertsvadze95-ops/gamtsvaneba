@@ -18,11 +18,10 @@ import { AssigneeSelect } from "@/components/assignee-select";
 import { MapView } from "@/components/map";
 import { useUser } from "@/components/user-provider";
 import { api } from "@/lib/fetcher";
-import { HEALTH_LABELS, HEALTH_STATUSES, PRIORITIES, PRIORITY_LABELS, TASK_TYPE_LABELS, type HealthStatus, type Priority } from "@/lib/constants";
+import { HEALTH_HINTS, HEALTH_LABELS, HEALTH_STATUSES, PRIORITIES, PRIORITY_LABELS, TASK_TYPE_LABELS, type HealthStatus, type Priority } from "@/lib/constants";
 import { fmtDate, fmtDateTime, isOverdue, toInputDate } from "@/lib/format";
 import type { GeoPoint, TaskDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { PlantArt } from "@/components/plant-art";
 import { useConfirm } from "@/components/confirm";
 
 type Resp = {
@@ -122,8 +121,7 @@ export default function TaskDetailPage() {
       </section>
 
       {justDone > 0 && t.status === "completed" && (
-        <div role="status" className="relative mb-4 overflow-hidden rounded-3xl bg-primary p-5 pr-28 text-primary-foreground">
-          <PlantArt kind="sprig" className="absolute -right-2 -bottom-6 h-40 w-28" />
+        <div role="status" className="relative mb-4 overflow-hidden rounded-3xl bg-primary p-5 text-primary-foreground">
           <span className="flex size-12 items-center justify-center rounded-full border border-primary-foreground/30"><CheckCircle2 className="size-7" /></span>
           <p className="mt-3 text-2xl leading-tight font-extrabold">დავალება დასრულდა</p>
           <p className="mt-1 text-sm">ფოტო-დადასტურება შენახულია: {justDone} ფოტო.</p>
@@ -173,6 +171,7 @@ export default function TaskDetailPage() {
                     <option value="">— არ შეცვლილა —</option>
                     {HEALTH_STATUSES.map((h) => <option key={h} value={h}>{HEALTH_LABELS[h]}</option>)}
                   </NativeSelect>
+                  {health && <p className="mt-1.5 text-sm text-muted-foreground">{HEALTH_HINTS[health]}</p>}
                 </Field>
               )}
               <Field label="კომენტარი">

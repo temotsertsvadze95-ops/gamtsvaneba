@@ -3,7 +3,7 @@ import { getDb, nextCode, oid } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ok, parseBody, route } from "@/lib/api";
 import { areaSchema } from "@/lib/schemas";
-import type { AreaDoc } from "@/lib/access";
+import { isNewManager, type AreaDoc } from "@/lib/access";
 import { escapeRegex } from "@/lib/enrich";
 
 export const GET = route(async (req) => {
@@ -11,8 +11,8 @@ export const GET = route(async (req) => {
   const sp = new URL(req.url).searchParams;
   const db = await getDb();
   const filter: Filter<AreaDoc> = {};
-  // managers see the areas they are responsible for (unless ?all=1, e.g. for read-only lookups)
-  if (u.role === "manager" && sp.get("all") !== "1") filter.managerIds = u.id;
+  // managers see the areas they are responsible for (unless ?all=1, e.g. for read-only lookups; a new manager with none sees all)
+  if (u.role === "manager" && sp.get("all") !== "1" && !(await isNewManager(db, u))) filter.managerIds = u.id;
   const q = sp.get("q")?.trim();
   if (q) filter.$or = [{ name: { $regex: escapeRegex(q), $options: "i" } }, { address: { $regex: escapeRegex(q), $options: "i" } }, { code: { $regex: escapeRegex(q), $options: "i" } }];
   const type = sp.get("type");

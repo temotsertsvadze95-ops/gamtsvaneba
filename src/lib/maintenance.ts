@@ -201,8 +201,9 @@ export async function copySampleTasks(db: Db, assigneeId: ObjectId) {
   const tasks = db.collection<TaskDoc>("tasks");
   const notSample = { sample: { $ne: true } };
   const [open, done] = await Promise.all([
-    tasks.find({ ...notSample, status: { $ne: "completed" } }).sort({ dueDate: 1 }).limit(5).toArray(),
-    tasks.find({ ...notSample, status: "completed" }).sort({ completedAt: -1 }).limit(5).toArray(),
+    // a random pick, so each new employee practises on different plants instead of everyone cloning the same five
+    tasks.aggregate<TaskDoc>([{ $match: { ...notSample, status: { $ne: "completed" } } }, { $sample: { size: 5 } }]).toArray(),
+    tasks.aggregate<TaskDoc>([{ $match: { ...notSample, status: "completed" } }, { $sample: { size: 5 } }]).toArray(),
   ]);
   const now = new Date();
   const copies = [...open, ...done].map((t) => ({ ...t, _id: new ObjectId(), assigneeId, scheduleId: null, issueId: null, sample: true, createdAt: now }));

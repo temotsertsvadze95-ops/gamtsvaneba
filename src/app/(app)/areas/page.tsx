@@ -99,7 +99,7 @@ export default function AreasPage() {
                 </div>
               )}
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/70">
-                {!!attention && <span className="inline-flex items-center gap-1.5 font-semibold text-amber-300"><span className="size-2 rounded-full bg-amber-400" />{attention} საყურადღებო</span>}
+                {!!attention && <span className="inline-flex items-center gap-1.5 font-semibold text-orange-300"><span className="size-2 rounded-full bg-orange-500" />{attention} საყურადღებო</span>}
                 <span className="inline-flex items-center gap-1"><ClipboardList className="size-4" /> {a.openTaskCount} ღია დავალება</span>
               </div>
             </Link>

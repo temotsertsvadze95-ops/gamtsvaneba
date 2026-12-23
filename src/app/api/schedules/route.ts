@@ -3,7 +3,7 @@ import { getDb, oid } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ok, parseBody, route } from "@/lib/api";
 import { scheduleSchema } from "@/lib/schemas";
-import { assertCanAssign, assertCanManageArea, workScope } from "@/lib/access";
+import { assertCanAssign, assertCanManageArea, isNewManager, workScope } from "@/lib/access";
 import { createTask, type ScheduleDoc } from "@/lib/maintenance";
 import { enrich } from "@/lib/enrich";
 import { resolveTarget } from "@/lib/targets";
@@ -12,7 +12,7 @@ export const GET = route(async (req) => {
   const u = await requireUser("admin", "manager");
   const sp = new URL(req.url).searchParams;
   const db = await getDb();
-  const filter: Filter<ScheduleDoc> = { ...(await workScope(db, u)) };
+  const filter: Filter<ScheduleDoc> = (await isNewManager(db, u)) ? {} : { ...(await workScope(db, u)) };
   const areaId = oid(sp.get("areaId"));
   if (areaId) filter.$and = [{ areaId }];
   const plantId = oid(sp.get("plantId"));

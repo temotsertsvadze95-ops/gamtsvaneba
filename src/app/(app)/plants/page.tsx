@@ -5,38 +5,57 @@ import { useSearchParams } from "next/navigation";
 import { Plus, Trees } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import { useUser } from "@/components/user-provider";
-import { Empty, ErrorBox, FilterBar, HealthBadge, LoadingList, PageHeader, SearchInput } from "@/components/common";
+import { Empty, ErrorBox, FilterBar, PageHeader, SearchInput } from "@/components/common";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { HEALTH_LABELS, HEALTH_STATUSES } from "@/lib/constants";
 import { qs } from "@/lib/fetcher";
-import { fmtDate, isLongOverdue, isOverdue } from "@/lib/format";
+import { isLongOverdue } from "@/lib/format";
+import { differenceInCalendarDays } from "date-fns";
 import type { AreaDTO, PlantDTO, SpeciesDTO } from "@/lib/types";
+import { PlantRow } from "@/components/plant-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { PlantThumb, seedOf } from "@/components/plant-art";
 
+/** Sections by next care, most urgent first; a section only shows when it has plants */
+const GROUPS = [
+  { key: "long", title: "7+ დღით გვიან", test: (n: number | null) => n !== null && n < -7 },
+  { key: "late", title: "ვადაგასული", test: (n: number | null) => n !== null && n < 0 },
+  { key: "week", title: "ამ კვირაში", test: (n: number | null) => n !== null && n <= 7 },
+  { key: "later", title: "მოგვიანებით", test: (n: number | null) => n !== null },
+  { key: "none", title: "გრაფიკის გარეშე", test: () => true },
+];
+const daysTo = (d?: string | null) => (d ? differenceInCalendarDays(new Date(d), new Date()) : null);
 export default function PlantsPage() {
   const sp = useSearchParams();
   const { canManage, user } = useUser();
   const [f, setF] = useState({ q: "", areaId: sp.get("areaId") ?? "", speciesId: "", health: sp.get("health") ?? "", due: false });
+  const [longLate, setLongLate] = useState(false);
   const all = user?.role === "employee" ? 1 : undefined;
   const areas = useApi<{ areas: AreaDTO[] }>(`/api/areas${qs({ all })}`);
   const species = useApi<{ species: SpeciesDTO[] }>("/api/species");
   const { data, error, loading } = useApi<{ plants: PlantDTO[]; total: number }>(`/api/plants${qs({ ...f, due: f.due ? 1 : undefined, all })}`);
-  // soonest care first, so the plants that need work lead the list; one count instead of red on every row
-  const plants = data ? [...data.plants].sort((a, b) => (a.nextMaintenanceAt ? +new Date(a.nextMaintenanceAt) : Infinity) - (b.nextMaintenanceAt ? +new Date(b.nextMaintenanceAt) : Infinity)) : [];
-  const late = plants.filter((p) => isOverdue(p.nextMaintenanceAt)).length;
+  // soonest care first, so the plants that need work lead the list; an exact tag ID match goes first of all
+  const due = (p: PlantDTO) => (p.nextMaintenanceAt ? +new Date(p.nextMaintenanceAt) : Infinity);
+  const exact = (p: PlantDTO) => (f.q && p.tagId.toLowerCase() === f.q.trim().toLowerCase() ? 0 : 1);
+  const sorted = data ? [...data.plants].sort((a, b) => exact(a) - exact(b) || due(a) - due(b)) : [];
+  const late = sorted.filter((p) => isLongOverdue(p.nextMaintenanceAt)).length;
+  const plants = longLate ? sorted.filter((p) => isLongOverdue(p.nextMaintenanceAt)) : sorted;
+  // an exact ID hit stays on top on its own; otherwise plants fall into care sections
+  const hit = plants.length > 0 && exact(plants[0]) === 0;
+  const groups = hit ? [{ key: "hit", title: "ნაპოვნი", items: plants }]
+    : GROUPS.map((g) => ({ key: g.key, title: g.title, items: plants.filter((p) => GROUPS.find((x) => x.test(daysTo(p.nextMaintenanceAt))) === g) })).filter((g) => g.items.length);
+  const hideArea = !!f.areaId;
   const active = [f.areaId, f.speciesId, f.health, f.due].filter(Boolean).length;
 
   return (
     <>
       <PageHeader photo="ivy"
         title="მცენარეები"
-        description={data ? `ნაპოვნია ${data.total}${late ? ` · მოვლის ვადა გასულია: ${late}` : ""}` : "ხეები და მცენარეები"}
+        description="ხეები და მცენარეები"
         actions={canManage && <Button asChild><Link href={`/plants/new${f.areaId ? `?areaId=${f.areaId}` : ""}`}><Plus /> რეგისტრაცია</Link></Button>}
       />
-      <FilterBar className="md:grid-cols-3 xl:grid-cols-5" active={active} search={<SearchInput aria-label="ძებნა ID-ით" placeholder="T-00001" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />}>
+      <FilterBar className="md:grid-cols-3 xl:grid-cols-5" active={active} search={<SearchInput aria-label="ძებნა ID-ით" placeholder="ძებნა ID-ით (T-00001)" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />}>
         <NativeSelect value={f.areaId} onChange={(e) => setF({ ...f, areaId: e.target.value })}>
           <option value="">ყველა ტერიტორია</option>
           {areas.data?.areas.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
@@ -54,47 +73,35 @@ export default function PlantsPage() {
           მოვლის ვადა გასულია
         </label>
       </FilterBar>
+      {/* result count and the late filter share one row */}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <p className="text-sm text-muted-foreground tabular-nums">{data ? `${plants.length} მცენარე` : " "}</p>
+        {late > 0 && (
+          <button type="button" aria-pressed={longLate} onClick={() => setLongLate(!longLate)}
+            className={cn("flex h-11 items-center gap-1.5 rounded-full border px-3 text-sm tabular-nums md:h-9",
+              longLate ? "border-overdue/60 bg-overdue/15 font-semibold text-overdue" : "border-hairline text-overdue hover:bg-white/5")}>
+            7+ დღით გვიან: {late}
+          </button>
+        )}
+      </div>
       {error && <ErrorBox message={error} />}
-      {loading && !data ? <LoadingList /> : !plants.length ? <Empty icon={Trees} title="მცენარეები ვერ მოიძებნა" /> : (
-        <>
-          {/* mobile cards */}
-          <div className="space-y-3 md:hidden">
-            {plants.map((p) => (
-              <Link key={p._id} href={`/plants/${p._id}`} className="flex min-w-0 items-center gap-3 surface p-3">
-                <PlantThumb kind={p.species?.kind} seed={seedOf(p._id)} health={p.health} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{p.species?.name ?? "—"}</p>
-                  <p className="truncate text-[13px] text-muted-foreground"><span className="font-semibold text-foreground">{HEALTH_LABELS[p.health]}</span> · <span className="font-mono">{p.tagId}</span> · {p.area?.name}</p>
-                  <p className={cn("text-[13px] text-muted-foreground", isLongOverdue(p.nextMaintenanceAt) && "font-semibold text-overdue")}>შემდეგი მოვლა: {fmtDate(p.nextMaintenanceAt)}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-          {/* desktop table */}
-          <div className="hidden overflow-hidden surface md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>ID</TableHead><TableHead>სახეობა</TableHead><TableHead>ტერიტორია</TableHead><TableHead className="max-xl:hidden">დარგულია</TableHead>
-                  <TableHead>მდგომარეობა</TableHead><TableHead className="max-lg:hidden">ბოლო მოვლა</TableHead><TableHead>შემდეგი მოვლა</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {plants.map((p) => (
-                  <TableRow key={p._id}>
-                    <TableCell className="whitespace-nowrap"><Link href={`/plants/${p._id}`} className="font-mono font-semibold text-primary hover:underline">{p.tagId}</Link></TableCell>
-                    <TableCell>{p.species?.name}</TableCell>
-                    <TableCell>{p.area?.name}</TableCell>
-                    <TableCell className="max-xl:hidden">{fmtDate(p.plantedAt)}</TableCell>
-                    <TableCell><HealthBadge status={p.health} /></TableCell>
-                    <TableCell className="max-lg:hidden">{fmtDate(p.lastMaintenanceAt)}</TableCell>
-                    <TableCell className={cn("whitespace-nowrap", isLongOverdue(p.nextMaintenanceAt) && "font-medium text-overdue")}>{fmtDate(p.nextMaintenanceAt)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </>
+      {loading && !data ? (
+        // placeholders in the same shape as what loads, so nothing jumps
+        <div className="space-y-3">
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-3xl" />)}
+        </div>
+      ) : !plants.length ? <Empty icon={Trees} title="მცენარეები ვერ მოიძებნა" /> : (
+        <div className="space-y-6">
+          {groups.map((g) => (
+            // off-screen sections skip layout and paint until scrolled near
+            <section key={g.key} aria-labelledby={`g-${g.key}`} className="[contain-intrinsic-size:auto_900px] [content-visibility:auto]">
+              <h2 id={`g-${g.key}`} className={cn("mb-1 text-sm font-semibold", g.key === "long" ? "text-overdue" : "text-muted-foreground")}>
+                {g.title} <span className="font-normal tabular-nums">· {g.items.length}</span>
+              </h2>
+              <div className="space-y-3 pt-2">{g.items.map((p) => <PlantRow key={p._id} plant={p} hideArea={hideArea} />)}</div>
+            </section>
+          ))}
+        </div>
       )}
     </>
   );

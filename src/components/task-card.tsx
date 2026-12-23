@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils";
 import { PriorityBadge, StatusBadge } from "./common";
 import { TaskTypeIcon } from "./task-icon";
 import { photoUrl } from "./photos";
+import { useUser } from "./user-provider";
 
 /** Keep plant tags (T-00070) on one line when the title wraps */
-function NoBreakTags({ text }: { text: string }) {
+export function NoBreakTags({ text }: { text: string }) {
   return (
     <>
       {text.split(/(T-\d{5})/).map((part, i) => (/^T-\d{5}$/.test(part) ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}
@@ -20,6 +21,7 @@ function NoBreakTags({ text }: { text: string }) {
 export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAssignee?: boolean }) {
   const overdue = task.status !== "completed" && isOverdue(task.dueDate);
   const proof = task.status === "completed" ? task.photoIds ?? [] : [];
+  const { user } = useUser();
   return (
     <Link
       href={`/tasks/${task._id}`}
@@ -38,10 +40,11 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
         <TaskTypeIcon type={task.type} className="size-[72px] rounded-full [&_svg]:size-7" />
       )}
       <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
-        {/* status sits above the title so long Georgian words get the full width; only high priority earns a pill */}
+        {/* status sits above the title so long Georgian words get the full width; high priority earns a pill
+            only while it still tells something: an overdue card already says "do this now" */}
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusBadge status={task.status} />
-          {task.priority === "high" && <PriorityBadge priority={task.priority} />}
+          {task.priority === "high" && !overdue && task.status !== "completed" && <PriorityBadge priority={task.priority} />}
           {task.scheduleId && <Repeat className="size-3.5 text-muted-foreground" aria-label="განმეორებადი" />}
         </div>
         <p className="leading-snug font-semibold break-words"><NoBreakTags text={task.title} /></p>
@@ -59,7 +62,8 @@ export function TaskCard({ task, showAssignee = true }: { task: TaskDTO; showAss
               </span>
             </p>
           )}
-          {showAssignee && (
+          {/* the viewer's own name on their own work tells them nothing */}
+          {showAssignee && task.assigneeId !== user?._id && (
             <p className="flex items-center gap-1">
               <User className="size-3.5 shrink-0" /> {task.assignee?.name ?? "დაუნიშნავი"}
             </p>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { AlertTriangle, CalendarClock, CheckCircle2, MapPin, Pencil, Plus, ShieldAlert, Trash2, Repeat, Sprout, Leaf, History, CalendarCheck, CalendarPlus, QrCode } from "lucide-react";
+import { AlertTriangle, CalendarClock, CheckCircle2, MapPin, Pencil, Plus, ShieldAlert, Trash2, Repeat, Sprout, Leaf, History, CalendarCheck, CalendarPlus, QrCode, ClipboardCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
 import { Empty, ErrorBox, HealthBadge, LoadingList } from "@/components/common";
@@ -48,6 +48,7 @@ export default function PlantDetailPage() {
   if (!data) return <LoadingList />;
   const { plant: p, area, species, healthLogs, openTasks, recentTasks, schedules, canManage } = data;
   const myTasks = openTasks.filter((t) => t.assigneeId === user?._id);
+  const employee = user?.role === "employee";
   // newest field photo of this plant leads the page
   // the ground photo and the reference frame follow the kind of plant
   const frame: PhotoKey = species?.kind === "tree" ? "tree" : species?.kind === "grass" ? "leaves" : "sprout";
@@ -74,21 +75,24 @@ export default function PlantDetailPage() {
         back={`/areas/${area._id}`}
         corner={<span className="font-mono tracking-wider">{p.tagId}</span>}
         topRight={canManage && <Link href={`/plants/${p._id}/edit`} aria-label="რედაქტირება" className={SQUIRCLE}><Pencil /></Link>}
-        bottomRight={<Link href="/scan" aria-label="სკანერი" className={SQUIRCLE}><QrCode /></Link>}
+        bottomRight={canManage && <Link href={`/areas/${area._id}/labels`} aria-label="QR ეტიკეტები" className={SQUIRCLE}><QrCode /></Link>}
         title={species?.name ?? p.tagId}
         side={<>
           <p className="text-xl leading-tight font-light md:text-2xl">– {HEALTH_LABELS[p.health]}<br /><Link href={`/areas/${area._id}`} className="underline-offset-4 hover:underline">{area.name}</Link></p>
           <p className="text-xs leading-relaxed text-white/85">
             {p.lastMaintenanceAt && <>ბოლო მოვლა <b className="font-semibold text-white">{fmtDate(p.lastMaintenanceAt)}</b><br /></>}
-            {p.nextMaintenanceAt && <>შემდეგი <b className="font-semibold text-white">{fmtDate(p.nextMaintenanceAt)}</b><br /></>}
+            {/* the next open task can already be late: say so instead of listing a "next" date before the last one */}
+            {p.nextMaintenanceAt && (isOverdue(p.nextMaintenanceAt)
+              ? <>ვადაგასული <b className="font-semibold text-white">{fmtDate(p.nextMaintenanceAt)}</b><br /></>
+              : <>შემდეგი <b className="font-semibold text-white">{fmtDate(p.nextMaintenanceAt)}</b><br /></>)}
             {area.address && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{area.address}</span>}
           </p>
         </>}
         frames={[
-          // a reference photo of this kind of plant, then the crew's newest photo of this very one
-          <PhotoScan key="ref" photo={frame} align={species?.kind === "tree" ? "xMidYMid" : "xMidYMax"} className={FRAME} artClassName={cn(p.health === "dried_out" && "grayscale-[0.6] sepia-[0.5]")} />,
+          // the crew's newest photo of this very plant fills the row; a reference photo of its kind only stands in when there is none
+          heroPhoto ? null : <PhotoScan key="ref" photo={frame} align={species?.kind === "tree" ? "xMidYMid" : "xMidYMax"} className={FRAME} artClassName={cn(p.health === "dried_out" && "grayscale-[0.6] sepia-[0.5]")} />,
           heroPhoto ? (
-            <a key="field" href={photoUrl(heroPhoto)} target="_blank" rel="noreferrer" className={cn(FRAME, "relative block")}>
+            <a key="field" href={photoUrl(heroPhoto)} target="_blank" rel="noreferrer" className={cn(FRAME, "relative col-span-2 block")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photoUrl(heroPhoto)} alt={`${species?.name ?? p.tagId} — ბოლო საველე ფოტო`} className="size-full object-cover" />
               <span className="absolute bottom-2 left-2 rounded-full bg-black/45 px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-md">ბოლო საველე ფოტო</span>
@@ -106,8 +110,9 @@ export default function PlantDetailPage() {
       >
         {species?.latinName && <p className="mt-2 text-white/75 italic">{species.latinName}</p>}
         {(p.notes || species?.notes) && <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-justify text-white/85">{p.notes || species?.notes}</p>}
-        {/* the two things anyone standing at the tree can do, right where the scan lands */}
+        {/* what the person standing at the tree came to do: their own task first, then health and problems */}
         <div className="mt-5 flex flex-wrap gap-2">
+          {myTasks[0] && <Button asChild><Link href={`/tasks/${myTasks[0]._id}`}><ClipboardCheck /> ჩემი დავალება</Link></Button>}
           <HealthDialog plantId={p._id} current={p.health} onDone={reload} />
           <Button asChild variant="ghost" className="bg-white/15 text-white hover:bg-white/25 hover:text-white"><Link href={`/issues/new?plantId=${p._id}`}><ShieldAlert /> პრობლემა</Link></Button>
         </div>
@@ -116,15 +121,23 @@ export default function PlantDetailPage() {
       {/* Required actions — what the employee in front of the tree needs to do */}
       <section className="mb-6">
         <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">
-          {openTasks.length ? <AlertTriangle className="size-5 text-amber-300" /> : <CheckCircle2 className="size-5 text-emerald-300" />}
+          {openTasks.length ? <AlertTriangle className="size-5 text-overdue" /> : <CheckCircle2 className="size-5 text-emerald-300" />}
           საჭირო მოქმედებები
         </h2>
+        {employee && !myTasks.length && openTasks.length > 0 && <p className="mb-3 text-sm text-muted-foreground">თქვენზე დავალება არ არის.</p>}
         {openTasks.length ? (
           <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
-            {(myTasks.length ? [...myTasks, ...openTasks.filter((t) => !myTasks.includes(t))] : openTasks).map((t) => <TaskCard key={t._id} task={t} />)}
+            {(employee ? myTasks : [...myTasks, ...openTasks.filter((t) => !myTasks.includes(t))]).map((t) => <TaskCard key={t._id} task={t} showAssignee={!employee} />)}
           </div>
         ) : (
           <p className="rounded-3xl bg-card p-4 text-sm text-muted-foreground">ამ მცენარეზე ღია დავალება არ არის.</p>
+        )}
+        {/* crews see their own work; colleagues' tasks on the same plant fold away */}
+        {employee && openTasks.length > myTasks.length && (
+          <details className="mt-3">
+            <summary className="cursor-pointer py-2 text-sm font-semibold text-muted-foreground">სხვების დავალებები ({openTasks.length - myTasks.length})</summary>
+            <div className="mt-2 grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">{openTasks.filter((t) => !myTasks.includes(t)).map((t) => <TaskCard key={t._id} task={t} />)}</div>
+          </details>
         )}
         {canManage && (
           <div className="mt-3 flex flex-wrap gap-2">

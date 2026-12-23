@@ -75,6 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative min-h-dvh md:flex">
+      <a href="#main" className="no-print sr-only rounded-full bg-lime px-4 py-2 text-sm font-semibold text-lime-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50">მთავარ შინაარსზე გადასვლა</a>
       {/* the whole app sits on real foliage, dimmed so glass panels and white text stay readable, lit by soft lime glows */}
       <div aria-hidden className="no-print fixed inset-0 -z-10 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -134,7 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         {/* Top bar */}
         <header className={cn("no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-transparent px-4 transition-colors duration-200 md:px-6", scrolled && "border-hairline/50 bg-[oklch(0.14_0.02_150/0.6)] backdrop-blur-xl")}>
-          <Link href="/" className="md:hidden">
+          <Link href="/" className="flex min-h-11 items-center md:hidden">
             <Logo />
           </Link>
           <div className="flex-1" />
@@ -151,7 +152,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-32 md:px-8 md:pt-4 md:pb-12">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-[calc(8rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pt-4 md:pb-12">{children}</main>
 
         {/* Mobile bottom navigation */}
         <nav className="no-print fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[1.75rem] border border-hairline bg-[oklch(0.14_0.02_150/0.55)] p-1 text-forest-foreground shadow-[0_16px_40px_-12px_oklch(0.05_0.03_150/0.8)] backdrop-blur-2xl md:hidden">

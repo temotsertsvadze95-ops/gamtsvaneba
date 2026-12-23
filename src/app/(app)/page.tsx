@@ -10,7 +10,7 @@ import { useUser } from "@/components/user-provider";
 import { ErrorBox, LoadingList, PageHeader, StatCard, Empty, MetaPills, VMeter } from "@/components/common";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { TaskCard } from "@/components/task-card";
+import { NoBreakTags, TaskCard } from "@/components/task-card";
 import { TaskTypeIcon } from "@/components/task-icon";
 import { fmtDate, isOverdue } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -44,8 +44,9 @@ const SHORT_ROLE: Record<Role, string> = { admin: "ადმინი", manager:
 function NotchedHero({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative mb-4">
-      <section className="surface notch rounded-[2rem] p-5 pr-9 [--notch-y:3.25rem] md:p-8 md:pr-12">{children}</section>
-      <span aria-hidden className="absolute top-[calc(3.25rem-20px)] right-[-20px] flex size-10 items-center justify-center rounded-full border border-hairline bg-white/5 backdrop-blur-md">
+      {/* the notch and its sprout ring only from md up: on phones the ring would poke past the screen edge */}
+      <section className="surface lens rounded-[2rem] p-5 [--notch-y:3.25rem] md:notch md:p-8 md:pr-12">{children}</section>
+      <span aria-hidden className="absolute top-[calc(3.25rem-20px)] right-[-20px] hidden size-10 md:flex items-center justify-center rounded-full border border-hairline bg-white/5 backdrop-blur-md">
         <Sprout className="size-5" />
       </span>
     </div>
@@ -138,13 +139,17 @@ function EmployeeHome({ greeting, d }: { greeting: string; d: EmployeeStats }) {
       <NotchedHero>
         <div className="flex gap-5">
           <div className="min-w-0 flex-1">
-            <MetaPills items={[today(), greeting]} />
-            <h1 className="mt-5 text-[1.9rem] leading-[1.1] md:text-5xl">{due ? <>დღეს {due} სამუშაო</> : "დღეს სამუშაო არ არის"}</h1>
-            {t.overdue > 0 && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-overdue/15 px-3 py-1 text-sm font-semibold text-overdue"><AlertTriangle className="size-4" /> {t.overdue} ვადაგასული</p>}
+            {/* greeting first; the date only where there is room for both */}
+            <MetaPills items={[greeting, today()]} className="max-sm:[&>span:nth-child(2)]:hidden" />
+            {/* the title names what is actually due: late work is never counted as "today" */}
+            <h1 className="mt-5 text-[1.9rem] leading-[1.1] md:text-5xl">
+              {t.today ? <>დღეს {t.today} სამუშაო</> : t.overdue ? <>{t.overdue} ვადაგასული სამუშაო</> : "დღეს სამუშაო არ არის"}
+            </h1>
+            {t.today > 0 && t.overdue > 0 && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-overdue/50 px-3 py-1 text-sm font-semibold text-overdue"><AlertTriangle className="size-4" /> კიდევ {t.overdue} ვადაგასული</p>}
           </div>
           <div className="flex shrink-0 flex-col items-center gap-2 pt-14">
-            <VMeter value={t.completedWeek} max={t.completedWeek + due} label="ამ კვირაში დასრულებული" className="h-32" />
-            <span className="text-center text-xs leading-tight text-muted-foreground"><b className="font-semibold text-foreground tabular-nums">{t.completedWeek}/{t.completedWeek + due}</b><br />კვირაში</span>
+            <VMeter value={t.completedWeek} max={t.completedWeek + due} label="ამ კვირაში დასრულებული" className="h-24" />
+            <span className="text-center text-xs leading-tight text-muted-foreground"><b className="text-sm font-semibold text-foreground tabular-nums">{t.completedWeek}/{t.completedWeek + due}</b><br />კვირაში</span>
           </div>
         </div>
 
@@ -157,8 +162,8 @@ function EmployeeHome({ greeting, d }: { greeting: string; d: EmployeeStats }) {
               <TaskTypeIcon type={next.type} className="size-16 rounded-full [&_svg]:size-7" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs tracking-wide text-muted-foreground">შემდეგი</p>
-                <p className="leading-snug font-semibold">{next.title}</p>
-                <p className={cn("text-[13px] text-muted-foreground", isOverdue(next.dueDate) && "font-semibold text-red-200")}>
+                <p className="leading-snug font-semibold"><NoBreakTags text={next.title} /></p>
+                <p className={cn("text-[13px] text-muted-foreground", isOverdue(next.dueDate) && "font-semibold text-overdue")}>
                   {fmtDate(next.dueDate)}{next.area && ` · ${next.area.name}`}
                 </p>
               </div>

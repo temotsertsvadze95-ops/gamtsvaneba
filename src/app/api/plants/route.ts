@@ -3,7 +3,7 @@ import { getDb, nextCode, oid } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ok, parseBody, route, badRequest } from "@/lib/api";
 import { plantSchema } from "@/lib/schemas";
-import { assertCanManageArea, managedAreaIds } from "@/lib/access";
+import { assertCanManageArea, isNewManager, managedAreaIds } from "@/lib/access";
 import type { PlantDoc } from "@/lib/maintenance";
 import { enrich, escapeRegex } from "@/lib/enrich";
 
@@ -14,7 +14,7 @@ export const GET = route(async (req) => {
   const filter: Filter<PlantDoc> = {};
   const areaId = oid(sp.get("areaId"));
   if (areaId) filter.areaId = areaId;
-  else if (u.role === "manager" && sp.get("all") !== "1") filter.areaId = { $in: (await managedAreaIds(db, u)) ?? [] };
+  else if (u.role === "manager" && sp.get("all") !== "1" && !(await isNewManager(db, u))) filter.areaId = { $in: (await managedAreaIds(db, u)) ?? [] };
   const speciesId = oid(sp.get("speciesId"));
   if (speciesId) filter.speciesId = speciesId;
   const health = sp.get("health");
