@@ -177,7 +177,7 @@ function EmployeeHome({ greeting, d }: { greeting: string; d: EmployeeStats }) {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="ვადაგასული" value={t.overdue} icon={AlertTriangle} tone={t.overdue ? "danger" : "default"} href="/my-tasks" />
-        <StatCard label="დღეს" value={t.today} icon={Clock} tone={t.today ? "highlight" : "default"} href="/my-tasks" />
+        <StatCard label="დღეს" value={t.today} icon={Clock} href="/my-tasks" />
         <StatCard label="მომავალი" value={t.upcoming} icon={CalendarDays} href="/my-tasks" />
         <StatCard label="დასრულდა (7 დღე)" value={t.completedWeek} icon={CheckCircle2} tone="good" />
       </div>

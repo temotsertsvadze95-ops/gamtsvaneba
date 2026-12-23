@@ -98,7 +98,7 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function StatCard({ label, value, icon: Icon, tone = "default", href }: {
-  label: string; value: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; tone?: "default" | "warn" | "danger" | "good" | "highlight"; href?: string;
+  label: string; value: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; tone?: "default" | "warn" | "danger" | "good"; href?: string;
 }) {
   // glass tiles with a lime line icon; the tile that matters most turns pale lime, alerts get a red hairline, never a red fill
   const tones = {
@@ -106,7 +106,6 @@ export function StatCard({ label, value, icon: Icon, tone = "default", href }: {
     good: { box: "", icon: "border-emerald-300/50 text-emerald-200", label: "text-muted-foreground" },
     warn: { box: "", icon: "border-amber-200/50 text-amber-100", label: "text-muted-foreground" },
     danger: { box: "border-overdue/45 shadow-[inset_0_1px_0_oklch(1_0_0/0.12),0_0_32px_-14px_var(--overdue)]", icon: "border-transparent bg-overdue/15 text-overdue", label: "font-semibold text-overdue" },
-    highlight: { box: "border-lime/60 bg-lime-soft bg-none text-primary-foreground backdrop-blur-none", icon: "border-primary-foreground/25 bg-lime text-primary-foreground", label: "text-primary-foreground/75" },
   }[tone];
   const inner = (
     <div className={cn("surface flex h-full flex-col gap-2 rounded-[1.5rem] p-3.5 transition-transform active:scale-[0.98]", tones.box)}>
