@@ -234,38 +234,7 @@
   .ps-beam .plant-scan-beam { animation: plant-scan 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 }
 
-/* plant scan constellation (photo-scan.tsx): hairlines grow slowly from the plant's base,
-   then a few halos breathe and one link in four now and then fades and redraws.
-   Default (and reduced motion): the finished constellation, still. */
-.ps-edge { stroke-dasharray: 1; }
-.ps-halo { opacity: 0.35; transform-box: fill-box; transform-origin: center; }
-.ps-dot { transform-box: fill-box; transform-origin: center; }
 [data-scan-off] * { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: no-preference) {
-  .ps-edge { animation: ps-draw var(--t) cubic-bezier(0.45, 0, 0.2, 1) var(--d) both; }
-  .ps-edge.ps-slow {
-    animation: ps-draw var(--t) cubic-bezier(0.45, 0, 0.2, 1) var(--d) both,
-      ps-redraw 26s ease-in-out var(--c) infinite;
-  }
-  .ps-dot { animation: ps-pop 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both; }
-  .ps-halo { animation: ps-in 1.6s ease-out var(--d) both; }
-  .ps-halo.ps-breath { animation: ps-in 1.6s ease-out var(--d) both, ps-breath 9s ease-in-out var(--p) infinite; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ps-halo.ps-breath { animation: ps-breathe 9s ease-in-out var(--p) infinite; }
-}
-@keyframes ps-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes ps-redraw {
-  0%, 60% { stroke-dashoffset: 0; opacity: 1; }
-  70% { stroke-dashoffset: 0; opacity: 0; }
-  70.5% { stroke-dashoffset: 1; opacity: 0; }
-  71%, 76% { stroke-dashoffset: 1; opacity: 1; }
-  92%, 100% { stroke-dashoffset: 0; opacity: 1; }
-}
-@keyframes ps-pop { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
-@keyframes ps-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ps-breath { 0%, 100% { opacity: 0.35; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.25); } }
-@keyframes ps-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.6; } }
 
 /* map tiles dimmed to sit inside the dark glass UI instead of glaring white */
 .leaflet-container .leaflet-tile-pane {
