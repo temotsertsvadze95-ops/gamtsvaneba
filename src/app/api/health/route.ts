@@ -3,6 +3,7 @@ import { getDb, storeKind } from "@/lib/db";
 import { ok } from "@/lib/api";
 import { jwtKeySource } from "@/lib/jwt";
 import { demoModeEnabled } from "@/lib/demo";
+import { googleEnabled } from "@/lib/google";
 
 /**
  * Public deployment check — reveals no secrets, only whether things are configured.
@@ -36,6 +37,7 @@ export async function GET() {
       jwtConfigured,
       jwtKeys,
       demoMode: demoModeEnabled(),
+      google: googleEnabled(),
       needsSetup: database === "ok" ? users === 0 : undefined,
       problems,
     },
