@@ -10,6 +10,7 @@ import { Field, Spinner } from "@/components/common";
 import { ClipboardList, ShieldCheck, Users } from "lucide-react";
 import { api, HttpError } from "@/lib/fetcher";
 import { useConfirm } from "@/components/confirm";
+import { GoogleButton } from "@/components/google-button";
 
 function LoginForm() {
   const [ask, confirmDialog] = useConfirm();
@@ -21,15 +22,23 @@ function LoginForm() {
   const [problems, setProblems] = useState<string[]>([]);
   const [demoMode, setDemoMode] = useState(false);
   const [demoBusy, setDemoBusy] = useState<string | null>(null);
+  const [google, setGoogle] = useState(false);
+
+  // the Google callback sends failures back here as ?error=
+  const error = sp.get("error");
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
 
   useEffect(() => {
     // /api/health answers 503 with a list of problems when the deployment is misconfigured
     fetch("/api/health")
       .then((r) => r.json())
-      .then((h: { needsSetup?: boolean; problems?: string[]; demoMode?: boolean }) => {
+      .then((h: { needsSetup?: boolean; problems?: string[]; demoMode?: boolean; google?: boolean }) => {
         setNeedsSetup(!!h.needsSetup && !h.demoMode);
         setProblems(h.problems ?? []);
         setDemoMode(!!h.demoMode);
+        setGoogle(!!h.google);
       })
       .catch(() => {});
   }, []);
@@ -111,6 +120,7 @@ function LoginForm() {
             </Link>
           </div>
         )}
+        {google && <GoogleButton href={`/api/auth/google?next=${encodeURIComponent(sp.get("next") ?? "/")}`} label="Google-ით შესვლა" />}
         <form onSubmit={submit} className="space-y-4">
           <Field label="ელ-ფოსტა">
             <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

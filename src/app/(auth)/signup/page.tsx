@@ -9,18 +9,27 @@ import { Button } from "@/components/ui/button";
 import { ErrorBox, Field, Spinner } from "@/components/common";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/fetcher";
+import { GoogleButton } from "@/components/google-button";
 
 type Mode = { kind: "loading" } | { kind: "setup" } | { kind: "open" } | { kind: "invite"; email: string; roleLabel: string; name: string } | { kind: "closed"; message: string };
 
 function SignupForm() {
-  const token = useSearchParams().get("invite");
+  const sp = useSearchParams();
+  const token = sp.get("invite");
+  const error = sp.get("error"); // set by the Google callback on failure
+  const [google, setGoogle] = useState(false);
   const [mode, setMode] = useState<Mode>({ kind: "loading" });
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirm: "" });
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
+
+  useEffect(() => {
     (async () => {
       try {
+        api<{ google: boolean }>("/api/auth/setup-status").then((s) => setGoogle(s.google), () => {});
         if (token) {
           const inv = await api<{ email: string; roleLabel: string; name: string }>(`/api/auth/invite?token=${encodeURIComponent(token)}`);
           setForm((f) => ({ ...f, email: inv.email, name: inv.name }));
@@ -78,6 +87,7 @@ function SignupForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {google && <GoogleButton href={`/api/auth/google${token ? `?invite=${encodeURIComponent(token)}` : ""}`} label="Google-ით რეგისტრაცია" />}
         <form onSubmit={submit} className="space-y-4">
           <Field label="სახელი და გვარი">
             <Input required minLength={2} value={form.name} onChange={set("name")} autoComplete="name" />
