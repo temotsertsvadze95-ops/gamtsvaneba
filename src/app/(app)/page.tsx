@@ -3,7 +3,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { ka } from "date-fns/locale";
 import {
-  AlertTriangle, ArrowRight, CheckCircle2, ClipboardList, Clock, Map, QrCode, ShieldAlert, Trees, CalendarDays, Plus, Loader2,
+  AlertTriangle, ArrowRight, CheckCircle2, ClipboardList, Clock, Map, QrCode, ShieldAlert, Sprout, Trees, CalendarDays, Plus, Loader2,
 } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import { useUser } from "@/components/user-provider";
@@ -40,11 +40,15 @@ const today = () => format(new Date(), "d MMMM", { locale: ka });
 // role names short enough to share the meta pill with the date on a phone
 const SHORT_ROLE: Record<Role, string> = { admin: "ადმინი", manager: "მენეჯერი", employee: "თანამშრომელი" };
 
-/** The floating glass pane that opens the home page. */
+/** A floating glass pane with a round notch on its right edge; a hairline ring with a sprout sits in the bite. */
 function NotchedHero({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative mb-4">
-      <section className="surface lens rounded-[2rem] p-5 md:p-8">{children}</section>
+      {/* the notch and its sprout ring only from md up: on phones the ring would poke past the screen edge */}
+      <section className="surface lens rounded-[2rem] p-5 [--notch-y:3.25rem] md:notch md:p-8 md:pr-12">{children}</section>
+      <span aria-hidden className="absolute top-[calc(3.25rem-20px)] right-[-20px] hidden size-10 md:flex items-center justify-center rounded-full border border-hairline bg-white/5 backdrop-blur-md">
+        <Sprout className="size-5" />
+      </span>
     </div>
   );
 }

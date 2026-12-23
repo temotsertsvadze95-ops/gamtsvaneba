@@ -193,15 +193,14 @@
 /* a round concave notch bitten out of a pane's right edge, with the hairline following the cut */
 @utility notch {
   --notch-r: 26px;
-  --notch-y: 50%;
   position: relative;
-  mask: radial-gradient(circle var(--notch-r) at 100% var(--notch-y), #0000 calc(100% - 0.5px), #000 100%);
+  mask: radial-gradient(circle var(--notch-r) at 100% var(--notch-y, 50%), #0000 calc(100% - 0.5px), #000 100%);
   &::after {
     content: "";
     position: absolute;
     pointer-events: none;
     right: calc(-1 * var(--notch-r) - 1px);
-    top: calc(var(--notch-y) - var(--notch-r) - 1px);
+    top: calc(var(--notch-y, 50%) - var(--notch-r) - 1px);
     width: calc(2 * var(--notch-r) + 2px);
     height: calc(2 * var(--notch-r) + 2px);
     border-radius: 999px;
