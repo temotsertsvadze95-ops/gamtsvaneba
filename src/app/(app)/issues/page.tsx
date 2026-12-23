@@ -36,7 +36,7 @@ export default function IssuesPage() {
 
   return (
     <>
-      <PageHeader photo="veins"
+      <PageHeader photo="glossy"
         title="პრობლემები"
         description={canManage ? "თანამშრომლების მიერ შეტყობინებული პრობლემები" : "თქვენ მიერ შეტყობინებული პრობლემები"}
         actions={<Button asChild><Link href="/issues/new"><Plus /> პრობლემის დამატება</Link></Button>}

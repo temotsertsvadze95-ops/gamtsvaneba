@@ -66,3 +66,4 @@ All photos are from Unsplash, used under the Unsplash License (free for commerci
 | cutouts/poa.webp | mahmoudshokri | https://pixabay.com/photos/grass-green-landscape-transparent-7262169/ |
 | cutouts/buxus.webp (ball only, cropped from a cone + sphere render) | jazella | https://pixabay.com/illustrations/topiary-bush-tall-hedge-round-4614856/ |
 | cutouts/lavandula.webp (stand-in: Spanish lavender) | Buntysmum | https://pixabay.com/illustrations/flowers-lavender-purple-flowers-5617598/ |
+| leaves-glossy.jpg (Issues header) | Wyxina Tresse | https://unsplash.com/photos/a-close-up-of-a-green-plant-with-leaves-LBY3z4pQb90 |
