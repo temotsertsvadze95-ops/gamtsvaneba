@@ -27,7 +27,9 @@ export default function NotificationsPage() {
         actions={data && data.unread > 0 && <Button variant="outline" onClick={() => markRead()}><CheckCheck /> ყველას წაკითხულად მონიშვნა</Button>}
       />
       {error && <ErrorBox message={error} />}
-      {!data ? <LoadingList /> : !data.notifications.length ? <Empty icon={Bell} title="შეტყობინებები არ არის" /> : (
+      {!data ? <LoadingList /> : !data.notifications.length ? <Empty icon={Bell} title="შეტყობინებები არ არის">
+          ახალი დავალება ან ცვლილება აქ გამოჩნდება. <Link href="/my-tasks" className="font-semibold text-foreground underline underline-offset-4">ჩემი დავალებები</Link>
+        </Empty> : (
         <div className="divide-y overflow-hidden surface">
           {data.notifications.map((n) => {
             const body = (

@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field, Spinner } from "./common";
 import { PhotoPicker } from "./photos";
 import { api } from "@/lib/fetcher";
-import { HEALTH_BADGE, HEALTH_LABELS, HEALTH_STATUSES, type HealthStatus } from "@/lib/constants";
+import { HEALTH_BADGE, HEALTH_HINTS, HEALTH_LABELS, HEALTH_STATUSES, type HealthStatus } from "@/lib/constants";
 import { badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +58,7 @@ export function HealthDialog({ plantId, current, onDone }: { plantId: string; cu
             </button>
           ))}
         </div>
+        <p className="-mt-1 text-sm text-muted-foreground">{HEALTH_HINTS[status]}</p>
         <Field label="შენიშვნა">
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="რა შენიშნეთ?" />
         </Field>

@@ -12,7 +12,7 @@ const badgeVariants = cva(
         outline: "border-hairline text-foreground",
         green: "border-emerald-300/45 bg-emerald-400/10 text-emerald-200",
         lime: "border-lime/50 bg-lime/10 text-lime",
-        amber: "border-amber-200/45 bg-amber-400/10 text-amber-100",
+        amber: "border-orange-300/45 bg-orange-500/10 text-orange-100",
         red: "border-red-300/50 bg-red-500/15 text-red-100",
         stone: "border-hairline bg-white/5 text-foreground/90",
         blue: "border-sky-200/45 bg-sky-400/10 text-sky-100",

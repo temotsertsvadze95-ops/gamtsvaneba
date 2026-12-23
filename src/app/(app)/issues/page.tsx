@@ -39,7 +39,7 @@ export default function IssuesPage() {
       <PageHeader photo="veins"
         title="პრობლემები"
         description={canManage ? "თანამშრომლების მიერ შეტყობინებული პრობლემები" : "თქვენ მიერ შეტყობინებული პრობლემები"}
-        actions={<Button asChild><Link href="/issues/new"><Plus /> შეტყობინება</Link></Button>}
+        actions={<Button asChild><Link href="/issues/new"><Plus /> პრობლემის დამატება</Link></Button>}
       />
       <div className="mb-4 inline-flex rounded-full border border-white/12 bg-card p-1 backdrop-blur-md">
         {[["open", "ღია"], ["resolved", "მოგვარებული"], ["", "ყველა"]].map(([k, l]) => (
@@ -47,7 +47,9 @@ export default function IssuesPage() {
         ))}
       </div>
       {error && <ErrorBox message={error} />}
-      {loading && !data ? <LoadingList /> : !data?.issues.length ? <Empty icon={ShieldAlert} title="პრობლემები არ არის" /> : (
+      {loading && !data ? <LoadingList /> : !data?.issues.length ? <Empty icon={ShieldAlert} title="პრობლემები არ არის">
+          დაზიანებული ხე, გატეხილი სარწყავი ან ნაგავი? <Link href="/issues/new" className="font-semibold text-foreground underline underline-offset-4">დაამატეთ პრობლემა</Link>
+        </Empty> : (
         <div className="space-y-3">
           {data.issues.map((i) => (
             <div key={i._id} className="surface p-4">

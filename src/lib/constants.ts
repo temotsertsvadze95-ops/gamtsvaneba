@@ -36,11 +36,18 @@ export const HEALTH_LABELS: Record<HealthStatus, string> = {
   damaged: "დაზიანებული",
   dried_out: "გამხმარი",
 };
+/** One line telling crews when to pick each health state. */
+export const HEALTH_HINTS: Record<HealthStatus, string> = {
+  healthy: "იზრდება ნორმალურად, დაზიანება არ ჩანს",
+  newly_planted: "დარგულია ბოლო თვეებში, სჭირდება ხშირი მორწყვა",
+  damaged: "ტოტი, ქერქი ან ფოთოლი დაზიანებულია, მაგრამ ცოცხალია",
+  dried_out: "გამხმარია ან მკვდარი, საჭიროებს შეცვლას",
+};
 /** Fill colour of each health state in bars and dots (matches HEALTH_BADGE and the PlantThumb ring). */
 export const HEALTH_FILL: Record<HealthStatus, string> = {
   healthy: "bg-lime",
   newly_planted: "bg-sky-300",
-  damaged: "bg-amber-400",
+  damaged: "bg-orange-500",
   dried_out: "bg-red-500",
 };
 export const HEALTH_BADGE: Record<HealthStatus, "lime" | "blue" | "amber" | "red"> = {

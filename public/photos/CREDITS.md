@@ -49,3 +49,20 @@ All photos are from Unsplash, used under the Unsplash License (free for commerci
 | forest/hills.jpg | Johannes Plenio | https://unsplash.com/photos/MJ5WfnujRec |
 | forest/canopy.jpg | Leo_Visions | https://unsplash.com/photos/gyIRjKPXupE |
 | forest/grove.jpg | Ivy Tang | https://unsplash.com/photos/I0utEYwWWgI |
+
+## Plant cutouts (`cutouts/`, Pixabay Content License, trimmed and converted to webp)
+
+| File | Author | Source |
+|---|---|---|
+| cutouts/tilia.webp | garten-gg | https://pixabay.com/photos/nature-tree-linden-tree-isolated-2286961/ |
+| cutouts/platanus.webp | garten-gg | https://pixabay.com/photos/nature-tree-sycamore-isolated-3583730/ |
+| cutouts/aesculus.webp | garten-gg | https://pixabay.com/photos/nature-tree-isolated-chestnut-3332730/ |
+| cutouts/cupressus.webp | MonikaP | https://pixabay.com/photos/cypress-isolated-evergreen-tree-1763653/ |
+| cutouts/acer.webp | garten-gg | https://pixabay.com/photos/nature-tree-chestnut-isolated-3363647/ |
+| cutouts/robinia.webp (stand-in deciduous tree) | Jamisonll | https://pixabay.com/photos/tree-tree-with-leaves-forest-nature-3707718/ |
+| cutouts/juglans.webp (stand-in deciduous tree) | Schwarzenarzisse | https://pixabay.com/photos/isolated-deciduous-tree-summer-1007738/ |
+| cutouts/pinus.webp (stand-in conifer) | Schwarzenarzisse | https://pixabay.com/photos/isolated-fir-tree-precious-wood-1010058/ |
+| cutouts/rosa.webp | Pixabay | https://pixabay.com/photos/roses-love-nature-rose-blossom-2923643/ |
+| cutouts/poa.webp | mahmoudshokri | https://pixabay.com/photos/grass-green-landscape-transparent-7262169/ |
+| cutouts/buxus.webp (ball only, cropped from a cone + sphere render) | jazella | https://pixabay.com/illustrations/topiary-bush-tall-hedge-round-4614856/ |
+| cutouts/lavandula.webp (stand-in: Spanish lavender) | Buntysmum | https://pixabay.com/illustrations/flowers-lavender-purple-flowers-5617598/ |

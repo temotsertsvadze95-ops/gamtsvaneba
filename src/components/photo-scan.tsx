@@ -118,10 +118,9 @@ function constellation(id: string, p: Photo) {
     const cyc = !faint && k % 4 === 2;
     return `<path class="ps-edge${cyc ? " ps-slow" : ""}" pathLength="1" d="M${f(nodes[from][0])} ${f(nodes[from][1])}L${f(nodes[to][0])} ${f(nodes[to][1])}" stroke-opacity="${faint ? ".32" : ".7"}" style="--d:${s(d)};--t:${s(t)};--c:${s(settled + 4 + ((k * 3.7) % 20))}"/>`;
   };
-  const lime = "#d4f26a";
   return (
     `<defs><radialGradient id="${id}w"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".4" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
-    `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lime}" stop-opacity="0"/><stop offset=".85" stop-color="${lime}" stop-opacity=".2"/><stop offset="1" stop-color="#f2ffd0" stop-opacity=".85"/></linearGradient></defs>` +
+    `</defs>` +
     `<g fill="none" stroke="#fff" stroke-width="${f(1 * u)}" stroke-linecap="round">` +
     tree.map((e, k) => line(e, k, false)).join("") +
     cross.map((e, k) => line(e, k, true)).join("") +
@@ -132,8 +131,16 @@ function constellation(id: string, p: Photo) {
       return `<circle class="ps-halo${k % 3 === 0 ? " ps-breath" : ""}" ${c} r="${f(6 * u)}" fill="url(#${id}w)" style="--d:${s(arr[k])};--p:${s(settled + ((k * 1.9) % 7))}"/>` +
         `<circle class="ps-dot" ${c} r="${f(1.5 * u)}" fill="#fff" style="--d:${s(arr[k])}"/>`;
     }).join("") +
-    `<g class="plant-scan-beam" style="--scan-h:${h}px"><rect x="0" y="${f(-40 * u)}" width="${w}" height="${f(40 * u)}" fill="url(#${id}b)"/><path d="M0 0H${w}" stroke="#f2ffd0" stroke-width="${f(1.2 * u)}"/></g>`
+    beamSvg(id, p)
   );
+}
+
+/** The horizontal scan line that sweeps down the photo (animated only under .ps-beam). */
+function beamSvg(id: string, { w, h }: Photo) {
+  const u = Math.min(w, h) / 400;
+  const lime = "#d4f26a";
+  return `<defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lime}" stop-opacity="0"/><stop offset=".85" stop-color="${lime}" stop-opacity=".2"/><stop offset="1" stop-color="#f2ffd0" stop-opacity=".85"/></linearGradient></defs>` +
+    `<g class="plant-scan-beam" style="--scan-h:${h}px"><rect x="0" y="${f(-40 * u)}" width="${w}" height="${f(40 * u)}" fill="url(#${id}b)"/><path d="M0 0H${w}" stroke="#f2ffd0" stroke-width="${f(1.2 * u)}"/></g>`;
 }
 
 /**
@@ -141,8 +148,8 @@ function constellation(id: string, p: Photo) {
  * network, so any crop (`align`) moves both together and the nodes stay on the leaves.
  * `scan={false}` shows the photo only. Children render above (headings, glass cards).
  */
-export function PhotoScan({ photo, scan = true, align = "xMidYMid", className, artClassName, children }: {
-  photo: PhotoKey; scan?: boolean; align?: `x${"Min" | "Mid" | "Max"}Y${"Min" | "Mid" | "Max"}`; className?: string; artClassName?: string; children?: React.ReactNode;
+export function PhotoScan({ photo, scan = false, beam = false, align = "xMidYMid", className, artClassName, children }: {
+  photo: PhotoKey; scan?: boolean; beam?: boolean; align?: `x${"Min" | "Mid" | "Max"}Y${"Min" | "Mid" | "Max"}`; className?: string; artClassName?: string; children?: React.ReactNode;
 }) {
   const p: Photo = PHOTOS[photo];
   const id = "ph" + useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -152,15 +159,15 @@ export function PhotoScan({ photo, scan = true, align = "xMidYMid", className, a
     const key = id + photo;
     net = cache.get(key) ?? constellation(id, p);
     cache.set(key, net);
-  }
+  } else if (beam) net = beamSvg(id, p);
   // the monitoring loops only run while the photo is on screen
   useEffect(() => {
     const el = box.current;
-    if (!el || !scan) return;
+    if (!el || !(scan || beam)) return;
     const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-scan-off", !e.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
-  }, [scan]);
+  }, [scan, beam]);
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)}>
       <svg

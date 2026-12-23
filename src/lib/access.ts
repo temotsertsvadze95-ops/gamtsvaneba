@@ -27,6 +27,12 @@ export async function managedAreaIds(db: Db, user: CurrentUser): Promise<ObjectI
   return [];
 }
 
+/** A manager who is not responsible for any area yet (a fresh sign-up) browses everything read-only, as demo data;
+ * edits stay guarded by canManageArea, which still checks managerIds */
+export async function isNewManager(db: Db, user: CurrentUser) {
+  return user.role === "manager" && !(await managedAreaIds(db, user))?.length;
+}
+
 /** Filter for "work" collections (tasks, schedules, issues) by role */
 export async function workScope(db: Db, user: CurrentUser, opts: { employeeField?: string } = {}): Promise<Filter<Document>> {
   if (user.role === "admin") return {};

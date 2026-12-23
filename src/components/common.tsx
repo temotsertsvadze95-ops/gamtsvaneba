@@ -11,7 +11,6 @@ import {
   type HealthStatus, type Priority, type TaskStatus,
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { PlantArt } from "@/components/plant-art";
 import { PhotoScan, type PhotoKey } from "@/components/photo-scan";
 
 export function PageHeader({
@@ -59,9 +58,7 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 
 export function Empty({ icon: Icon, title, children }: { icon?: React.ComponentType<{ className?: string }>; title: string; children?: React.ReactNode }) {
   return (
-    <div className="surface flex flex-col items-center justify-center px-6 pt-4 pb-10 text-center">
-      {/* every empty state gets the same young sprig; the icon is kept small beside the title */}
-      <PlantArt kind="sprig" className="mb-2 h-28 w-24" />
+    <div className="surface flex flex-col items-center justify-center px-6 py-10 text-center">
       <p className="flex items-center gap-1.5 font-semibold">{Icon && <Icon className="size-4 text-muted-foreground" />}{title}</p>
       {children && <div className="mt-2 text-sm text-muted-foreground">{children}</div>}
     </div>
@@ -153,11 +150,11 @@ export function VMeter({ value, max, segments = 8, label, className }: { value: 
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      aria-valuetext={`${value} / ${max}`}
-      className={cn("flex w-6 flex-col-reverse gap-1 rounded-full border border-hairline p-1 backdrop-blur-md", className)}
+      aria-valuetext={`${label}: ${value} / ${max}`}
+      className={cn("meter-glass flex w-4 flex-col-reverse gap-[3px] rounded-full p-[3px]", className)}
     >
       {Array.from({ length: segments }).map((_, i) => (
-        <span key={i} className={cn("min-h-2 flex-1 rounded-full transition-colors duration-500", i < filled ? "bg-lime" : "bg-white/10")} />
+        <span key={i} className={cn("meter-seg min-h-1.5 flex-1 rounded-full", i < filled && "meter-seg-lit", i === filled - 1 && "meter-seg-tip")} />
       ))}
     </div>
   );

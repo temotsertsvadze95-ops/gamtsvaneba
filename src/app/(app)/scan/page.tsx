@@ -54,11 +54,11 @@ export default function ScanPage() {
         {camera ? (
           <QrScanner onResult={lookup} />
         ) : (
-          <button onClick={() => setCamera(true)} className="group relative flex aspect-[4/5] w-full flex-col items-center justify-end gap-2 overflow-hidden rounded-[2rem] bg-forest pb-6 text-forest-foreground">
+          <button onClick={() => setCamera(true)} className="group relative flex aspect-[4/5] w-full flex-col items-center justify-end gap-2 overflow-hidden rounded-[2rem] bg-forest pb-14 text-forest-foreground">
             {/* faint focus grid and a young plant in frame, like the camera will see it */}
             <span aria-hidden className="absolute inset-10 rounded-3xl bg-[linear-gradient(oklch(1_0_0/0.07)_1px,transparent_1px),linear-gradient(90deg,oklch(1_0_0/0.07)_1px,transparent_1px)] bg-[size:33.4%_33.4%]" />
             {/* dimmed until the camera is on, so the sample frame never reads as a live feed */}
-            <PhotoScan photo="sprout" align="xMidYMax" className="ps-beam absolute inset-0 opacity-45 transition-opacity group-hover:opacity-60" />
+            <PhotoScan photo="sprout" beam align="xMidYMax" className="ps-beam absolute inset-0 opacity-45 transition-opacity group-hover:opacity-60" />
             <span className="absolute top-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-hairline bg-black/40 px-3 py-1 text-xs font-medium backdrop-blur-md"><span aria-hidden className="size-1.5 rounded-full bg-white/50" /> კამერა გამორთულია</span>
             <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-forest via-forest/85 to-transparent" />
             {/* viewfinder corners */}

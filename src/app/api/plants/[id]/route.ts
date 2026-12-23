@@ -22,6 +22,8 @@ export const GET = route<IdCtx>(async (_req, { params }) => {
   const db = await getDb();
   const plant = await findPlant(db, decodeURIComponent((await params).id));
   const area = await getAreaOr404(db, plant.areaId);
+  // sign-up sample tasks are practice copies: only their own assignee sees them on a plant
+  const notOthersSample = { $nor: [{ sample: true, assigneeId: { $ne: u.id } }] };
   const [species, logs, tasks, schedules] = await Promise.all([
     db.collection("species").findOne({ _id: plant.speciesId }),
     db.collection("healthLogs").find({ plantId: plant._id }).sort({ createdAt: -1 }).limit(50).toArray(),
@@ -29,13 +31,14 @@ export const GET = route<IdCtx>(async (_req, { params }) => {
       .find({
         status: { $ne: "completed" },
         $or: [{ plantId: plant._id }, { areaId: plant.areaId, targetType: "area" }],
+        ...notOthersSample,
       })
       .sort({ dueDate: 1 })
       .limit(30)
       .toArray(),
     db.collection<ScheduleDoc>("schedules").find({ $or: [{ plantId: plant._id }, { areaId: plant.areaId, targetType: "area" }], active: true }).toArray(),
   ]);
-  const recent = await db.collection<TaskDoc>("tasks").find({ plantId: plant._id, status: "completed" }).sort({ completedAt: -1 }).limit(10).toArray();
+  const recent = await db.collection<TaskDoc>("tasks").find({ plantId: plant._id, status: "completed", ...notOthersSample }).sort({ completedAt: -1 }).limit(10).toArray();
   const userIds = logs.map((l) => l.userId);
   const users = await db.collection("users").find({ _id: { $in: userIds } }, { projection: { name: 1 } }).toArray();
   const names = new Map(users.map((x) => [x._id.toString(), x.name as string]));

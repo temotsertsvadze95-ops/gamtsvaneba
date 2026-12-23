@@ -101,7 +101,8 @@
   }
   /* minimal line icons: one thin stroke everywhere */
   svg.lucide { stroke-width: 1.5; }
-  :focus-visible { outline-color: var(--ring); }
+  /* a clear lime ring that reads on glass and photos */
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 }
 
 
@@ -119,22 +120,74 @@
   }
 }
 
-/* the one card surface: a smoky pane of frosted glass with an off-white hairline and a soft top highlight */
 /* warm golden-olive grade for the frosted page headers' photographs */
 @utility warm-photo {
   filter: sepia(0.22) saturate(0.88) brightness(0.93) contrast(1.03);
 }
 
+/* liquid glass: a tinted pane dark enough to read in daylight, the foliage softened and saturated behind it,
+   a faint diagonal reflection, a thin light edge and a soft float. Plain blur first so Safari and Firefox keep it */
 @utility surface {
   border-radius: var(--radius-3xl);
+  /* flat smoky pane, no sheen or diagonal streak: the blurred foliage behind it is the texture */
   background-color: var(--color-card);
   color: var(--color-card-foreground);
   border: 1px solid var(--hairline);
-  /* a soft sheen from the top-left corner, fading into the smoky pane */
-  background-image: linear-gradient(150deg, oklch(1 0 0 / 0.07), transparent 45%);
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 24px 48px -28px oklch(0.04 0.02 150 / 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
   backdrop-filter: blur(16px) saturate(1.35);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.4s ease;
 }
+
+/* large hero panes only: the pane magnifies what is behind it and bends it at the rim (#glass-lens in layout.tsx).
+   Only where the browser accepts an SVG filter in backdrop-filter; list cards keep the cheaper plain blur */
+@supports (backdrop-filter: url(#a) blur(1px)) {
+  .lens { backdrop-filter: url(#glass-lens) blur(6px) saturate(1.5) brightness(1.06); }
+}
+
+/* cards you can press lift a little and their edge catches a touch more light */
+@media (hover: hover) {
+  :is(a, button, summary).surface:hover,
+  a:hover > .surface,
+  .surface:has(> summary:hover) {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.24),
+      inset 0 -10px 20px -18px oklch(0.05 0.02 150 / 0.5),
+      0 2px 4px oklch(0.05 0.02 150 / 0.22),
+      0 26px 50px -24px oklch(0.04 0.02 150 / 0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surface { transition: none; }
+  :is(a, button, summary).surface:hover,
+  a:hover > .surface,
+  .surface:has(> summary:hover) { transform: none; }
+}
+
+/* weekly meter: a slim glass tube; lit lime segments glow softly through it, the newest one breathing */
+.meter-glass {
+  background: oklch(0.12 0.02 150 / 0.35);
+  border: 1px solid oklch(1 0 0 / 0.12);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), inset 0 1px 3px oklch(0 0 0 / 0.3);
+  backdrop-filter: blur(8px) saturate(1.3);
+}
+.meter-seg {
+  background: oklch(1 0 0 / 0.08);
+  transition: background 0.5s ease, box-shadow 0.5s ease;
+}
+.meter-seg-lit {
+  background: linear-gradient(180deg, oklch(0.96 0.14 112), oklch(0.86 0.19 120));
+  box-shadow: 0 0 4px oklch(0.9 0.18 115 / 0.55), 0 0 10px oklch(0.88 0.2 118 / 0.25);
+}
+.meter-seg-tip { animation: meter-breathe 3s ease-in-out infinite; }
+@keyframes meter-breathe {
+  50% { box-shadow: 0 0 6px oklch(0.92 0.18 115 / 0.8), 0 0 14px oklch(0.88 0.2 118 / 0.4); }
+}
+@media (prefers-reduced-motion: reduce) { .meter-seg-tip { animation: none; } }
 
 /* a round concave notch bitten out of a pane's right edge, with the hairline following the cut */
 @utility notch {
@@ -221,3 +274,4 @@
 .leaflet-container {
   background: var(--background);
 }
+
