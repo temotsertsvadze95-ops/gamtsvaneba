@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { issueSession, publicUser } from "@/lib/auth";
 import { ok, parseBody, route } from "@/lib/api";
 import { registerUser } from "@/lib/signup";
+import { rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -15,6 +16,7 @@ const schema = z.object({
 
 /** Password sign-up; role rules live in registerUser. */
 export const POST = route(async (req) => {
+  rateLimit(req, "signup");
   const body = await parseBody(req, schema);
   const db = await getDb();
   const user = await registerUser(
