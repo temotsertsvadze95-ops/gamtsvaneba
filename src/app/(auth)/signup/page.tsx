@@ -54,7 +54,7 @@ function SignupForm() {
       await api("/api/auth/signup", {
         json: { name: form.name, email: form.email, phone: form.phone || undefined, password: form.password, inviteToken: token ?? undefined },
       });
-      window.location.href = "/";
+      window.location.href = "/dashboard";
     } catch (err) {
       toast.error((err as Error).message);
       setBusy(false);

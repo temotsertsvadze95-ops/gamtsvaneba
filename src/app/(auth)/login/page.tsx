@@ -70,7 +70,7 @@ function LoginForm() {
     try {
       await api("/api/auth/login", { json: { email, password } });
       const next = sp.get("next");
-      window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
     } catch (err) {
       toast.error((err as Error).message);
       setBusy(false);
@@ -120,7 +120,7 @@ function LoginForm() {
             </Link>
           </div>
         )}
-        {google && <GoogleButton href={`/api/auth/google?next=${encodeURIComponent(sp.get("next") ?? "/")}`} label="Google-ით შესვლა" />}
+        {google && <GoogleButton href={`/api/auth/google?next=${encodeURIComponent(sp.get("next") ?? "/dashboard")}`} label="Google-ით შესვლა" />}
         <form onSubmit={submit} className="space-y-4">
           <Field label="ელ-ფოსტა">
             <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

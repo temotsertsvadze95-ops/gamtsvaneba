@@ -4,7 +4,7 @@ import { rotateSession } from "@/lib/auth";
 import { ok, route, unauthorized } from "@/lib/api";
 
 function safeNext(n: string | null) {
-  return n && n.startsWith("/") && !n.startsWith("//") ? n : "/";
+  return n && n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard";
 }
 
 /** Used by proxy.ts for page navigations: rotate and redirect back, or go to /login */
@@ -19,7 +19,7 @@ export const GET = route(async (req) => {
   }
   if (okRotate) return NextResponse.redirect(new URL(next, req.url));
   const login = new URL("/login", req.url);
-  if (next !== "/") login.searchParams.set("next", next);
+  if (next !== "/dashboard") login.searchParams.set("next", next);
   return NextResponse.redirect(login);
 });
 

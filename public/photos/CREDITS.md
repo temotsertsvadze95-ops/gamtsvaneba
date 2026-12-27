@@ -67,3 +67,19 @@ All photos are from Unsplash, used under the Unsplash License (free for commerci
 | cutouts/buxus.webp (ball only, cropped from a cone + sphere render) | jazella | https://pixabay.com/illustrations/topiary-bush-tall-hedge-round-4614856/ |
 | cutouts/lavandula.webp (stand-in: Spanish lavender) | Buntysmum | https://pixabay.com/illustrations/flowers-lavender-purple-flowers-5617598/ |
 | leaves-glossy.jpg (Issues header) | Wyxina Tresse | https://unsplash.com/photos/a-close-up-of-a-green-plant-with-leaves-LBY3z4pQb90 |
+
+## Landing page photos (public/photos/landing)
+
+| File | Source |
+|---|---|
+| landing/lone-tree.jpg | https://unsplash.com/photos/Cm74uzU-idQ |
+| landing/sprout.jpg | https://unsplash.com/photos/PANYR2-Asb4 |
+| landing/blur-green.jpg | https://unsplash.com/photos/_g02lQrL2BA |
+| landing/sprout-dark.jpg | https://unsplash.com/photos/T1uKw1pd0M4 |
+| landing/plane-canopy.jpg | https://unsplash.com/photos/DAeEtZoU9b4 |
+| landing/linden-leaves.jpg | https://unsplash.com/photos/y7k7rMJuipU |
+| landing/aerial-park.jpg | https://unsplash.com/photos/LgJ8iAQXagc |
+| landing/treetops.jpg | https://unsplash.com/photos/UFnHt94r91w |
+| landing/philodendron.jpg | https://unsplash.com/photos/ZL9ij8IpEaA |
+| landing/jungle.jpg | https://unsplash.com/photos/jkWqoRUeGCM |
+| landing/misty-meadow.jpg | https://unsplash.com/photos/WOooeKgN9Tc |

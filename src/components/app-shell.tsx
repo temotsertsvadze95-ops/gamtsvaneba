@@ -13,7 +13,7 @@ import { ROLE_LABELS, type Role } from "@/lib/constants";
 type NavItem = { href: string; label: string; short?: string; icon: React.ComponentType<{ className?: string }>; roles?: Role[]; mobile?: boolean | Role[] };
 
 const NAV: NavItem[] = [
-  { href: "/", label: "მთავარი", icon: Home, mobile: true },
+  { href: "/dashboard", label: "მთავარი", icon: Home, mobile: true },
   { href: "/my-tasks", label: "ჩემი დავალებები", short: "ჩემი", icon: ClipboardCheck, roles: ["employee", "manager"], mobile: ["employee"] },
   { href: "/scan", label: "სკანერი", icon: QrCode, mobile: true },
   { href: "/areas", label: "ტერიტორიები", short: "ტერიტორია", icon: Map, mobile: true },
@@ -33,7 +33,7 @@ export function moreNav(role: Role) {
 }
 
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+  return pathname === href || pathname.startsWith(href + "/");
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="no-print sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col rounded-[1.75rem] border border-hairline bg-[oklch(0.16_0.02_150/0.45)] text-forest-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.1)] backdrop-blur-2xl md:flex">
         <div className="flex h-20 items-center px-5">
-          <Link href="/">
+          <Link href="/dashboard">
             <Logo className="text-lg" />
           </Link>
         </div>
@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         {/* Top bar */}
         <header className={cn("no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-transparent px-4 transition-colors duration-200 md:px-6", scrolled && "border-hairline/50 bg-[oklch(0.14_0.02_150/0.6)] backdrop-blur-xl")}>
-          <Link href="/" className="flex min-h-11 items-center md:hidden">
+          <Link href="/dashboard" className="flex min-h-11 items-center md:hidden">
             <Logo />
           </Link>
           <div className="flex-1" />

@@ -24,7 +24,7 @@ export default function ProfilePage() {
     try {
       await api("/api/demo/reset", { method: "POST" });
       toast.success("დემო მონაცემები განახლდა");
-      window.location.assign("/");
+      window.location.assign("/dashboard");
     } catch (e) {
       toast.error((e as Error).message);
       setResetting(false);

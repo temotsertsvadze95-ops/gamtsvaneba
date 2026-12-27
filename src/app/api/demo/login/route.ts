@@ -35,5 +35,5 @@ export const POST = route(async (req) => {
     );
   if (!user.active) throw new ApiError(403, "ეს დემო ანგარიში დეაქტივირებულია");
   await issueSession(user);
-  return ok({ user: publicUser(user), seeded, redirect: role === "employee" ? "/my-tasks" : "/" });
+  return ok({ user: publicUser(user), seeded, redirect: role === "employee" ? "/my-tasks" : "/dashboard" });
 });

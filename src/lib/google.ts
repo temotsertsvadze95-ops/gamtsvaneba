@@ -7,4 +7,4 @@ export const GOOGLE_STATE_COOKIE = "g_oauth";
 export const googleRedirectUri = (req: Request) => new URL("/api/auth/google/callback", req.url).toString();
 
 /** Only same-site relative paths, so ?next= can't send people to another site. */
-export const safeNext = (next: string | null | undefined) => (next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+export const safeNext = (next: string | null | undefined) => (next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");

@@ -6,11 +6,13 @@ const PUBLIC_PAGES = ["/login", "/signup"];
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  // the landing page is open to everyone, signed in or not
+  if (pathname === "/") return NextResponse.next();
   const isPublic = PUBLIC_PAGES.some((p) => pathname === p || pathname.startsWith(p + "/"));
   const user = await verifyAccessToken(req.cookies.get(ACCESS_COOKIE)?.value);
 
   if (isPublic) {
-    if (user) return NextResponse.redirect(new URL("/", req.url));
+    if (user) return NextResponse.redirect(new URL("/dashboard", req.url));
     return NextResponse.next();
   }
   if (user) return NextResponse.next();
