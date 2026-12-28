@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Bell, ClipboardCheck, ClipboardList, Home, LogOut, Map, QrCode, Repeat, UserRound, ShieldAlert, Trees, User, Users, Leaf,
+  Bell, ClipboardCheck, ClipboardList, Home, LogOut, Map, QrCode, Repeat, UserRound, ShieldAlert, Trees, User, Users, Leaf, Database,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
@@ -23,6 +23,7 @@ const NAV: NavItem[] = [
   { href: "/issues", label: "პრობლემები", short: "პრობლემა", icon: ShieldAlert, mobile: true },
   { href: "/species", label: "სახეობები", icon: Leaf, roles: ["admin"] },
   { href: "/users", label: "მომხმარებლები", icon: Users, roles: ["admin"] },
+  { href: "/admin", label: "ადმინ პანელი", icon: Database, roles: ["admin"] },
 ];
 
 const onBar = (n: NavItem, role: Role) => n.mobile === true || (Array.isArray(n.mobile) && n.mobile.includes(role));
