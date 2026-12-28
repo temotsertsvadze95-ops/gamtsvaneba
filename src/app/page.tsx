@@ -72,13 +72,13 @@ function Hero() {
         <div className={cn(s.glass, "relative grid w-full max-w-[62rem] items-center gap-12 rounded-[1.5rem] px-6 py-10 md:grid-cols-[minmax(0,1fr)_12.5rem] md:py-12 md:pl-14 md:pr-0 lg:grid-cols-[minmax(0,1fr)_14rem]")}>
           <div>
             <p className="flex items-center gap-2.5 text-sm font-medium text-[var(--lp-leaf)]"><span aria-hidden className="size-1.5 rounded-full bg-current" />ჭკვიანი გამწვანების პლატფორმა</p>
-            <h1 className={cn(s.display, "mt-5 max-w-[13ch] text-[2.6rem] sm:text-5xl lg:text-[3.6rem]")}>გამწვანების ჭკვიანი მართვა</h1>
-            <p className="mt-5 max-w-[42ch] text-base leading-relaxed text-[var(--lp-ink-soft)] md:text-lg">ხეების QR აღრიცხვა, მორწყვის გრაფიკები და საველე გუნდების კონტროლი ერთ პლატფორმაზე.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <h1 className={cn(s.display, "mt-6 max-w-[13ch] text-[2.6rem] sm:text-5xl lg:text-[3.6rem]")}>გამწვანების ჭკვიანი მართვა</h1>
+            <p className="mt-6 max-w-[40ch] text-base leading-[1.65] text-[var(--lp-ink-soft)] md:text-lg">ხეების QR აღრიცხვა, მორწყვის გრაფიკები და საველე გუნდების კონტროლი ერთ პლატფორმაზე.</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
               <DemoButton role="manager" className={cn(s.btn, s.btnWhite)}>პლატფორმის ნახვა {knob}</DemoButton>
               <a href="#workflow" className={cn(s.btn, s.btnGlass, s.btnFrost, "gap-2")}><Play className="size-4" />როგორ მუშაობს</a>
             </div>
-            <p className="mt-4 flex items-center gap-2.5 text-sm text-[var(--lp-ink-soft)]"><span aria-hidden className="size-1.5 rounded-full bg-current" />ერთი დაწკაპუნებით, რეგისტრაციის გარეშე</p>
+            <p className="mt-5 flex items-center gap-2.5 text-sm text-[var(--lp-ink-soft)]"><span aria-hidden className="size-1.5 rounded-full bg-current" />ერთი დაწკაპუნებით, რეგისტრაციის გარეშე</p>
           </div>
           <div className="relative z-10 md:-mr-12 lg:-mr-20"><HeroPhone /></div>
         </div>
@@ -111,7 +111,7 @@ function HeroPhone() {
         </div>
       </div>
 
-      <LeafScan className="absolute -left-[13.5rem] top-[4%] hidden w-[15rem] lg:block" />
+      <LeafScan className="absolute -left-[13.5rem] top-[4%] hidden w-[15rem] translate-x-3.5 translate-y-3.5 lg:block" />
     </div>
   );
 }
@@ -127,12 +127,12 @@ function LeafScan({ className }: { className?: string }) {
       </div>
 
       {/* callouts: a hairline from a node on the leaf to the label */}
-      <Care className="absolute left-0 top-[22%] -translate-x-[45%] whitespace-nowrap text-xs">მორწყვა 48 სთ-ში</Care>
+      <Care className="absolute bottom-[calc(64%+0.4rem)] right-[92%] whitespace-nowrap text-[0.8125rem] font-medium tracking-[0.01em] text-white/85">მორწყვა 48 სთ-ში</Care>
       <i aria-hidden className={cn(s.node, "left-[34%] top-[36%]")} />
-      <i aria-hidden className="absolute left-[-14%] top-[36%] h-px w-[48%] bg-white/80" />
-      <p className="absolute left-0 top-[70%] -translate-x-[55%] whitespace-nowrap text-xs font-semibold tabular-nums">T-00482 · Tilia cordata</p>
+      <i aria-hidden className="absolute left-[-40%] top-[36%] h-px w-[74%] bg-white/70" />
+      <span className="absolute bottom-[calc(22%+0.4rem)] right-[88%] whitespace-nowrap text-[0.8125rem] font-medium tabular-nums tracking-[0.01em] text-white/85">T-00482 · Tilia cordata</span>
       <i aria-hidden className={cn(s.node, "left-[46%] top-[78%] [--d:1.4s]")} />
-      <i aria-hidden className="absolute left-[-14%] top-[78%] h-px w-[60%] bg-white/80" />
+      <i aria-hidden className="absolute left-[-40%] top-[78%] h-px w-[86%] bg-white/70" />
 
       <p className={cn(s.bracket, "absolute -bottom-[10%] left-1/2 -translate-x-1/2")}>სკანირება</p>
     </div>
