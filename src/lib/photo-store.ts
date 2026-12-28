@@ -6,12 +6,15 @@ import { GridFSBucket, ObjectId } from "mongodb";
 import { getDb, getEmbeddedStore, storeKind } from "./db";
 import { FileBackend } from "./local-store";
 import { RedisBackend } from "./redis-backend";
+import { cloudinaryClear, cloudinaryEnabled, cloudinaryUpload } from "./cloudinary";
 
 /**
  * Photo storage:
  *   mongodb → GridFS ("photos" bucket)
  *   redis   → Upstash Redis key per photo (temporary testing on Vercel)
  *   local   → files in .data/photos
+ * When CLOUDINARY_URL is set, uploaded photos (savePhoto) go to Cloudinary instead and
+ * the metadata record keeps `metadata.cloudinaryUrl`. Demo seed photos stay in the store.
  * All three keep a `photos.files` metadata record of the same shape, so other code
  * (e.g. assertPhotosExist) works unchanged.
  */
@@ -39,8 +42,17 @@ function localPath(dir: string, meta: Pick<PhotoMeta, "_id" | "metadata">) {
 const photosDir = (b: FileBackend) => path.join(/*turbopackIgnore: true*/ b.rootDir, "photos");
 
 export async function savePhoto(buffer: Buffer, opts: { filename: string; contentType: string; metadata?: Record<string, unknown> }): Promise<ObjectId> {
-  const metadata = { ...opts.metadata, contentType: opts.contentType };
+  const metadata: PhotoMeta["metadata"] = { ...opts.metadata, contentType: opts.contentType };
   const db = await getDb();
+  if (cloudinaryEnabled()) {
+    const { url, publicId } = await cloudinaryUpload(buffer, opts.contentType);
+    const meta: PhotoMeta = {
+      _id: new ObjectId(), filename: opts.filename, length: buffer.length, uploadDate: new Date(),
+      metadata: { ...metadata, cloudinaryUrl: url, cloudinaryId: publicId },
+    };
+    await db.collection<PhotoMeta>("photos.files").insertOne(meta);
+    return meta._id;
+  }
   if (storeKind() === "mongodb") {
     const bucket = new GridFSBucket(db, { bucketName: "photos" });
     const upload = bucket.openUploadStream(opts.filename, { metadata });
@@ -105,6 +117,12 @@ export async function getPhotoMeta(id: ObjectId): Promise<PhotoMeta | null> {
 
 /** Web stream of the photo bytes */
 export async function openPhoto(meta: PhotoMeta): Promise<ReadableStream> {
+  const cloudUrl = meta.metadata.cloudinaryUrl;
+  if (typeof cloudUrl === "string") {
+    const res = await fetch(cloudUrl);
+    if (!res.ok || !res.body) throw new Error(`photo fetch failed: ${res.status}`);
+    return res.body;
+  }
   const kind = storeKind();
   if (kind === "mongodb") {
     const db = await getDb();
@@ -123,6 +141,7 @@ export async function openPhoto(meta: PhotoMeta): Promise<ReadableStream> {
 export async function clearPhotos() {
   const db = await getDb();
   await db.collection("photos.files").drop().catch(() => {});
+  await cloudinaryClear();
   const kind = storeKind();
   if (kind === "mongodb") {
     await db.collection("photos.chunks").drop().catch(() => {});
