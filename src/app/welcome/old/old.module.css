@@ -1,0 +1,221 @@
+/* Landing page only: a glasshouse. Dark foliage photos under frosted green glass, thin light type, one lime signal */
+.page {
+  --lp-bg: oklch(0.19 0.03 152);
+  --lp-ink: oklch(0.97 0.01 130);
+  --lp-ink-soft: oklch(0.84 0.025 135);
+  --lp-leaf: oklch(0.88 0.17 125);
+  --lp-leaf-deep: oklch(0.3 0.06 148);
+  --lp-line: oklch(1 0 0 / 0.16);
+  --lp-rule: oklch(1 0 0 / 0.14);
+  /* the field-app mock reads these */
+  --lp-mist: oklch(1 0 0 / 0.08);
+  --lp-sage-deep: oklch(1 0 0 / 0.16);
+  --lp-amber: oklch(0.82 0.13 80);
+  --lp-clay: oklch(0.72 0.14 35);
+  --lp-water: oklch(0.8 0.09 220);
+  /* the shared Logo reads these */
+  --primary: var(--lp-leaf);
+  --primary-foreground: oklch(0.22 0.04 150);
+  color-scheme: dark;
+  position: relative;
+  overflow-x: clip;
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+}
+.page ::selection { background: var(--lp-leaf); color: oklch(0.2 0.04 150); }
+.page :focus-visible { outline: 2px solid var(--lp-leaf); outline-offset: 3px; }
+/* keep the old line breaks: the newer page wraps text "pretty", the old one did not */
+.page.page :is(p, h1, h2, h3, li) { text-wrap: wrap; }
+
+/* display: the page's one heavy voice, plain mkhedruli (the app's global h1 rule sets Mtavruli; undo it here) */
+.display {
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+/* photo laid under a section, with a dark green veil */
+.scene { position: relative; isolation: isolate; overflow: hidden; }
+.scene > .bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.scene::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--veil, linear-gradient(180deg, oklch(0.16 0.03 152 / 0.55), oklch(0.16 0.03 152 / 0.82))); }
+
+/* frosted green glass */
+.glass {
+  background: linear-gradient(155deg, oklch(1 0 0 / 0.15), oklch(1 0 0 / 0.05) 60%);
+  border: 1px solid oklch(1 0 0 / 0.18);
+  border-radius: 1.5rem;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 30px 60px -30px oklch(0.08 0.04 150 / 0.8);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  backdrop-filter: blur(26px) saturate(1.5);
+}
+/* the package card's demo row: a 44px pill pinned to the bottom, brightening on hover */
+.pack { transition: background-color 0.3s; }
+.pack:hover { background-color: oklch(1 0 0 / 0.08); }
+@media (prefers-reduced-motion: reduce) { .pack { transition: none; } }
+.glassSoft {
+  background: oklch(1 0 0 / 0.08);
+  border: 1px solid oklch(1 0 0 / 0.14);
+  border-radius: 1rem;
+}
+.dot { width: 2.75rem; height: 2.75rem; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: oklch(1 0 0 / 0.12); border: 1px solid oklch(1 0 0 / 0.2); }
+
+/* buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 0.4rem 0 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); transition-duration: 0.1s; }
+.btnWhite { background: var(--lp-ink); color: oklch(0.2 0.04 150); }
+.btnWhite:hover { background: white; }
+.btnGlass { padding: 0 1.5rem; background: oklch(1 0 0 / 0.1); border: 1px solid oklch(1 0 0 / 0.24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.btnGlass:hover { background: oklch(1 0 0 / 0.18); }
+/* the dark round arrow inside a white button */
+.knob { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: oklch(0.22 0.04 150); color: var(--lp-ink); }
+
+/* outlined capsule: the thin caption bars */
+.capsule { display: inline-flex; align-items: center; gap: 0.6rem; border: 1px solid oklch(1 0 0 / 0.35); border-radius: 999px; padding: 0.3rem 1rem; font-size: 0.8rem; color: var(--lp-ink-soft); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: oklch(1 0 0 / 0.12);
+  border: 1px solid oklch(1 0 0 / 0.16);
+}
+.chipLeaf { color: var(--lp-leaf); }
+.chipAmber { color: var(--lp-amber); }
+.chipClay { color: var(--lp-clay); }
+.chipWater { color: var(--lp-water); }
+
+/* ---------- phone ---------- */
+.phone {
+  position: relative;
+  aspect-ratio: 9 / 19;
+  border-radius: 2.8rem;
+  padding: 0.45rem;
+  background: oklch(1 0 0 / 0.12);
+  border: 1px solid oklch(1 0 0 / 0.25);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.3), 0 60px 90px -40px oklch(0.05 0.04 150 / 0.9);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2.4rem;
+  background: oklch(0.26 0.05 148);
+  isolation: isolate;
+}
+.notch {
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  z-index: 5;
+  width: 30%;
+  height: 1.3rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: oklch(0.12 0.02 150);
+}
+
+/* QR viewfinder corners */
+.finder {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(white, white) top left / 22% 2px no-repeat,
+    linear-gradient(white, white) top left / 2px 22% no-repeat,
+    linear-gradient(white, white) top right / 22% 2px no-repeat,
+    linear-gradient(white, white) top right / 2px 22% no-repeat,
+    linear-gradient(white, white) bottom left / 22% 2px no-repeat,
+    linear-gradient(white, white) bottom left / 2px 22% no-repeat,
+    linear-gradient(white, white) bottom right / 22% 2px no-repeat,
+    linear-gradient(white, white) bottom right / 2px 22% no-repeat;
+}
+.scanLine {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--lp-leaf);
+  box-shadow: 0 0 14px 2px oklch(0.88 0.17 125 / 0.6);
+  animation: scan 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+@keyframes scan {
+  from { top: 8%; }
+  to { top: 90%; }
+}
+
+/* live badge pulse */
+.ping { animation: ping 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+/* before / after */
+.compare { position: relative; overflow: hidden; }
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.compareAfter { clip-path: inset(0 0 0 var(--split, 50%)); }
+.compareHandle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split, 50%);
+  width: 2px;
+  transform: translateX(-1px);
+  background: white;
+  box-shadow: 0 0 10px oklch(0 0 0 / 0.3);
+  pointer-events: none;
+}
+.compareRange {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.fade { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanLine, .fade, .ping { animation: none; }
+  .btn { transition: none; }
+}
+
+/* backgrounds asked for later: the statuses on the same sage band as the before/after slide,
+   continued under the feature bento and closing banner */
+.sage {
+  background:
+    radial-gradient(70% 35% at 50% 0%, oklch(0.56 0.06 128 / 0.6), transparent 70%),
+    linear-gradient(180deg, oklch(0.5 0.06 130), oklch(0.44 0.055 134));
+}
+.sage .glassSoft { background: oklch(1 0 0 / 0.1); border-color: oklch(1 0 0 / 0.16); }
+.sage .glass {
+  background: linear-gradient(155deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.06) 60%);
+  border-color: oklch(1 0 0 / 0.2);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 30px 60px -30px oklch(0.22 0.04 138 / 0.5);
+}
