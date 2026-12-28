@@ -139,8 +139,8 @@ export function Proof() {
                   </>
                 ) : (
                   <>
-                    <button type="button" onClick={() => setVerdict("approved")} className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full bg-[var(--lp-ink)] text-sm font-semibold text-[oklch(0.22_0.04_150)]"><Check className="size-4" />დადასტურება</button>
-                    <button type="button" onClick={() => setVerdict("rework")} className="min-h-11 flex-1 rounded-full border border-white/30 text-sm font-semibold">შესწორება</button>
+                    <button type="button" onClick={() => setVerdict("approved")} className="flex min-h-11 flex-[1.3] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--lp-ink)] px-3 text-[0.8125rem] font-semibold text-[oklch(0.22_0.04_150)]"><Check className="size-3.5 shrink-0" />დადასტურება</button>
+                    <button type="button" onClick={() => setVerdict("rework")} className="min-h-11 flex-1 whitespace-nowrap rounded-full border border-white/30 px-3 text-[0.8125rem] font-semibold">შესწორება</button>
                   </>
                 )}
               </div>

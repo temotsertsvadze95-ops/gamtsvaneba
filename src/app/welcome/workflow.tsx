@@ -65,10 +65,10 @@ export function Workflow({ pills = false }: { pills?: boolean }) {
               </button>
             ))}
           </div>
-          <div key={step} className={cn("mt-10 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 md:mt-14", s.fade)}>
+          <div key={step} className={cn("mt-8 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 md:mt-10", s.fade)}>
             <span className={cn(s.stepNum, "pt-1 text-[var(--lp-leaf)]")}>0{step + 1}</span>
             <div>
-              <h3 className="flex items-start gap-3 text-2xl font-bold leading-tight tracking-tight md:text-3xl">{PILL_STEPS[step].title}</h3>
+              <h3 className="flex items-start gap-3 text-xl font-bold leading-tight tracking-tight md:text-2xl">{PILL_STEPS[step].title}</h3>
               <p className="mt-4 max-w-[48ch] leading-relaxed text-[var(--lp-ink-soft)]">{PILL_STEPS[step].text}</p>
             </div>
           </div>

@@ -74,12 +74,24 @@ All photos are from Unsplash, used under the Unsplash License (free for commerci
 |---|---|
 | landing/lone-tree.jpg | https://unsplash.com/photos/Cm74uzU-idQ |
 | landing/sprout.jpg | https://unsplash.com/photos/PANYR2-Asb4 |
+| landing/sapling-bokeh.jpg | https://unsplash.com/photos/znVdH_S7Uyc (Prateek Katyal) |
 | landing/blur-green.jpg | https://unsplash.com/photos/_g02lQrL2BA |
 | landing/sprout-dark.jpg | https://unsplash.com/photos/T1uKw1pd0M4 |
 | landing/plane-canopy.jpg | https://unsplash.com/photos/DAeEtZoU9b4 |
-| landing/linden-leaves.jpg | https://unsplash.com/photos/y7k7rMJuipU |
+| landing/canopy-light.jpg | https://unsplash.com/photos/yPHkaYIYczc |
+| landing/plane-tree.jpg | https://unsplash.com/photos/swtAXc8enms |
+| landing/green-hill.jpg | https://unsplash.com/photos/BwTKaPlNmmo |
 | landing/aerial-park.jpg | https://unsplash.com/photos/LgJ8iAQXagc |
+| landing/hero-hill.jpg | https://unsplash.com/photos/tfVJoEdm9CI |
 | landing/treetops.jpg | https://unsplash.com/photos/UFnHt94r91w |
+| landing/misty-hills.jpg | https://unsplash.com/photos/766vG3HtUkU |
 | landing/philodendron.jpg | https://unsplash.com/photos/ZL9ij8IpEaA |
 | landing/jungle.jpg | https://unsplash.com/photos/jkWqoRUeGCM |
 | landing/misty-meadow.jpg | https://unsplash.com/photos/WOooeKgN9Tc |
+| landing/meadow-mist.jpg | https://unsplash.com/photos/Zho5xRofn9k (Andreas Haubold) |
+| landing/mountain-meadow.jpg | https://unsplash.com/photos/mBK3_8UtyYQ (m c) |
+| landing/leaf-cutout.png | https://unsplash.com/photos/qcRMfoIWxRo (Kwang Javier; leaf cut out of its white background) |
+| landing/beech-leaves.jpg | https://unsplash.com/photos/kPaoyUO-Ne0 (Tom Allport) |
+| landing/park-alley.jpg | https://unsplash.com/photos/XjLSxdbaNnY (Olha) |
+| landing/forest-sunset.jpg | https://unsplash.com/photos/AjsOy7aoX0Y (Bruh Dev) |
+| landing/linden-leaves.jpg | https://unsplash.com/photos/y7k7rMJuipU |
